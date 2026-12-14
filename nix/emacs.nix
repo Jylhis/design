@@ -18,33 +18,31 @@
 {
   lib,
   callPackage,
-  symlinkJoin,
+  runCommand,
   trivialBuild,
 }:
 
 let
-  # The theme .el files are generated outputs (untracked) — build from the
-  # `generated` derivation, never from the source tree.  The hand-authored
-  # entry point (`jylhis-themes.el`) and toggle helper come from the source
-  # tree: trivialBuild does not process ###autoload cookies, so consumers
-  # need `(require 'jylhis-themes)` to register custom-theme-load-path,
-  # and that file is a committed source, not a generator output.
+  # The theme .el files are generated outputs (untracked): take them from the
+  # `generated` derivation, never from the source tree. Two hand-authored files come
+  # from the source tree, and only those two: `jylhis-themes.el` and the toggle
+  # helper. trivialBuild does not process ###autoload cookies, so consumers need
+  # `(require 'jylhis-themes)` to register custom-theme-load-path.
   generated = callPackage ./generated.nix { };
 in
 trivialBuild {
   pname = "jylhis-emacs-themes";
-  version = (lib.importJSON ../tokens.core.json).meta.version;
+  inherit ((lib.importJSON ../package.json)) version;
 
-  src = symlinkJoin {
-    name = "jylhis-emacs-themes-src";
-    paths = [
-      "${generated}/platforms/emacs"
-      ./../platforms/emacs
-    ];
-  };
+  src = runCommand "jylhis-emacs-themes-src" { } ''
+    mkdir -p "$out"
+    install -m 0644 ${generated}/platforms/emacs/*.el "$out/"
+    install -m 0644 ${../platforms/emacs/jylhis-themes.el} "$out/jylhis-themes.el"
+    install -m 0644 ${../platforms/emacs/jylhis-theme-toggle.el} "$out/jylhis-theme-toggle.el"
+  '';
 
   meta = {
-    description = "Jylhis themes for Emacs — bronze accent, Modus syntax";
+    description = "Jylhis themes for Emacs — orange accent, Modus syntax";
     homepage = "https://github.com/jylhis/design";
     license = lib.licenses.mit;
   };

@@ -5,7 +5,7 @@ export function Changelog({ entries = [] }) {
         <div key={`${entry.date}|${entry.ref ?? ""}|${index}`} className="ds-log__entry">
           <span className="ds-log__date">{entry.date}</span>
           <span className="ds-log__gutter" aria-hidden="true">
-            <span className="ds-log__node">*</span>
+            <span className="ds-log__node" />
           </span>
           <div className="ds-log__body">
             <p className="ds-log__what">{entry.what}</p>

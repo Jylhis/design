@@ -1,10 +1,10 @@
-export function Mark({ live = false, children = "jy" }) {
+import { Icon } from "../Icon/Icon.jsx";
+
+export function Mark({ children = "jy" }) {
   return (
     <span className="ds-mark">
-      {children}
-      {"\u2009"}
-      <span className="ds-mark__chevron" aria-hidden="true">❯</span>
-      {live ? <span className="ds-caret" aria-hidden="true"></span> : null}
+      <span>{children}</span>
+      <Icon name="chevron-right" className="ds-mark__chevron" />
     </span>
   );
 }

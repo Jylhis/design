@@ -1,9 +1,6 @@
 # gitleaks config — extends the default rules with project-specific allowlist.
 # See https://github.com/gitleaks/gitleaks for rule reference.
 
-[extend]
-useDefault = true
-
 [allowlist]
 description = "Allowlist for design-system token files and known-safe demo strings."
 paths = [
@@ -14,5 +11,8 @@ paths = [
   '''tokens-data\.js$''',
   # Token spec is the source of truth for color hexes, not credentials.
   '''tokens\.json$''',
-  '''tokens\.md$''',
+  '''tokens\.md$'''
 ]
+
+[extend]
+useDefault = true

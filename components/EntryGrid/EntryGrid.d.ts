@@ -1,8 +1,9 @@
 import * as React from "react";
+import type { IconName } from "../Icon/Icon";
 
 export interface EntryGridItem {
-  /** A Unicode glyph — the system has no icon font */
-  glyph: string;
+  /** An icon of the stroked set; decorative, the label names the entry */
+  icon: IconName;
   label: React.ReactNode;
   href?: string;
   /** Small count in the corner */
@@ -14,5 +15,5 @@ export interface EntryGridProps {
   columns?: number;
 }
 
-/** Glyph-and-label launcher grid. Targets hold the density scope's touch floor. */
+/** Icon-and-label launcher grid. Targets hold the density scope's touch floor. */
 export declare function EntryGrid(props: EntryGridProps): React.JSX.Element;

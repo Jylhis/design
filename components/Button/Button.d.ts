@@ -1,8 +1,12 @@
 import * as React from "react";
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = bronze fill; ghost = 1px border; link = bare accent text; search = search-trigger with kbd hint */
-  variant?: "primary" | "ghost" | "link" | "search";
+  /**
+   * primary = the one signal fill, one per page; ghost = raised bevel key (the default);
+   * danger = the destructive key; link = text link; search = search trigger with kbd hint;
+   * icon = a square key for one Icon, give it an aria-label.
+   */
+  variant?: "primary" | "ghost" | "danger" | "link" | "search" | "icon";
   /** Shortcut hint shown inside the search variant, e.g. "/" */
   kbdHint?: string;
   /** Sets aria-busy + disabled and appends a mono ellipsis — the system's spinner-free loading state */
@@ -10,5 +14,5 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   children?: React.ReactNode;
 }
 
-/** Monospace button. Ghost is the default — the bronze fill is reserved for the one primary action on a page. */
+/** Monospace button. Ghost is the default; the red fill is reserved for the one primary action on a page. */
 export declare function Button(props: ButtonProps): React.JSX.Element;

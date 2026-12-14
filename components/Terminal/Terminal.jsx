@@ -6,7 +6,9 @@ export function Terminal({ title, caret, children }) {
         {children}
         {caret ? (
           <div className="ds-term__line">
-            <span className="ds-term__chev" aria-hidden="true">❯</span>
+            <span className="ds-term__chev" aria-hidden="true">
+              ❯
+            </span>
             <span className="ds-caret" aria-hidden="true"></span>
           </div>
         ) : null}
@@ -20,7 +22,9 @@ export function TerminalLine({ cmd, cwd, children }) {
     <div className="ds-term__entry">
       <div className="ds-term__line">
         {cwd ? <span className="ds-term__cwd">{cwd} </span> : null}
-        <span className="ds-term__chev" aria-hidden="true">❯</span>
+        <span className="ds-term__chev" aria-hidden="true">
+          ❯
+        </span>
         {cmd ? <span className="ds-term__cmd"> {cmd}</span> : null}
       </div>
       {children ? <pre className="ds-term__out">{children}</pre> : null}

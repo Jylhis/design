@@ -1,0 +1,9 @@
+# Jylhis Light Contrast. GENERATED from tokens/*.tokens.json. Do not edit by hand.
+[Plymouth Theme]
+Name=Jylhis Light Contrast
+Description=Jylhis design system, light-contrast mode. Text + spinner, no images.
+ModuleName=script
+
+[script]
+ImageDir=.
+ScriptFile=jylhis.script

@@ -1,7 +1,7 @@
 /*
- * Jylhis Rofi — dark variant (field). GENERATED from tokens.json.
+ * Jylhis Rofi — dark variant. GENERATED from the design tokens.
  * This is THE command palette visual language — identical DNA to web Cmd+K
- * and Emacs M-x/Vertico. See platforms/KEYBOARD.md §"Command palette".
+ * and Emacs M-x/Vertico. See design-components(7) Keyboard.
  */
 
 configuration {
@@ -19,16 +19,16 @@ configuration {
 }
 
 * {
-    bg:           #0c0f14;
-    bg-subtle:    #14171E;
-    bg-raised:    #262a2f;
-    text:         #d1d4dc;
-    text-muted:   #878b91;
-    text-faint:   #5d6067;
-    accent:       #f5a351;
-    accent-subtle: #3a2c20;
-    border:       #242c37;
-    border-strong: #3f4754;
+    bg:           {{token:bg}};
+    bg-subtle:    {{token:bg-subtle}};
+    bg-raised:    {{token:surface-raised}};
+    text:         {{token:text}};
+    text-muted:   {{token:text-muted}};
+    text-faint:   {{token:text-faint}};
+    accent:       {{token:accent}};
+    accent-subtle: {{token:accent-subtle}};
+    border:       {{token:border}};
+    border-strong: {{token:border-strong}};
 
     background-color: transparent;
     text-color:       @text;

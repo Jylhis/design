@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export interface EmptyProps {
-  /** The comment text, without the leading // */
+  /** One plain sentence, such as "Nothing here yet." */
   children?: React.ReactNode;
   /** Optional single control */
   action?: React.ReactNode;

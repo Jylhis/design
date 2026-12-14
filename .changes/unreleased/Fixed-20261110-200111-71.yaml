@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `project.nix` states version 6.0.0, as `package.json` does; it said 5.0.0.
+time: 2026-11-10T20:01:11.000000000Z

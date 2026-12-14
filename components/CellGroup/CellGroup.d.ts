@@ -1,11 +1,11 @@
 import * as React from "react";
 
 export interface CellGroupProps {
-  /** Mono uppercase section label sitting above the rail */
+  /** Mono lowercase section label sitting above the rail */
   label?: React.ReactNode;
   /** Cell rows */
   children?: React.ReactNode;
 }
 
-/** A titled run of Cell rows on the graticule rail. */
+/** A titled run of Cell rows on a hairline rail. */
 export declare function CellGroup(props: CellGroupProps): React.JSX.Element;

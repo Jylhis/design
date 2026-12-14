@@ -18,7 +18,7 @@ export interface TabsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "o
   value?: string;
   /** fires with the newly selected tab id on click or arrow-key move */
   onChange?: (id: string) => void;
-  /** folder = boxed tabs; rail = accent-underline (no folder chrome) */
+  /** both variants are flat tabs with a 2px rule under the selected tab; rail is kept for compatibility */
   variant?: "folder" | "rail";
 }
 

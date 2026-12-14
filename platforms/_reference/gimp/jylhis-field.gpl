@@ -3,57 +3,56 @@ Name: Jylhis Field
 Columns: 4
 #
 # Grounds
- 13  15  20	bg
- 20  23  30	bg-subtle
- 27  31  40	surface
- 35  40  51	surface-raised
+{{token:bg|gpl}}	bg
+{{token:bg-subtle|gpl}}	bg-subtle
+{{token:surface|gpl}}	surface
+{{token:surface-raised|gpl}}	surface-raised
 # Ink
-242 244 248	text-heading
-214 218 226	text
-154 160 171	text-muted
-101 107 118	text-faint
-# Benchmark
-224 163  58	accent
-240 185  92	accent-hover
-239 138  74	benchmark
- 34  28  20	accent-subtle
- 43  52  70	selection-bg
-224 163  58	cursor
-# Contour
-111 155 224	contour
- 57  65  90	contour-faint
+{{token:text-heading|gpl}}	text-heading
+{{token:text|gpl}}	text
+{{token:text-muted|gpl}}	text-muted
+{{token:text-faint|gpl}}	text-faint
+# Accent
+{{token:accent|gpl}}	accent
+{{token:accent-hover|gpl}}	accent-hover
+{{token:accent-subtle|gpl}}	accent-subtle
+{{token:primary|gpl}}	primary
+{{token:link|gpl}}	link
+{{token:selection-bg|gpl}}	selection-bg
+{{token:cursor|gpl}}	cursor
+{{token:destructive|gpl}}	destructive
 # Hairline
- 43  48  59	border
- 58  65  80	border-strong
-# Modus
-182 160 255	syn-keyword
-121 168 255	syn-string
-  0 188 255	syn-number
-254 172 208	syn-function
-247 143 231	syn-builtin
-106 228 185	syn-type
-  0 211 208	syn-variable
-152 152 152	syn-comment
-168 229 207	syn-docstring
-# Signal
-240 104  95	status-err
-217 179  74	status-warn
-107 191 107	status-ok
- 95 184 207	status-info
+{{token:border|gpl}}	border
+{{token:border-strong|gpl}}	border-strong
+# Syntax
+{{token:syn-keyword|gpl}}	syn-keyword
+{{token:syn-string|gpl}}	syn-string
+{{token:syn-number|gpl}}	syn-number
+{{token:syn-function|gpl}}	syn-function
+{{token:syn-builtin|gpl}}	syn-builtin
+{{token:syn-type|gpl}}	syn-type
+{{token:syn-variable|gpl}}	syn-variable
+{{token:syn-comment|gpl}}	syn-comment
+{{token:syn-docstring|gpl}}	syn-docstring
+# Status
+{{token:status-err|gpl}}	status-err
+{{token:status-warn|gpl}}	status-warn
+{{token:status-ok|gpl}}	status-ok
+{{token:status-info|gpl}}	status-info
 # Spectrum (ANSI)
- 13  15  20	ansi-black
-240 104  95	ansi-red
-107 191 107	ansi-green
-217 179  74	ansi-yellow
-121 168 255	ansi-blue
-254 172 208	ansi-magenta
- 95 184 207	ansi-cyan
-214 218 226	ansi-white
-101 107 118	ansi-bright-black
-255 127 127	ansi-bright-red
-112 185   0	ansi-bright-green
-224 163  58	ansi-bright-yellow
-111 155 224	ansi-bright-blue
-182 160 255	ansi-bright-magenta
-  0 211 208	ansi-bright-cyan
-242 244 248	ansi-bright-white
+{{token:ansi-black|gpl}}	ansi-black
+{{token:ansi-red|gpl}}	ansi-red
+{{token:ansi-green|gpl}}	ansi-green
+{{token:ansi-yellow|gpl}}	ansi-yellow
+{{token:ansi-blue|gpl}}	ansi-blue
+{{token:ansi-magenta|gpl}}	ansi-magenta
+{{token:ansi-cyan|gpl}}	ansi-cyan
+{{token:ansi-white|gpl}}	ansi-white
+{{token:ansi-bright-black|gpl}}	ansi-bright-black
+{{token:ansi-bright-red|gpl}}	ansi-bright-red
+{{token:ansi-bright-green|gpl}}	ansi-bright-green
+{{token:ansi-bright-yellow|gpl}}	ansi-bright-yellow
+{{token:ansi-bright-blue|gpl}}	ansi-bright-blue
+{{token:ansi-bright-magenta|gpl}}	ansi-bright-magenta
+{{token:ansi-bright-cyan|gpl}}	ansi-bright-cyan
+{{token:ansi-bright-white|gpl}}	ansi-bright-white

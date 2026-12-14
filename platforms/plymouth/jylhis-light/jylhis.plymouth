@@ -1,7 +1,7 @@
-# Jylhis light — GENERATED-adapted; values from themes/jylhis.json.
+# Jylhis Light. GENERATED from tokens/*.tokens.json. Do not edit by hand.
 [Plymouth Theme]
 Name=Jylhis Light
-Description=Jylhis design system — light variant. Text + spinner, no images.
+Description=Jylhis design system, light mode. Text + spinner, no images.
 ModuleName=script
 
 [script]

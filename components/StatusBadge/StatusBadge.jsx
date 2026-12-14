@@ -1,11 +1,17 @@
-const GLYPHS = { active: "✓", archived: "▪", experimental: "△", contributed: "⑂" };
+import { Icon } from "../Icon/Icon.jsx";
 
-export function StatusBadge({ status = "active", children }) {
-  // Alert's glyph convention: glyph is aria-hidden; the visible word always carries the meaning.
-  const glyph = GLYPHS[status] ?? GLYPHS.active;
+const ICONS = { active: "check", archived: "archive", experimental: "warning", contributed: "code" };
+
+export function StatusBadge({ status, children }) {
+  // A badge marks an exception; with no status there is nothing to mark.
+  if (!status) return null;
+  // Alert's convention: the icon is aria-hidden; the visible word always carries the meaning.
+  const icon = ICONS[status] ?? ICONS.active;
   return (
     <span className={"ds-status ds-status--" + status}>
-      <span className="ds-status__glyph" aria-hidden="true">{glyph}</span>
+      <span className="ds-status__glyph" aria-hidden="true">
+        <Icon name={icon} />
+      </span>
       {children || status}
     </span>
   );

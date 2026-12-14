@@ -1,4 +1,4 @@
-/* Jylhis Rofi — light variant (sheet). GENERATED from tokens.json. */
+/* Jylhis Rofi — light variant. GENERATED from the design tokens. */
 
 configuration {
     modi:         "drun,combi,run,window";
@@ -15,16 +15,16 @@ configuration {
 }
 
 * {
-    bg:           #f5f8fc;
-    bg-subtle:    #eff2f6;
-    bg-raised:    #fbfdff;
-    text:         #2a2d33;
-    text-muted:   #60646b;
-    text-faint:   #8b8f96;
-    accent:       #582d00;
-    accent-subtle: #f0dcc4;
-    border:       #d2d8e0;
-    border-strong: #abb0b8;
+    bg:           {{token:bg}};
+    bg-subtle:    {{token:bg-subtle}};
+    bg-raised:    {{token:surface-raised}};
+    text:         {{token:text}};
+    text-muted:   {{token:text-muted}};
+    text-faint:   {{token:text-faint}};
+    accent:       {{token:accent-hover}};
+    accent-subtle: {{token:selection-bg}};
+    border:       {{token:border}};
+    border-strong: {{token:border-strong}};
 
     background-color: transparent;
     text-color:       @text;

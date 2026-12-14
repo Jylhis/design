@@ -1,5 +1,14 @@
-export function Cell({ label, note, value, href, onClick, affordance = "\u203a", mono = false, numeric = false }) {
-  // The affordance glyph is accent-coloured so a tappable row reads as operable
+export function Cell({
+  label,
+  note,
+  value,
+  href,
+  onClick,
+  affordance = "\u203a",
+  mono = false,
+  numeric = false,
+}) {
+  // The affordance glyph is rule-coloured so a tappable row reads as operable
   // in grayscale as well as in colour; a static row omits it entirely.
   const interactive = Boolean(href || onClick);
   const Tag = href ? "a" : onClick ? "button" : "div";
@@ -17,7 +26,11 @@ export function Cell({ label, note, value, href, onClick, affordance = "\u203a",
         {note ? <span className="ds-cell__note">{note}</span> : null}
       </span>
       {value != null ? <span className={valueClass}>{value}</span> : null}
-      {interactive ? <span className="ds-cell__affordance" aria-hidden="true">{affordance}</span> : null}
+      {interactive ? (
+        <span className="ds-cell__affordance" aria-hidden="true">
+          {affordance}
+        </span>
+      ) : null}
     </Tag>
   );
 }

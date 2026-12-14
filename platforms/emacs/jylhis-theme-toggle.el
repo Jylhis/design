@@ -2,7 +2,6 @@
 
 ;;; Commentary:
 ;;  Minimal toggle helper. Binds to M-x jylhis-toggle-theme.
-;;  Pairs with platforms/hyprland/jylhis.conf bind: SUPER+SHIFT+T.
 ;;
 ;;  If you use auto-dark to follow system appearance, you do not need
 ;;  this file.  Configure auto-dark-light-theme / auto-dark-dark-theme
@@ -25,7 +24,7 @@
 
 ;;;###autoload
 (defun jylhis-toggle-theme ()
-  "Toggle between Jylhis light (Print) and dark (Negative)."
+  "Toggle between Jylhis light (Paper) and dark (Black)."
   (interactive)
   (let ((current (car custom-enabled-themes)))
     (mapc #'disable-theme custom-enabled-themes)

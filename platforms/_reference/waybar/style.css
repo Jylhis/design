@@ -1,24 +1,24 @@
-/* Jylhis Waybar Field — GENERATED from tokens.json. Do not edit by hand.
+/* Jylhis Waybar — GENERATED from the design tokens. Do not edit by hand.
  * ~/.config/waybar/style.css
- * Field background, bronze accent, monospace. Top bar.
+ * Mono text on the bar ground, top bar.
  *
- * Tokens referenced: tokens.json palette, typography, density
+ * Tokens referenced: colour roles, typography, density
  */
 
 * {
-    font-family: "IBM Plex Mono", "IBM Plex Mono", monospace;
-    font-size: 12.5px;
-    min-height: 0;
-    border: none;
-    border-radius: 0;
-    margin: 0;
-    padding: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12.5px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
 }
 
 window#waybar {
-    background: #0c0f14;
-    color:      #d1d4dc;
-    border-bottom: 1px solid #242c37;
+  background: {{token:bg}};
+  color: {{token:text}};
+  border-bottom: 1px solid {{token:border}};
 }
 
 /* ── Modules ── spacing is TUI-density: 1ch equivalent */
@@ -38,40 +38,46 @@ window#waybar {
 #custom-nix,
 #custom-expand-icon,
 #hyprland-language {
-    padding: 0 10px;
+  padding: 0 10px;
 }
 
-/* Workspaces — same selected-item language as platforms/KEYBOARD.md */
+/* Workspaces — same selected-item language as design-components(7) Keyboard */
 #workspaces button {
-    padding: 0 10px;
-    color: #878b91;                       /* text-muted */
-    background: transparent;
-    border-left: 3px solid transparent;
-    border-radius: 0;
+  padding: 0 10px;
+  color: {{token:text-muted}}; /* text-muted */
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-radius: 0;
 }
 
 #workspaces button.active {
-    color: #f5a351;                       /* accent */
-    background: #281604;           /* accent-subtle */
-    border-left: 3px solid #f5a351;       /* canonical selected marker */
+  color: {{token:accent}}; /* accent */
+  background: {{token:accent-subtle}}; /* accent-subtle */
+  border-left: 3px solid {{token:accent}}; /* canonical selected marker */
 }
 
 #workspaces button:hover {
-    color: #f5a351;
-    background: transparent;
-    box-shadow: inset 0 -2px 0 #f5a351;
-    text-shadow: none;
+  color: {{token:accent}};
+  background: transparent;
+  box-shadow: inset 0 -2px 0 {{token:accent}};
+  text-shadow: none;
 }
 
 /* Clock — keeps the accent quiet */
 #clock {
-    color: #d1d4dc;
+  color: {{token:text}};
 }
 
-/* Battery with semantic states — Modus Vivendi accents */
-#battery.warning { color: #ec871d; }      /* status-warn (Modus yellow) */
-#battery.critical { color: #ff8271; }     /* status-err  (Modus red)    */
-#battery.charging { color: #39ae34; }     /* status-ok   (Modus green)  */
+/* Battery with semantic states */
+#battery.warning {
+  color: {{token:status-warn}};
+} /* status-warn */
+#battery.critical {
+  color: {{token:status-err}};
+} /* status-err */
+#battery.charging {
+  color: {{token:status-ok}};
+} /* status-ok */
 
 /* Network / audio / power */
 #network.disconnected,
@@ -80,7 +86,7 @@ window#waybar {
 #bluetooth.disabled,
 #bluetooth.off,
 #power-profiles-daemon.power-saver {
-    color: #5d6067;
+  color: {{token:text-faint}};
 }
 
 /* WirePluMber / Bluetooth / power-profiles-daemon — default text-muted */
@@ -88,33 +94,43 @@ window#waybar {
 #bluetooth,
 #power-profiles-daemon,
 #hyprland-language {
-    color: #878b91;
+  color: {{token:text-muted}};
 }
 
 #bluetooth.connected,
 #power-profiles-daemon.performance {
-    color: #f5a351;
+  color: {{token:accent}};
 }
 
 /* Tray */
-#tray > .passive { -gtk-icon-effect: dim; }
+#tray > .passive {
+  -gtk-icon-effect: dim;
+}
 #tray > .needs-attention {
-    color: #f5a351;
-    -gtk-icon-effect: highlight;
+  color: {{token:accent}};
+  -gtk-icon-effect: highlight;
 }
 
 /* Custom modules — match syntax family */
-#custom-nix       { color: #0fabaa; }     /* Modus cyan-cooler — syn-type */
-#custom-notifications.dnd { color: #5d6067; }
+#custom-nix {
+  color: {{token:syn-type}};
+} /* syn-type */
+#custom-notifications.dnd {
+  color: {{token:text-faint}};
+}
 
 /* Tray drawer toggle (waybar tray expand pattern) */
-#custom-expand-icon { color: #878b91; }
-#custom-expand-icon:hover { color: #f5a351; }
+#custom-expand-icon {
+  color: {{token:text-muted}};
+}
+#custom-expand-icon:hover {
+  color: {{token:accent}};
+}
 
 /* Focus ring — when waybar modules are navigated via keyboard */
 button:focus {
-    outline: 2px solid #f5a351;
-    outline-offset: -2px;
+  outline: 2px solid {{token:accent}};
+  outline-offset: -2px;
 }
 
 /* Reduce motion: waybar has no real motion; nothing to do. */
