@@ -136,7 +136,7 @@ for (const c of comps) {
     const rows = [...body.matchAll(/(?:\/\*\*\s*((?:(?!\*\/)[\s\S])*?)\s*\*\/\s*)?\n\s*(\w+)(\??):\s*([^;]+);/g)];
     if (!rows.length) continue;
     md += `\n## ${name}\n\n| prop | type | notes |\n| --- | --- | --- |\n`;
-    const cell = (s) => (s ?? "").replace(/\s*\n\s*\*\s?/g, " ").replace(/\s+/g, " ").replace(/\|/g, "\\|");
+    const cell = (s) => (s ?? "").replace(/\s*\n\s*\*\s?/g, " ").replace(/\s+/g, " ").replace(/[\\|]/g, "\\$&");
     for (const [, doc, prop, opt, t] of rows) md += `| \`${prop}${opt}\` | \`${cell(t)}\` | ${cell(doc)} |\n`;
   }
   const more = fns.filter(([n]) => n !== c);
