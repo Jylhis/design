@@ -1,7 +1,7 @@
 # Jylhis design system — the generator's outputs as one derivation.
 #
-# Runs scripts/generate.mjs + scripts/make-bundle.mjs against a sources-only
-# tree (generated outputs excluded, so stale local copies can never poison the
+# Runs scripts/generate.mjs + scripts/make-bundle.mjs against a fileset holding
+# only the files they read (so stale local generated copies cannot poison the
 # build) and installs the results preserving repo-relative paths. Consumers:
 #   - nix/themes.nix, nix/themes-per-target.nix — copy their generated
 #     install-map entries from here (see nix/generated-files.nix)
@@ -15,35 +15,27 @@
 
 let
   root = ./..;
-  generatedFiles = import ./generated-files.nix;
 
-  # Sources only. Besides the usual checkout noise this drops the four root
-  # generated outputs and every untracked generated platform file, so the
-  # derivation's hash tracks sources, not local generator droppings.
-  src = lib.cleanSourceWith {
-    src = root;
-    filter =
-      path: _type:
-      let
-        rel = lib.removePrefix ((toString root) + "/") (toString path);
-        first = builtins.head (lib.splitString "/" rel);
-      in
-      first != ".git"
-      && first != "_site"
-      && first != "result"
-      && !lib.hasPrefix ".devenv" first
-      && !lib.hasPrefix "result-" first
-      && first != "node_modules"
-      && first != "tokens.css"
-      && first != "tokens-data.js"
-      && first != "density.css"
-      && first != "_ds_bundle.js"
-      && !builtins.elem rel generatedFiles;
+  # Only what generate.mjs and make-bundle.mjs read: an edit to anything else
+  # under the design tree (docs, CSS, icons, other platforms) leaves the hash alone.
+  src = lib.fileset.toSource {
+    inherit root;
+    fileset = lib.fileset.unions [
+      (root + "/package.json")
+      (root + "/tokens")
+      (root + "/fonts/manifest.json")
+      (root + "/platforms/_reference")
+      (root + "/runtime/mode.js")
+      (root + "/scripts/generate.mjs")
+      (root + "/scripts/make-bundle.mjs")
+      (root + "/scripts/lib")
+      (lib.fileset.fileFilter (file: file.hasExt "jsx" || file.hasExt "js") (root + "/components"))
+    ];
   };
 in
 stdenvNoCC.mkDerivation {
   pname = "jylhis-generated";
-  version = (lib.importJSON ../tokens.core.json).meta.version;
+  inherit ((lib.importJSON ../package.json)) version;
 
   inherit src;
 

@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export interface LegendItem {
-  /** Role name, e.g. "contour blue" */
+  /** Role name, e.g. "accent" */
   name: string;
   /** CSS color for the swatch or glyph */
   color: string;
@@ -14,9 +14,9 @@ export interface LegendItem {
 export interface LegendProps {
   title?: React.ReactNode;
   items?: LegendItem[];
-  /** Grid columns, default 3 */
+  /** Maximum grid columns, default 3; narrow screens get fewer (each column keeps 8rem) */
   columns?: number;
 }
 
-/** The map key — palette roles as swatch + name + reading, ruled like survey linework. */
+/** The map key — palette roles as swatch + name + reading, ruled with hairlines. */
 export declare function Legend(props: LegendProps): React.JSX.Element;

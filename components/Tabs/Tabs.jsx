@@ -1,7 +1,10 @@
-export function Tabs({ tabs = [], defaultValue, value, onChange, variant = "folder", ...rest }) {
+import React from "react";
+export function Tabs({ tabs = [], defaultValue, value, onChange, variant = "folder", className, ...rest }) {
   const isControlled = value !== undefined;
   const [internal, setInternal] = React.useState(defaultValue ?? (tabs[0] && tabs[0].id));
-  const active = isControlled ? value : internal;
+  const wanted = isControlled ? value : internal;
+  // A value that matches no tab falls back to the first, so the list stays reachable.
+  const active = tabs.some((t) => t.id === wanted) ? wanted : tabs[0] && tabs[0].id;
   const baseId = React.useId();
   const tabId = (id) => `${baseId}-tab-${id}`;
   const panelId = (id) => `${baseId}-panel-${id}`;
@@ -11,7 +14,7 @@ export function Tabs({ tabs = [], defaultValue, value, onChange, variant = "fold
     if (onChange) onChange(id);
   };
 
-  // Roving tabindex per platforms/KEYBOARD.md — arrows move + activate, focus
+  // Roving tabindex per design-components(7) Keyboard — arrows move + activate, focus
   // follows selection (automatic-activation tablist, WAI-APG).
   const onKeyDown = (e) => {
     const idx = tabs.findIndex((t) => t.id === active);
@@ -30,7 +33,10 @@ export function Tabs({ tabs = [], defaultValue, value, onChange, variant = "fold
 
   const activeTab = tabs.find((t) => t.id === active);
   return (
-    <div className={"ds-tabs" + (variant === "rail" ? " ds-tabs--rail" : "")} {...rest}>
+    <div
+      className={"ds-tabs" + (variant === "rail" ? " ds-tabs--rail" : "") + (className ? " " + className : "")}
+      {...rest}
+    >
       <div role="tablist" className="ds-tabs__list" onKeyDown={onKeyDown}>
         {tabs.map((t) => {
           const selected = t.id === active;
@@ -42,7 +48,7 @@ export function Tabs({ tabs = [], defaultValue, value, onChange, variant = "fold
               role="tab"
               className="ds-tabs__tab"
               aria-selected={selected ? "true" : "false"}
-              aria-controls={panelId(t.id)}
+              aria-controls={selected ? panelId(t.id) : undefined}
               tabIndex={selected ? 0 : -1}
               onClick={() => select(t.id)}
             >

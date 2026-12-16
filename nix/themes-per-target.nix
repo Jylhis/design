@@ -2,24 +2,22 @@
 #
 # Companion to nix/themes.nix (which installs every target). This
 # derivation copies just one target's files plus the shared `tokens`
-# pseudo-target (tokens.css, tokens.core.json, themes/jylhis.json,
+# pseudo-target (tokens.css, the tokens/ DTCG sources,
 # colors_and_type.css), so a
 # consumer that only wants e.g. waybar gets a small closure.
 #
 # Generated files (see nix/generated-files.nix) are copied from the
-# `generated` derivation (nix/generated.nix), never from the source tree —
-# generated outputs are untracked, so a source-tree read would break in a
-# clean checkout. Hand-authored files come from `src`.
+# `generated` derivation, hand-authored files from the source tree; see nix/install.nix.
 #
 # Usage:
 #   pkgs.callPackage ./nix/themes-per-target.nix { target = "waybar"; }
 #
 # Targets correspond to the keys in nix/install-map.nix:
 #   ghostty, emacs, hyprland, rofi, gtk, waybar, mako, kvantum, base16,
-#   console, shell, bat, scripts, plymouth, gimp, shadcn, adobe, hyperos
+#   console, shell, bat, plymouth, gimp, shadcn, quickshell, adobe, hyperos
 #   (and `tokens` for just the root files).
 #
-# Used by flake.nix to expose packages.<system>.<target>.
+# Used by nix/exports.nix to expose packagesFor pkgs.<target>.
 {
   lib,
   pkgs,
@@ -29,7 +27,6 @@
 
 let
   installMap = import ./install-map.nix;
-  generatedFiles = import ./generated-files.nix;
 
   knownTargets = builtins.attrNames installMap;
 
@@ -39,47 +36,16 @@ let
     else
       installMap.${target} ++ (lib.optionals (target != "tokens") installMap.tokens);
 
-  root = ./..;
-  src = lib.cleanSourceWith {
-    src = root;
-    filter =
-      path: type:
-      let
-        rel = lib.removePrefix ((toString root) + "/") (toString path);
-        first = builtins.head (lib.splitString "/" rel);
-      in
-      first != ".git"
-      && first != "_site"
-      && first != "result"
-      && !lib.hasPrefix ".devenv" first
-      && !lib.hasPrefix "result-" first;
-  };
-
-  generated = pkgs.callPackage ./generated.nix { };
-
-  # Generated content is copied from the `generated` derivation; everything
-  # else from the source tree.
-  installLine =
-    f:
-    let
-      mode = f.mode or "0644";
-      from = if builtins.elem f.src generatedFiles then "${generated}" else src;
-    in
-    "install -D -m ${mode} ${from}/${f.src} $out/${f.dest}";
+  install = import ./install.nix { inherit lib pkgs; } selected;
 in
 stdenvNoCC.mkDerivation {
   pname = "jylhis-themes-${target}";
-  version = (lib.importJSON ../tokens.core.json).meta.version;
+  inherit ((lib.importJSON ../package.json)) version;
 
-  inherit src;
+  inherit (install) src installPhase;
+  passthru.variants = import ./variants.nix;
 
   dontBuild = true;
-
-  installPhase = ''
-    runHook preInstall
-    ${lib.concatMapStringsSep "\n" installLine selected}
-    runHook postInstall
-  '';
 
   meta = {
     description = "Jylhis design system — ${target} theme files only";

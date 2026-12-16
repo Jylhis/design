@@ -1,6 +1,5 @@
 # Jylhis LS_COLORS
-# Maps filetypes to the Modus-flavoured ANSI 16-color brand palette.
-# ANSI 0–6 are Modus accents, 11 is the bronze accent (themes/jylhis.json ansi array).
+# Maps filetypes to ANSI 16-color slots, so the terminal theme sets the colours.
 # Generate with: dircolors -b platforms/shell/dircolors > ~/.dir_colors
 # Then in bash/zsh:  eval "$(dircolors -b ~/.dir_colors)"
 

@@ -3,7 +3,7 @@
 //	cd platforms/charm && go run ./demo
 //
 // It shows: title, list with delegate, selected-item language,
-// status badges, kbd hints, help bar, spinner, and the bronze accent.
+// status badges, kbd hints, help bar, spinner, and the accent.
 // Auto-detects light/dark from the terminal background.
 package main
 

@@ -1,6 +1,9 @@
 import * as React from "react";
 
-export interface SegmentedOption { value: string; label: React.ReactNode }
+export interface SegmentedOption {
+  value: string;
+  label: React.ReactNode;
+}
 
 export interface SegmentedProps {
   /** Plain strings, or {value,label} pairs */
@@ -11,5 +14,5 @@ export interface SegmentedProps {
   label?: string;
 }
 
-/** Two to four mutually exclusive choices in one row. Selection is a rule plus weight, never a fill alone. */
+/** Two to four mutually exclusive choices in one row. The selected option is a sunk bevel with heavier ink; arrows, Home and End move focus and request the selection, which changes only when the caller updates `value`. */
 export declare function Segmented(props: SegmentedProps): React.JSX.Element;

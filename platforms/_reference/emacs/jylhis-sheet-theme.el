@@ -1,6 +1,6 @@
 ;;; jylhis-sheet-theme.el --- Jylhis light theme  -*- lexical-binding: t; -*-
 ;;
-;; GENERATED from tokens.core.json + themes/jylhis.json. Do not edit by hand.
+;; GENERATED from the design tokens. Do not edit by hand.
 ;; Run: bun scripts/generate.mjs
 ;;
 ;; Author:      Markus Jylhänkangas
@@ -10,63 +10,58 @@
 ;;
 ;;; Commentary:
 ;;
-;;  Light "sheet" variant of the Jylhis design system for Emacs.
-;;  Modus-style semantic face targeting — source of truth: themes/jylhis.json
-;;  palette and platforms/KEYBOARD.md for the shared primitives (focus, kbd,
-;;  selected-item language).  A sibling `jylhis-field-theme.el` ships the dark
-;;  variant; both reuse the same semantic face map below.
+;;  Light variant of the Jylhis design system for Emacs.
+;;  Modus-style semantic face targeting.  The values come from the design
+;;  tokens; design-components(7) Keyboard describes the shared primitives (focus, kbd,
+;;  selected-item language).  The package ships the light and the dark variant
+;;  with the same semantic face map.
 ;;
 ;;  Install:
 ;;    (add-to-list 'custom-theme-load-path "~/.config/emacs/themes/")
 ;;    (load-theme 'jylhis-sheet t)
-;;    ;; Toggle:
-;;    (defun jylhis-toggle-theme ()
-;;      (interactive)
-;;      (if (car custom-enabled-themes)
-;;          (progn (disable-theme (car custom-enabled-themes))
-;;                 (load-theme (if (eq (car custom-enabled-themes) 'jylhis-sheet)
-;;                                 'jylhis-field 'jylhis-sheet) t))))
+;;
+;;  `jylhis-theme-toggle.el' adds `jylhis-toggle-theme' for a manual switch.
 ;;
 ;;; Code:
 
 (deftheme jylhis-sheet
-  "Jylhis — light theme. Bronze accent on cool sheet, Modus-derived syntax tuned for sheet.")
+  "Jylhis — light theme. International-orange accent on paper, Modus-derived syntax.")
 
 (let ((class '((class color) (min-colors 256)))
 
-      ;; ── Core palette (themes/jylhis.json, light column) ──
-      (bg            "#f5f8fc")
-      (bg-subtle     "#eff2f6")
-      (surface       "#e9ebef")
-      (surface-raised "#fbfdff")
-      (fg            "#2a2d33")
-      (fg-muted      "#60646b")
-      (fg-heading    "#191c22")
-      (fg-faint      "#8b8f96")
-      (accent        "#582d00")
-      (accent-hover  "#a75f0a")
-      (accent-subtle "#f0e2d1")
-      (brand         "#a63800")
-      (border        "#d2d8e0")
-      (border-strong "#abb0b8")
-      (decorator     "#8f97aa")
+      ;; ── Core palette (light column) ──
+      (bg            "{{token:bg}}")
+      (bg-subtle     "{{token:bg-subtle}}")
+      (surface       "{{token:surface}}")
+      (surface-raised "{{token:surface-raised}}")
+      (fg            "{{token:text}}")
+      (fg-muted      "{{token:text-muted}}")
+      (fg-heading    "{{token:text-heading}}")
+      (fg-faint      "{{token:text-faint}}")
+      (accent        "{{token:accent-hover}}")
+      (accent-hover  "{{token:accent-hover}}")
+      (accent-subtle "{{token:accent-subtle}}")
+      (brand         "{{token:accent}}")
+      (border        "{{token:border}}")
+      (border-strong "{{token:border-strong}}")
+      (decorator     "{{token:border-strong}}")
 
-      ;; ── Syntax / semantic — Modus role taxonomy (themes/jylhis.json) ──
-      (syn-keyword   "#5317ac") ; from magenta-cooler
-      (syn-string    "#2544bb") ; from blue-cooler
-      (syn-number    "#0031a9") ; from blue-warmer (constants/numbers)
-      (syn-function  "#79194b") ; from magenta
-      (syn-builtin   "#920878") ; from magenta-warmer
-      (syn-type      "#005a5f") ; from cyan-cooler
-      (syn-variable  "#0044aa") ; from cyan
-      (syn-tag       "#005a5f") ; alias of type
-      (syn-comment   "#5b5b5a") ; from red-faint
-      (syn-docstring "#274d43") ; from green-faint
+      ;; ── Syntax / semantic — Modus role taxonomy ──
+      (syn-keyword   "{{token:syn-keyword}}") ; violet
+      (syn-string    "{{token:syn-string}}") ; green
+      (syn-number    "{{token:syn-number}}") ; blue
+      (syn-function  "{{token:syn-function}}") ; magenta
+      (syn-builtin   "{{token:syn-builtin}}") ; olive
+      (syn-type      "{{token:syn-type}}") ; teal
+      (syn-variable  "{{token:syn-variable}}") ; sky
+      (syn-tag       "{{token:syn-type}}") ; alias of type
+      (syn-comment   "{{token:syn-comment}}") ; from red-faint
+      (syn-docstring "{{token:syn-docstring}}") ; muted green
       ;; Semantic status — Modus red/yellow/green/blue accents
-      (err  "#a40000")
-      (warn "#8a5000")
-      (ok   "#056a04")
-      (info "#005e8a"))
+      (err  "{{token:status-err}}")
+      (warn "{{token:status-warn}}")
+      (ok   "{{token:status-ok}}")
+      (info "{{token:status-info}}"))
 
   (custom-theme-set-faces
    'jylhis-sheet
@@ -93,7 +88,7 @@
    `(link-visited        ((,class :foreground ,syn-number :underline (:color ,syn-number))))
 
    ;; ─────────────────────────────────────────────
-   ;; Selection + region  (KEYBOARD.md primitives)
+   ;; Selection + region  (design-components(7) Keyboard)
    ;; ─────────────────────────────────────────────
    `(region              ((,class :background ,accent-subtle :extend t)))
    `(secondary-selection ((,class :background ,surface :extend t)))
@@ -152,7 +147,7 @@
    `(success              ((,class :foreground ,ok    :weight bold)))
 
    ;; ─────────────────────────────────────────────
-   ;; Font-lock  (semantic face mapping, themes/jylhis.json)
+   ;; Font-lock  (semantic face mapping)
    ;; ─────────────────────────────────────────────
    `(font-lock-builtin-face          ((,class :foreground ,syn-builtin)))
    `(font-lock-comment-face          ((,class :foreground ,syn-comment :slant italic)))
@@ -207,7 +202,7 @@
 
    ;; ─────────────────────────────────────────────
    ;; Vertico / Consult / Marginalia / Corfu / Orderless
-   ;; — this IS the command palette (KEYBOARD.md §"Command palette")
+   ;; — this IS the command palette (design-components(7) Keyboard)
    ;; ─────────────────────────────────────────────
    `(vertico-current        ((,class :background ,accent-subtle
                                      :foreground ,fg :extend t
@@ -248,7 +243,7 @@
    `(tooltip                 ((,class :background ,surface-raised :foreground ,fg
                                       :inherit variable-pitch)))
 
-   ;; which-key — the leader cheatsheet (KEYBOARD.md §"Leader key cheatsheet")
+   ;; which-key — the leader cheatsheet (design-components(7) Keyboard)
    `(which-key-key-face        ((,class :foreground ,accent :weight bold)))
    `(which-key-group-description-face ((,class :foreground ,syn-tag)))
    `(which-key-command-description-face ((,class :foreground ,fg)))
@@ -386,24 +381,24 @@
    `(eglot-diagnostic-tag-deprecated-face ((,class :strike-through t :foreground ,fg-faint)))
 
    ;; ─────────────────────────────────────────────
-   ;; Terminal (vterm / ansi-term)  — themes/jylhis.json ANSI palette
+   ;; Terminal (vterm / ansi-term)  — ANSI palette
    ;; ─────────────────────────────────────────────
-   `(ansi-color-black               ((,class :foreground "#2a2d33" :background "#2a2d33")))
-   `(ansi-color-red                 ((,class :foreground "#a40000" :background "#a40000")))
-   `(ansi-color-green               ((,class :foreground "#056a04" :background "#056a04")))
-   `(ansi-color-yellow              ((,class :foreground "#8a5000" :background "#8a5000")))
-   `(ansi-color-blue                ((,class :foreground "#005e8a" :background "#005e8a")))
-   `(ansi-color-magenta             ((,class :foreground "#79194b" :background "#79194b")))
-   `(ansi-color-cyan                ((,class :foreground "#005e8a" :background "#005e8a")))
-   `(ansi-color-white               ((,class :foreground "#60646b" :background "#60646b")))
-   `(ansi-color-bright-black        ((,class :foreground "#8b8f96" :background "#8b8f96")))
-   `(ansi-color-bright-red          ((,class :foreground "#972500" :background "#972500")))
-   `(ansi-color-bright-green        ((,class :foreground "#315b00" :background "#315b00")))
-   `(ansi-color-bright-yellow       ((,class :foreground "#a63800" :background "#a63800")))
-   `(ansi-color-bright-blue         ((,class :foreground "#2b4aaa" :background "#2b4aaa")))
-   `(ansi-color-bright-magenta      ((,class :foreground "#5317ac" :background "#5317ac")))
-   `(ansi-color-bright-cyan         ((,class :foreground "#005a5f" :background "#005a5f")))
-   `(ansi-color-bright-white        ((,class :foreground "#2a2d33" :background "#2a2d33")))
+   `(ansi-color-black               ((,class :foreground "{{token:ansi-black}}" :background "{{token:ansi-black}}")))
+   `(ansi-color-red                 ((,class :foreground "{{token:ansi-red}}" :background "{{token:ansi-red}}")))
+   `(ansi-color-green               ((,class :foreground "{{token:ansi-green}}" :background "{{token:ansi-green}}")))
+   `(ansi-color-yellow              ((,class :foreground "{{token:ansi-yellow}}" :background "{{token:ansi-yellow}}")))
+   `(ansi-color-blue                ((,class :foreground "{{token:ansi-blue}}" :background "{{token:ansi-blue}}")))
+   `(ansi-color-magenta             ((,class :foreground "{{token:ansi-magenta}}" :background "{{token:ansi-magenta}}")))
+   `(ansi-color-cyan                ((,class :foreground "{{token:ansi-cyan}}" :background "{{token:ansi-cyan}}")))
+   `(ansi-color-white               ((,class :foreground "{{token:ansi-white}}" :background "{{token:ansi-white}}")))
+   `(ansi-color-bright-black        ((,class :foreground "{{token:ansi-bright-black}}" :background "{{token:ansi-bright-black}}")))
+   `(ansi-color-bright-red          ((,class :foreground "{{token:ansi-bright-red}}" :background "{{token:ansi-bright-red}}")))
+   `(ansi-color-bright-green        ((,class :foreground "{{token:ansi-bright-green}}" :background "{{token:ansi-bright-green}}")))
+   `(ansi-color-bright-yellow       ((,class :foreground "{{token:ansi-bright-yellow}}" :background "{{token:ansi-bright-yellow}}")))
+   `(ansi-color-bright-blue         ((,class :foreground "{{token:ansi-bright-blue}}" :background "{{token:ansi-bright-blue}}")))
+   `(ansi-color-bright-magenta      ((,class :foreground "{{token:ansi-bright-magenta}}" :background "{{token:ansi-bright-magenta}}")))
+   `(ansi-color-bright-cyan         ((,class :foreground "{{token:ansi-bright-cyan}}" :background "{{token:ansi-bright-cyan}}")))
+   `(ansi-color-bright-white        ((,class :foreground "{{token:ansi-bright-white}}" :background "{{token:ansi-bright-white}}")))
 
    ;; ─────────────────────────────────────────────
    ;; Misc
@@ -433,18 +428,18 @@
 (custom-theme-set-variables
  'jylhis-sheet
  '(ansi-color-names-vector
-   ["#2a2d33" "#a40000" "#056a04" "#8a5000"
-    "#005e8a" "#79194b" "#005e8a" "#60646b"])
+   ["{{token:ansi-black}}" "{{token:ansi-red}}" "{{token:ansi-green}}" "{{token:ansi-yellow}}"
+    "{{token:ansi-blue}}" "{{token:ansi-magenta}}" "{{token:ansi-cyan}}" "{{token:ansi-white}}"])
  '(ansi-color-faces-vector
    [default default default italic underline success warning error])
  '(hl-todo-keyword-faces
-   '(("FIXME"      . "#a40000")
-     ("BUG"        . "#a40000")
-     ("TODO"       . "#8a5000")
-     ("HACK"       . "#8a5000")
-     ("NOTE"       . "#005e8a")
-     ("REVIEW"     . "#005e8a")
-     ("DEPRECATED" . "#8b8f96"))))
+   '(("FIXME"      . "{{token:status-err}}")
+     ("BUG"        . "{{token:status-err}}")
+     ("TODO"       . "{{token:status-warn}}")
+     ("HACK"       . "{{token:status-warn}}")
+     ("NOTE"       . "{{token:status-info}}")
+     ("REVIEW"     . "{{token:status-info}}")
+     ("DEPRECATED" . "{{token:text-faint}}"))))
 
 (provide-theme 'jylhis-sheet)
 

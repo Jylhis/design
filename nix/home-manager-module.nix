@@ -1,8 +1,8 @@
 # Jylhis design system — Home Manager module.
 #
 # Applies the Jylhis theme to supported applications, selected by the
-# `mode` option (light | dark); `name` remains as a single-value option so
-# existing configs that set it keep evaluating. Source of truth:
+# `mode` option (light | dark) and the `contrast` option. `name` is accepted
+# and ignored, so existing configs that set it keep evaluating. Source of truth:
 # nix/themes.nix package.
 #
 # Evaluating this module builds the themes derivation (its generated files
@@ -23,7 +23,7 @@
 let
   cfg = config.jylhis.theme;
   themes = pkgs.callPackage ./themes.nix { };
-  variant = "${cfg.mode}";
+  variant = cfg.mode + lib.optionalString (cfg.contrast == "more") "-contrast";
 
   # fzf colours come from the generated shell/fzf-<mode>.sh instead of
   # being inlined here — the file is `--color=…` after FZF_DEFAULT_OPTS.
@@ -44,7 +44,7 @@ in
     name = lib.mkOption {
       type = lib.types.enum [ "jylhis" ];
       default = "jylhis";
-      description = "Theme slug. Single-theme system; kept for config compat.";
+      description = "Accepted so that existing configs keep evaluating. It has no effect.";
     };
 
     mode = lib.mkOption {
@@ -56,55 +56,73 @@ in
       description = "Mode: light or dark. Both are first-class.";
     };
 
+    contrast = lib.mkOption {
+      type = lib.types.enum [
+        "standard"
+        "more"
+      ];
+      default = "standard";
+      description = ''
+        Contrast axis. More selects the more-contrast file in the chosen mode for Mako, Waybar,
+        GTK and the fzf colours. Ghostty and bat install all four variants whatever this is set
+        to, and you pick one with their own `theme` or `--theme` setting. Starship uses one
+        shared file for both modes and both contrasts.
+      '';
+    };
+
     ghostty.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install Ghostty theme files and set theme in config.";
+      description = "Install the Ghostty theme files into the config directory. Set `theme` in your Ghostty config.";
     };
 
     mako.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Apply Mako notification config.";
+      description = "Install the Mako notification config for the chosen mode and contrast.";
     };
 
     waybar.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Apply Waybar CSS.";
+      description = "Install the Waybar style.css for the chosen mode and contrast.";
     };
 
     gtk.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Apply GTK 3/4 CSS overrides.";
+      description = "Add the Jylhis CSS for the chosen mode and contrast to the GTK 3 and GTK 4 user CSS.";
     };
 
     starship.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Apply starship prompt config.";
+      description = "Install the starship.toml of the design system as the starship config file.";
     };
 
     fzf.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Apply fzf color scheme.";
+      description = "Set FZF_DEFAULT_OPTS to the Jylhis colours, replacing any other value.";
     };
 
     bat.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Install bat/delta tmTheme.";
+      description = "Install the bat tmTheme files. Select one with `--theme`, and rebuild the bat cache.";
     };
   };
 
   config = lib.mkIf cfg.enable {
-    # Ghostty themes (both modes installed; active set in config)
+    # Ghostty themes (every variant is installed; the active one is set in the Ghostty config)
     xdg.configFile = lib.mkMerge [
       (lib.mkIf cfg.ghostty.enable {
         "ghostty/themes/jylhis-light".source = "${themes}/share/jylhis/ghostty/jylhis-light";
         "ghostty/themes/jylhis-dark".source = "${themes}/share/jylhis/ghostty/jylhis-dark";
+        "ghostty/themes/jylhis-light-contrast".source =
+          "${themes}/share/jylhis/ghostty/jylhis-light-contrast";
+        "ghostty/themes/jylhis-dark-contrast".source =
+          "${themes}/share/jylhis/ghostty/jylhis-dark-contrast";
       })
 
       # Mako
@@ -126,6 +144,10 @@ in
       (lib.mkIf cfg.bat.enable {
         "bat/themes/jylhis-light.tmTheme".source = "${themes}/share/jylhis/bat/jylhis-light.tmTheme";
         "bat/themes/jylhis-dark.tmTheme".source = "${themes}/share/jylhis/bat/jylhis-dark.tmTheme";
+        "bat/themes/jylhis-light-contrast.tmTheme".source =
+          "${themes}/share/jylhis/bat/jylhis-light-contrast.tmTheme";
+        "bat/themes/jylhis-dark-contrast.tmTheme".source =
+          "${themes}/share/jylhis/bat/jylhis-dark-contrast.tmTheme";
       })
     ];
 

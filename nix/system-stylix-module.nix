@@ -1,12 +1,10 @@
-# Jylhis design system — system-wide Stylix wiring.
+# Jylhis design system: system-wide Stylix wiring.
 #
-# Imported by both `nixosModules.default` and `darwinModules.default`
-# in the flake. The two module systems share enough surface for the
-# small wiring this module does (option declaration + a few config
-# attrs under `stylix.*`).
+# Imported by `nixosModules.default` in nix/exports.nix for the small wiring
+# this module does (option declaration + a few config attrs under `stylix.*`).
 #
-# Usage (NixOS configuration.nix or nix-darwin configuration.nix):
-#   imports = [ inputs.jylhis-design.nixosModules.default ];   # or darwinModules.default
+# Usage (NixOS configuration.nix):
+#   imports = [ inputs.jylhis-design.nixosModules.default ];
 #   jylhis.theme = { enable = true; mode = "dark"; };
 #
 # Sets:
@@ -14,9 +12,8 @@
 #   stylix.polarity      ("light" or "dark", derived from mode)
 #   stylix.base16Scheme  (path to the generated YAML in the themes package)
 #
-# Per-target Stylix toggles (`stylix.targets.*.enable`) are NOT touched
-# here — that's the consumer's call. See docs/INTEGRATION.md for the
-# list to disable when also importing the Home-Manager module.
+# Per-target Stylix toggles (`stylix.targets.*.enable`) are not touched here.
+# That is the consumer's call, for example when it also imports the Home Manager module.
 
 {
   config,
@@ -39,6 +36,15 @@ in
       description = "Single theme; the option remains so existing configs keep evaluating.";
     };
 
+    contrast = lib.mkOption {
+      type = lib.types.enum [
+        "standard"
+        "more"
+      ];
+      default = "standard";
+      description = "Use the more-contrast variant while keeping the selected polarity.";
+    };
+
     mode = lib.mkOption {
       type = lib.types.enum [
         "light"
@@ -52,6 +58,8 @@ in
   config = lib.mkIf cfg.enable {
     stylix.enable = lib.mkDefault true;
     stylix.polarity = cfg.mode;
-    stylix.base16Scheme = "${themes}/share/jylhis/base16/jylhis-${cfg.mode}.yaml";
+    stylix.base16Scheme = "${themes}/share/jylhis/base16/jylhis-${cfg.mode}${
+      lib.optionalString (cfg.contrast == "more") "-contrast"
+    }.yaml";
   };
 }

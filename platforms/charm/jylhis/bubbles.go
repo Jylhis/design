@@ -16,7 +16,7 @@ import (
 // Navigation primaries are GNU/Emacs (readline) — Ctrl-N/P/F/B — with
 // arrow-key fallbacks everywhere. This matches the GNU Readline default
 // (`set editing-mode emacs`) and the Emacs row in
-// platforms/KEYBOARD.md#shortcuts---canonical-bindings.
+// design-components(7) Keyboard.
 //
 // VimKeys returns the opt-in vim variant (hjkl) for callers whose users
 // have explicitly chosen vim mode (--vim, $EDITOR=vi*, set -o vi).
@@ -126,7 +126,7 @@ func ListStyles(t Theme) list.Styles {
 }
 
 // DelegateStyles returns list.DefaultDelegate styles themed for Jylhis.
-// Selected items get the bronze bar + bronze title treatment.
+// Selected items get the accent bar + accent title treatment.
 func DelegateStyles(t Theme) list.DefaultItemStyles {
 	d := list.NewDefaultItemStyles(t.Mode == Field)
 	p := t.Palette

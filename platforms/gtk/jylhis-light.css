@@ -1,64 +1,76 @@
-/* Jylhis GTK 3 / GTK 4 theme overrides — Jylhis Light
- * GENERATED from themes/jylhis.json. Do not edit by hand.
+/* Jylhis GTK 3 / GTK 4 theme overrides — Jylhis
+ * GENERATED from tokens/<set>.tokens.json. Do not edit by hand.
  * Install as ~/.config/gtk-3.0/gtk.css AND ~/.config/gtk-4.0/gtk.css
  * for the polarity this file carries (GTK has no runtime variant switch
- * for user CSS). Pair with the matching gsettings:
- *   gsettings set org.gnome.desktop.interface color-scheme prefer-light
+ * for user CSS). Pair it with the matching gsettings color-scheme:
+ * prefer-light for jylhis-light.css, prefer-dark for jylhis-dark.css.
  */
 
-@define-color accent_color          #693900;
-@define-color accent_bg_color       #693900;
-@define-color accent_fg_color       #f5f8fc;
-@define-color accent_hover          #582d00;
+@define-color accent_color          #1e4f8a;
+@define-color accent_bg_color       #1e4f8a;
+@define-color accent_fg_color       #f4efe4;
+@define-color accent_hover          #1a1814;
 
-@define-color destructive_color     #a40000;
-@define-color destructive_bg_color  #a40000;
-@define-color destructive_fg_color  #f5f8fc;
-@define-color success_color         #056a04;
-@define-color success_bg_color      #056a04;
-@define-color success_fg_color      #f5f8fc;
-@define-color warning_color         #834400;
-@define-color warning_bg_color      #834400;
-@define-color warning_fg_color      #f5f8fc;
-@define-color error_color           #a40000;
-@define-color error_bg_color        #a40000;
-@define-color error_fg_color        #f5f8fc;
+@define-color destructive_color     #22201c;
+@define-color destructive_bg_color  #22201c;
+@define-color destructive_fg_color  #f4efe4;
+@define-color success_color         #2d6d3d;
+@define-color success_bg_color      #2d6d3d;
+@define-color success_fg_color      #f4efe4;
+@define-color warning_color         #704f00;
+@define-color warning_bg_color      #704f00;
+@define-color warning_fg_color      #f4efe4;
+@define-color error_color           #b80000;
+@define-color error_bg_color        #b80000;
+@define-color error_fg_color        #f4efe4;
 
-@define-color window_bg_color        #f5f8fc;
-@define-color window_fg_color        #2a2d33;
-@define-color view_bg_color          #fbfdff;
-@define-color view_fg_color          #2a2d33;
-@define-color headerbar_bg_color     #e9ebef;
-@define-color headerbar_fg_color     #191c22;
-@define-color headerbar_border_color #d2d8e0;
-@define-color sidebar_bg_color       #eff2f6;
-@define-color sidebar_fg_color       #2a2d33;
-@define-color card_bg_color          #fbfdff;
-@define-color popover_bg_color       #fbfdff;
+@define-color window_bg_color        #f4efe4;
+@define-color window_fg_color        #22201c;
+@define-color view_bg_color          #ffffff;
+@define-color view_fg_color          #22201c;
+@define-color headerbar_bg_color     #f8f4ec;
+@define-color headerbar_fg_color     #1a1814;
+@define-color headerbar_border_color #847c6e;
+@define-color sidebar_bg_color       #ebe4d5;
+@define-color sidebar_fg_color       #22201c;
+@define-color card_bg_color          #ffffff;
+@define-color popover_bg_color       #ffffff;
 
-@define-color borders          #d2d8e0;
-@define-color shade_color      rgba(42, 45, 51, 0.08);
+@define-color headerbar_backdrop_color         #f4efe4;
+@define-color headerbar_shade_color            rgba(34, 32, 28, 0.08);
+@define-color sidebar_backdrop_color           #ebe4d5;
+@define-color sidebar_shade_color              rgba(34, 32, 28, 0.08);
+@define-color sidebar_border_color             #847c6e;
+@define-color secondary_sidebar_bg_color       #f8f4ec;
+@define-color secondary_sidebar_fg_color       #22201c;
+@define-color secondary_sidebar_backdrop_color #f8f4ec;
+@define-color secondary_sidebar_shade_color    rgba(34, 32, 28, 0.08);
+@define-color secondary_sidebar_border_color   #847c6e;
+@define-color card_fg_color                    #22201c;
+@define-color card_shade_color                 rgba(34, 32, 28, 0.08);
+@define-color popover_fg_color                 #22201c;
+@define-color popover_shade_color              rgba(34, 32, 28, 0.08);
+@define-color dialog_bg_color                  #ffffff;
+@define-color dialog_fg_color                  #22201c;
+@define-color thumbnail_bg_color               #ffffff;
+@define-color thumbnail_fg_color               #22201c;
+@define-color overview_bg_color                #ebe4d5;
+@define-color overview_fg_color                #22201c;
+
+@define-color borders          #847c6e;
+@define-color shade_color      rgba(34, 32, 28, 0.08);
 
 /* ────────────────────────────────────
-   Typography
+   Focus — design-components(7) Keyboard
    ──────────────────────────────────── */
 
-* {
-    -gtk-icon-style: regular;
-}
-
-/* ────────────────────────────────────
-   Focus — KEYBOARD.md primitive
-   ──────────────────────────────────── */
-
-*:focus-visible,
 button:focus-visible,
-entry:focus-visible,
-textview text:focus-visible {
+switch:focus-visible,
+checkbutton:focus-visible,
+radiobutton:focus-visible,
+textview:focus-visible {
     outline: 2px solid @accent_color;
     outline-offset: 2px;
-    outline-style: solid;
-    box-shadow: none;
 }
 
 /* ────────────────────────────────────
@@ -110,15 +122,7 @@ button.destructive-action {
    ──────────────────────────────────── */
 
 entry {
-    border-radius: 4px;
-    border: 1px solid @borders;
     background: @view_bg_color;
-}
-
-entry:focus-within {
-    border-color: @accent_color;
-    outline: 2px solid @accent_color;
-    outline-offset: -1px;
 }
 
 /* ────────────────────────────────────
@@ -165,3 +169,10 @@ scrollbar slider:hover {
     background: alpha(@window_fg_color, 0.45);
 }
 
+/* ────────────────────────────────────
+   Nautilus path bar
+   ──────────────────────────────────── */
+
+.nautilus-pathbar {
+    background-color: @sidebar_bg_color;
+}

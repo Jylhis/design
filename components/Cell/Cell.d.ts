@@ -13,7 +13,7 @@ export interface CellProps {
   onClick?: React.MouseEventHandler;
   /** Affordance glyph on an interactive row; accent-coloured */
   affordance?: string;
-  /** Set the value in IBM Plex Mono */
+  /** Set the value in the mono face */
   mono?: boolean;
   /** Set the value in the condensed numeric face, tabular */
   numeric?: boolean;

@@ -4,7 +4,7 @@ devenv.local.nix
 devenv.local.yaml
 
 # Generated local artifacts
-_site/
+.artifact/
 .ds-bundle-build/
 result
 result-*
@@ -27,7 +27,7 @@ coverage/
 # ─── Generated outputs (never committed) ─────────────────────────────
 # Everything scripts/generate.mjs + scripts/make-bundle.mjs emit is built
 # by the Nix derivations (nix/generated.nix), the pages assembly, or on
-# demand in dev shells. Sources of truth: tokens.core.json + themes/jylhis.json.
+# demand in dev shells. Sources of truth: tokens/*.tokens.json (DTCG).
 # The registry nix/generated-files.nix mirrors this list for Nix routing.
 # The root outputs are anchored (/) — a bare "tokens.css" would also ignore
 # the tracked, hand-maintained platforms/shadcn/tokens.css, silently
@@ -49,10 +49,10 @@ platforms/ghostty/jylhis-dark
 platforms/gimp/jylhis-light.gpl
 platforms/gimp/jylhis-dark.gpl
 platforms/gtk/gtk.css
-platforms/hyprland/jylhis-light.conf
-platforms/hyprland/jylhis-dark.conf
-platforms/kvantum/JylhisLight.colors
-platforms/kvantum/JylhisDark.colors
+platforms/hyprland/jylhis-light.lua
+platforms/hyprland/jylhis-dark.lua
+platforms/kvantum/JylhisLight/
+platforms/kvantum/JylhisDark/
 platforms/mako/config-light
 platforms/mako/config-dark
 platforms/rofi/jylhis-light.rasi
@@ -61,3 +61,33 @@ platforms/shell/fzf-light.sh
 platforms/shell/fzf-dark.sh
 platforms/waybar/style-light.css
 platforms/waybar/style-dark.css
+
+platforms/base16/jylhis-light-contrast.yaml
+platforms/base16/jylhis-dark-contrast.yaml
+platforms/bat/jylhis-light-contrast.tmTheme
+platforms/bat/jylhis-dark-contrast.tmTheme
+platforms/console/jylhis-light-contrast.nix
+platforms/console/jylhis-dark-contrast.nix
+platforms/emacs/jylhis-light-contrast-theme.el
+platforms/emacs/jylhis-dark-contrast-theme.el
+platforms/ghostty/jylhis-light-contrast
+platforms/ghostty/jylhis-dark-contrast
+platforms/gimp/jylhis-light-contrast.gpl
+platforms/gimp/jylhis-dark-contrast.gpl
+platforms/hyprland/jylhis-light-contrast.lua
+platforms/hyprland/jylhis-dark-contrast.lua
+platforms/kvantum/JylhisLightContrast/
+platforms/kvantum/JylhisDarkContrast/
+platforms/mako/config-light-contrast
+platforms/mako/config-dark-contrast
+platforms/rofi/jylhis-light-contrast.rasi
+platforms/rofi/jylhis-dark-contrast.rasi
+platforms/shell/fzf-light-contrast.sh
+platforms/shell/fzf-dark-contrast.sh
+platforms/waybar/style-light-contrast.css
+platforms/waybar/style-dark-contrast.css
+
+platforms/shadcn/tokens-light.css
+platforms/shadcn/tokens-dark.css
+platforms/shadcn/tokens-light-contrast.css
+platforms/shadcn/tokens-dark-contrast.css

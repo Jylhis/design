@@ -19,6 +19,8 @@ export interface CvEntryProps {
   description?: string;
   /** Achievements, rendered as a real list */
   highlights?: React.ReactNode[];
+  /** The date an ongoing role runs to, for the duration; default the current date */
+  now?: Date | string | number;
   /** Heading level for the role, so entries nest correctly in a page outline. Default 3. */
   headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }

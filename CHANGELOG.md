@@ -4,14 +4,417 @@ All notable changes to the Jylhis design system are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Token sources: [`tokens.core.json`](./tokens.core.json) +
-[`themes/jylhis.json`](./themes/jylhis.json). Consumer guide:
-[`docs/INTEGRATION.md`](./docs/INTEGRATION.md); design contract:
-[`DESIGN.md`](./DESIGN.md).
+Token sources: [`tokens/`](./tokens) (DTCG 2025.10). Contract and consumer
+guide: [`design.7`](./design.7).
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-10-30
+
+Follows the Jylhis v3 Design System artifact as it now stands. Amber splits
+the way the Bloomberg terminal does: an amber frame, paper-white content and
+blue links. Every mode gets a contrast variant, and the fonts move to one
+variable Jost with the latin subset only.
+
+### Breaking changes
+
+- Amber content is paper-white (`text` #f2ede4), not amber. Amber stays on the
+  frame: `rule`, `bevel-edge`, `primary` and the new `label`.
+- Links are blue in both modes (#1e4f8a, #8ab8ff), always underlined 2px.
+  `accent` follows, since it is an alias of `link`.
+- `border` reaches 3:1 on every ground (#847c6e, #786e60) and `border-strong`
+  is one step darker. In Paper they alias `text-faint` and `text-muted`.
+- `status-info` is teal (#00695e, #4fd1bd): blue means link, never state.
+- ANSI slots follow the artifact's 16-slot table; blue is the link blue.
+- Fonts: `jost-latin-wght-normal.woff2` replaces the static Jost files, and
+  every `*-latin-ext-*` file is gone. Other scripts fall back.
+- The Avatar component is removed.
+
+### Added
+
+- `label`: the mono field name beside a value, table heads and keys; ochre by
+  day, amber by night (`--color-label`).
+- Contrast variants on a separate axis: `data-contrast="more"` on `<html>`, or
+  `prefers-contrast: more` when the attribute is absent. Every text role at
+  7:1 where the artifact reaches it, borders at 4.5:1, plus structural CSS
+  (2px borders, thicker underlines and focus ring, no halftone).
+- `Jylhis.mode` (`get`, `set("light"|"dark"|"system")`, `toggle`),
+  `Jylhis.contrast.set("more"|"system")` and
+  `Jylhis.density.set("compact"|"default"|"comfortable")` in the bundle.
+- Components: Link, Quote, Footer, SkipLink, Figure (with Sidenote) and
+  Inputs (textarea, search, date, file).
+
+### Changed
+
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
+- Buttons and controls follow the artifact's bevel: body type, `control-h`
+  minimum height, a 1px sink when pressed; fields are recessed.
+- Variable Jost (wght 100 to 900) comes from `@fontsource-variable/jost`
+  5.3.0; Fira Sans and IBM Plex Mono are still subset from nixpkgs.
+
+## [5.0.0] — 2026-10-30
+
+The "Jylhis v3" look: warm Paper with one red signal by day, Amber on black by
+night. The modes keep the ids `light` and `dark`; only the display names change.
+Type is Jost, Fira Sans and IBM Plex Mono, self-hosted from nixpkgs. There is one
+2px corner, a hybrid bevel on pressables only and at most one halftone per page.
+
+### Breaking changes
+
+- `accent` is no longer a colour of its own. It is a deprecated alias of `link`
+  (ink by day, amber by night), so interaction is ink and not orange.
+- The 7-step ramps and the `--shadow-raised` and `--shadow-keycap` values are
+  removed. The two shadow variables stay as `none` until 6.0.
+- The radius scale collapses to one 2px corner and `--type-scale-N` becomes an
+  alias of the named type styles.
+- The fonts change, and the font files are renamed (see below).
+- base16 and the ANSI palette are mapped by role; ANSI slot 11 is no longer the
+  accent.
+- Labels are lowercase and the focus ring changes colour.
+
+### Added
+
+- `primary`, the one red signal, with `on-primary` (`--color-primary-foreground`),
+  `primary-hi`, `primary-lo` and `primary-edge`.
+- Roles `link`, `link-underline-hover`, `focus-ring`, `rule` and the bevel set
+  `bevel-face`, `bevel-hi`, `bevel-lo` and `bevel-edge`.
+- A `chart` group, `chart-1` to `chart-5` and `chart-ink` (the Du Bois colours),
+  and the `halftone-dot` overlay with `--halftone-pitch` and `--halftone-dot-radius`.
+- DTCG aliases. One hex has one owner per mode, and 14 of the 16 ANSI slots are
+  role aliases. The resolver is in `scripts/lib/resolve.mjs` and `nix/palette.nix`.
+- Named type styles `display`, `h1`, `h2`, `h3`, `lead`, `body`, `ui`, `ui-strong`,
+  `small`, `data`, `label` and `code`, emitted as `--type-<name>-size`,
+  `-line-height`, `-weight` and a shorthand.
+- Border widths `--border-rule`, `--border-bevel` and `--border-bevel-edge`; layout
+  tokens `--layout-max`, `--layout-measure` and `--layout-rail`; `--transition-press`.
+- `Icon` and the stroked icon set in `icons/` (18 SVG files); `Halftone` and `BarChart`.
+- `nix/webfonts.nix`, `just fonts`, `checks.fonts` and `fonts/manifest.json`;
+  `fonts.css` is generated from the manifest. `nix/fonts.nix` and `lib.fonts`
+  give the family names and packages to consumers.
+- Role templates (`{{token:role}}`, filters `|bare` and `|gpl`) for every file in
+  `platforms/_reference/`, and `platforms/gtk/jylhis.css.in` for GTK.
+- Opt-in `--signal` and `--signal-foreground` in the shadcn sheet and a `signal`
+  colour in `tailwind.preset.cjs`.
+- `tokens-import` accepts `paper,amber` and bare or `color-*` names, is alias-aware,
+  and imports type, border, layout, z-index and float shadow.
+- Man pages `design-philosophy(7)` and `design-desktop(7)`.
+
+### Changed
+
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
+- Paper is `#f4efe4` with ink `#22201c`. Amber is `#0b0b0b` with amber ink
+  `#ffa028`. The display names are Paper and Amber.
+- Headings are Jost 500, text is Fira Sans, data is IBM Plex Mono. `--font-numeric`
+  is an alias of `--font-mono`.
+- Links are ink with a 2px underline. Buttons, inputs, tables, `hr`, `code` and `kbd`
+  take the bevel, the recessed field and the rule treatments.
+- Amber `selection-bg` is solved to `#402400` so text on it holds 7:1.
+  `solve-palette.mjs` is a claim solver.
+- Syntax claims take the measured floors on the code ground (6.5, 5.5 and 5.3).
+- `--shadow-float` takes new values; the z-index values are 0, 10, 40, 50, 60 and 100
+  (the order is unchanged).
+- The coarse-pointer touch floor is 44px.
+- ANSI slot 11 is `primary` in Amber and a dark yellow in Paper. The validator
+  checks this per mode.
+- The shadcn `--primary` stays on ink; `--ring` is `focus-ring`. The Charm palette
+  gains Primary, Link, Rule and FocusRing.
+- The theme-color metas are `#f4efe4` and `#0b0b0b`.
+- Platform references and the GTK sheet are filled from templates, not by hex swaps.
+- `design.7` is rewritten for 5.0.
+
 ### Removed
+
+- The Geist and Instrument Serif font files and licences.
+- The 6x7 colour ramps, `--shadow-raised` and `--shadow-keycap` values, and the
+  `--radius-*` steps other than the one corner (the names remain as aliases).
+
+### Upgrading from 4.x
+
+- Font files (there are no shims):
+  - `instrument-serif-latin-400-normal.woff2` becomes `jost-latin-500-normal.woff2`;
+  - `geist-latin-wght-normal.woff2` becomes `fira-sans-latin-400-normal.woff2`;
+  - `geist-mono-latin-wght-normal.woff2` becomes `ibm-plex-mono-latin-400-normal.woff2`;
+  - read `fonts/manifest.json` for the full list.
+- Accent: `accent` now resolves to ink. Use `link` for interaction, `text` for ink
+  and `primary` for the red signal. Red is never text. In shadcn, use `--signal`
+  and the `signal` Tailwind colour for the red.
+- Ramps and shadows: replace `--color-<role>-1` to `-7` with a semantic role, and
+  remove `--shadow-raised` and `--shadow-keycap`.
+- Radius: every `--radius-*` is 2px, except `--radius-xs`, which is 0.
+  `--radius-pill` is also 2px.
+- Type: `--type-scale-N` maps to the named styles. 0 is display, 1 is h1, 2 is h2,
+  3 is lead, 4 is h3, 5 is body, 6 is ui, 7 is small, 8 is data and 9 is label.
+  Body grows from 1.0625rem to 1.125rem and ui text from 0.95rem to 1rem.
+- z-index: use `--z-*`; the values changed to 0, 10, 40, 50, 60 and 100.
+- base16: base02 is `selection-bg`, base09 is `syntax-number`, base0D is
+  `syntax-function` and base0F is `syntax-docstring`. Remap Stylix and other
+  consumers.
+- ANSI 11: it is amber in Amber only. In Paper it is a dark yellow.
+- Focus ring: it is `focus-ring` (ink in Paper, light amber in Amber), not the accent.
+- Labels: `.ds-label` is lowercase, with no tracking. Write label text in lowercase.
+- Display names: Paper and Amber (ids unchanged). The artifact import accepts both
+  `light,dark` and `paper,amber`.
+- Theme colour: set the `theme-color` meta to `#f4efe4` and `#0b0b0b`.
+
+## [4.0.0] — 2026-10-28
+
+### Added
+
+- Standard components, native HTML first and no new dependencies:
+  `Checkbox`, `RadioGroup`, `Switch`, `Select`, `Slider` (forms); `Card`,
+  `Avatar`, `Accordion` (content); `Tooltip`, `Progress`, `Popover`,
+  `Drawer` (feedback); `Menu` (actions); `Navbar` (navigation); `Stack`,
+  `Grid` (layout). Popover and Menu use the popover API and dock as a bottom
+  sheet below 40em; Drawer and Modal share `<dialog>`; the Navbar folds its
+  links into a `<details>` menu on phones.
+- `elements.css`: every standard HTML element styled with no class names
+  (h5/h6, lists, `dl`, quotes, `hr`, figures, `pre`/`kbd`/`samp`, the inline
+  phrase elements, tables, every form control, `fieldset`, `details`,
+  `dialog`, popovers, `progress`/`meter`). All rules sit in `:where()`, so any
+  class wins. `styles.css` and the artifact bundle include it, and consumer
+  sites import it. The artifact has an Elements
+  page.
+- `--shadow-raised`: a faint resting shadow for buttons, cards, plates,
+  alerts, callouts, code and terminal blocks; pressing a button drops it.
+  `Empty` is recessed instead.
+- `Alert` takes `actions` (a row of buttons) and `onDismiss` (a ✕ in the
+  head).
+- `.ds-tok-*` classes colour highlighted code by syntax role.
+- `Button variant="icon"`: a square keycap for one glyph. `Modal` takes
+  `closeOnBackdrop` (native `closedby="any"` with a click fallback).
+- `--shadow-keycap` (buttons only): a lit top edge, a shaded bottom band and
+  a drop. Buttons have 4px corners and sink 1px when pressed.
+- `just test-components` (part of `just test`): component behaviour tests in
+  happy-dom, run by `scripts/test-components.mjs`. React and happy-dom come
+  from Bun's auto-install, pinned in the script.
+
+### Fixed
+
+- Buttons look like buttons: ghost and search buttons take a `border-strong`
+  outline (3:1, the WCAG minimum for a control) and every button a 2px
+  keycap bottom edge that flattens when pressed or disabled.
+- `Modal` fits a phone: border-box, at most the viewport less a gutter, and
+  its actions wrap, then stack full width below 40em.
+- `Table` scales: `layout="stack"` (default) turns rows into label/value
+  blocks below 40em, `layout="scroll"` keeps the grid in a focusable
+  scrolling frame. Cell padding is even (`--space-sm`).
+- Mobile: on coarse pointers, tabs, page links, breadcrumb links, the toast
+  dismiss and link buttons now have a 40px touch box. `Legend` `columns` is a
+  maximum, so narrow screens drop columns instead of crushing the readings.
+- Changelog title links get a 40px tap area on touch (inline padding, so
+  the lines do not move). Terminal lines and output wrap long tokens instead
+  of clipping them at the frame.
+- `platforms/shadcn/tokens.css` carries `--touch-min`, `--control-h` and the
+  two type floors, so Tailwind consumers need no second sheet.
+- Warn ink on paper is darker (`#8a5b00` to `#7c5200`, ANSI yellow with it):
+  the warning Alert head read 4.01:1 on its 10% tint over `surface`, now
+  4.64:1. Every status colour claims 4.5:1 on `bg`, `bg-subtle`, `surface`,
+  `surface-raised` and its 10% tint over `surface` and over `surface-raised`,
+  in both modes; a claim can name a `tint`, and `validate-tokens.mjs`
+  measures it. Dark err is lighter (`#ff5f70` to `#ff6775`, ANSI red with
+  it): on its tint over `surface-raised` it read 4.48:1, now 4.64:1. Dark ok
+  holds 4.52:1 there.
+- `ProjectCard` keeps its own look: the `Card` rules later in
+  `components.css` overrode its `subtle` fill and border and gave it a 4px
+  radius, a flex column gap and a body-face title. `Card` renders
+  `ds-card ds-card--box` and its block is scoped to `.ds-card--box`.
+- A `data-mode` scope sets its own `--focus-ring`, `caret-color`, ink and
+  ground (`:where([data-mode])`), so a light panel in a dark page no longer
+  takes the dark accent ring (2.32:1) or the page's text colour. The scope
+  rule sits in the cascade layer `ds.base`, which `tokens.css` declares
+  first: unlayered rules and utility classes in later layers (Tailwind) both
+  override it. Import the design sheets before such a framework.
+- `border-strong` holds 3:1 on all four grounds, claimed in the tokens:
+  dark `#5d5d5c` to `#6f6f6e` (2.30:1 on `surface-raised`, now 3.01:1),
+  light `#8c8c8b` to `#828180` (2.60:1 on `surface`, now 3.01:1). Field
+  edges and button sides meet the WCAG 3:1 control minimum on every panel.
+- `Field` input: resting border is `border-strong` (3:1), and on coarse
+  pointers the text is at least 1rem. The `Modal` close button has the
+  touch box. `Steps` numbers use `text-muted`, not `text-faint`.
+- `Table` columns take `labelText`; a node `label` falls back to its text,
+  so the stacked layout labels every value.
+- `elements.css` leaves `hidden="until-found"` to the browser, and its bare
+  label rule no longer reaches classed labels.
+- The Tailwind preset's `dark:` variant follows the OS like the sheet does,
+  and never applies in print.
+- `platforms/mako/config` and `platforms/waybar/style.css` are generated
+  from the tokens (they carried the v3 palette) and validated.
+- The mako, waybar, rofi and Ghostty files, the qt5ct fragment and the
+  `tuiFallback` stack name Geist Mono, the 4.0 mono face, not IBM Plex Mono.
+  The `geist-font` package carries it.
+- `just artifact` no longer deletes `project/design-system.json`, the
+  artifact's own index, when it exports into an existing folder;
+  `validate-artifact-export.mjs` checks it.
+- base16 `base07` is `text-heading`, the strongest ink, not `surface-raised`.
+  Consumers paint `base07` as ANSI 15 (bright white), and the ground there
+  read 1.31:1 on `bg` in Black and 1.04:1 in Paper; it is now the token
+  ANSI 15 (18.23:1 and 16.85:1). `validate-tokens.mjs` holds ANSI 15 and
+  `base07` at 7:1 on `bg` and keeps them equal. A desktop's `jylhis-palette.nix`
+  follows, and its `tokenSlots` moves `surface-raised` to `base01`.
+- GTK: `destructive_color` and `destructive_bg_color` are `destructive`
+  (`#78001d` / `#ffb2b4`), not `status-err`, with its foreground pair as
+  the label. `error_*` keeps the status colour.
+- Plymouth: `scripts/generate.mjs` writes both themes from the tokens
+  (`bg`, `text-heading` wordmark, `accent` spinner); they carried the v3
+  colours (`#0c0f14`, spinner `#f5a351`). They stay tracked and
+  `validate.mjs` checks them. The unused `_reference/plymouth` copies are gone.
+- Kvantum: the theme is `Jylhis<Mode>/Jylhis<Mode>.kvconfig` with a
+  `[GeneralColors]` section, the format Kvantum reads, not an XML
+  `<palette>` file Kvantum ignores. The qt5ct fragment selects the `kvantum`
+  style and leaves the palette to it instead of pointing at a missing qt5ct
+  colour scheme.
+- `Popover` (and `Menu`): the trigger is the native invoker
+  (`popoverTargetElement`), not a script toggle on click. A click on the
+  trigger of an open panel closed it on pointerdown and then opened it again.
+  An inline `onOpenChange` no longer drops the scroll and resize listeners
+  while the panel is open. New prop: `triggerProps`.
+- `Menu`: a list with no enabled item no longer throws on an arrow key.
+  ArrowUp with no item focused goes to the last item. ArrowDown and ArrowUp
+  on the trigger open the menu on the first and last item. Tab and focus
+  that leaves the panel close it. Letters jump to the next item by label.
+- `Modal` and `Drawer`: the light dismiss fallback closes only when the
+  press and the click both land on the backdrop, so a text selection
+  dragged out of the panel no longer closes it. Where the browser has
+  `closedby`, the fallback stays out. `Drawer` sets `closedby="any"` and
+  tests the dialog box like `Modal`.
+- An open `Modal` or `Drawer` locks the page scroll and keeps the scrollbar
+  gutter.
+- `Drawer` no longer takes the bare `dialog` radius, shadow and scroll box.
+  The bottom sheet caps its panel at 85dvh, so only the body scrolls and the
+  head with its close button stays.
+- `elements.css` rules no longer leak into components: the `dialog` and
+  `legend` rules take only class-less elements (the `RadioGroup` legend is
+  no longer uppercase); component lists (`EntryGrid`, `Navbar`, `Tag`,
+  `Steps`, `CvEntry`, list `Grid` and `Stack`) reset the bare `li` margin;
+  the `Terminal` output drops the bare `pre` frame.
+- `Tooltip`: Escape hides a shown bubble wherever focus is, and stops there,
+  so it does not also close a surrounding `Modal`. The bubble can be
+  hovered (WCAG 1.4.13), and strong text in it is visible: it took the
+  heading ink, which is the bubble's ground.
+- `Table`: a label's text is trimmed and an element sibling is a separate
+  word (`Size KB`); a blank label sets no `data-label`. The scroll frame is
+  named by its caption (`aria-labelledby`), also when the caption is a node.
+  Screen readers no longer read a stacked label twice (`content` alt text).
+- `Select` with a `placeholder` and no value starts on the placeholder; the
+  browser picked the first option. `Checkbox` keeps `indeterminate` after a
+  click until the parent clears it. A `RadioGroup` option's help describes
+  its input (`aria-describedby`). `Accordion` keys no longer collapse to
+  `[object Object]` for node titles. The `Navbar` menu closes on Escape and
+  on a press outside.
+- The component bundle keeps React keys: its JSX shim dropped the key
+  argument of the automatic runtime.
+
+### Changed
+
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
+- Syntax colours follow Emacs Modus for hue and Leuven for emphasis: the
+  magenta family for keywords, functions and builtins, cyan for types and
+  variables, green strings, blue numbers. Keywords and function names are
+  bold, comments and docstrings italic. On the Paper code fill the magenta
+  family holds 7:1 and the rest at least 5.5:1; on the Black code fill every
+  role holds 7:1 except the docstring (6.63:1). The comment is quieter on
+  purpose: 5.66:1 in Paper and 6.31:1 in Black. The syntax claims measure the
+  code fill (`bg-subtle`), so `validate-tokens.mjs` checks these figures.
+- Buttons are fuller keycaps: the ghost and search buttons get a raised fill
+  and a text-colour bottom edge.
+- The CellGroup / Cell arrow is twice the size.
+- `elements.css` styles only class-less `details` and `summary`, so the
+  Navbar menu and Accordion keep their own look; the Navbar no longer jumps
+  when its menu opens.
+- Component previews use lorem ipsum instead of project examples. The
+  Elements dialog closes with a button, not `form method="dialog"`, which the
+  artifact frame blocks.
+- design(7) is about 40% shorter.
+- design(7) drops HISTORY and BUGS; the platform references no longer carry
+  hexes outside the tokens, so the validator has no exception list.
+- A page with no `data-mode` now follows the OS (`prefers-color-scheme`)
+  in `tokens.css` and `platforms/shadcn/tokens.css`; an explicit
+  `data-mode` (or the shadcn `.light`/`.dark` class) still wins, and on any
+  element it scopes that subtree to one mode. Both modes set
+  `color-scheme`, and both sheets print in Paper.
+- **Breaking:** `Table` no longer gives each row's first cell
+  `role="rowheader"`. Pass `rowHeader` to render it as `<th scope="row">`
+  when the first column names the row.
+- **Breaking:** `Table` defaults to `layout="stack"`, so below 40em every
+  `Table` renders its rows as label/value blocks, not a grid. Pass
+  `layout="scroll"` to keep the grid in a scrolling frame. Hand-written
+  `.ds-table` markup does not change; it stacks only with `.ds-table--stack`.
+  No consumer in `usr.sbin/` or `lib/` renders `Table` today.
+- **Breaking:** a new look. Paper (`#f2f2f0`) and black (`#0a0a0a`) grounds
+  with near-neutral inks, and one accent: international orange
+  (`#b33a00` / `#ff7a33`). The accent holds AA on paper; links keep their
+  underline. Warn is amber and err crimson, kept apart from the accent.
+  The light `scrim` ink is Black (`#0a0a0a`), not the heading ink, so a hex
+  names one role per mode for the runtime theme swap.
+- **Breaking:** type is Instrument Serif (display), Geist (text) and Geist
+  Mono (labels, data, code, figures). Zilla Slab, Hanken Grotesk, IBM Plex
+  Mono and IBM Plex Sans Condensed are removed from `fonts/`;
+  `--font-numeric` remains as a mono alias.
+- **Breaking:** the `brand`, `contour` and `decorator` roles and their
+  ramps are removed from the CSS tokens (`nix/palette.nix` and the shadcn
+  sheet keep aliases). The `survey` motion token is now `long`;
+  `.ds-contour-draw` is removed.
+- Radii are 0 / 2 / 2 / 4 / 4px. Plate is a framed panel with a label
+  strip; `.ds-frame`, `.ds-rule` and `.ds-label` are new.
+- `platforms/shadcn/tokens.css` is generated from the tokens.
+- `scripts/solve-palette.mjs` derives the palette from a few seeds.
+
+#### Earlier changes of the 4.0 cycle
+
+#### Changed
+
+- **Breaking:** the token sources move from `tokens.core.json` +
+  `themes/jylhis.json` to DTCG 2025.10 files under `tokens/` (a resolver, a
+  base set and light/dark mode contexts). The npm export `./tokens/*` replaces
+  `./tokens.core.json` and `./themes/*`. Nix readers use `nix/palette.nix`,
+  which now also returns `theme`, the colour roles in both modes.
+- Ghostty, console, base16 and fzf palettes and the Charm Go palette are
+  generated from the tokens. Light-mode terminal colours change: the old
+  references had drifted from the token ANSI palette (slot 11 was the brand,
+  not the accent).
+- **Breaking (Go):** `jylhis.Chalk` and `jylhis.Graphite` are removed with the
+  retired monochrome theme.
+- The component bundle global is `window.Jylhis`.
+- The Markdown documents (README, DESIGN, docs/, KEYBOARD and the platform
+  READMEs) become one manual page, `design.7`.
+
+#### Removed
+
+- The specimen showcase (`index.html`, `preview/`, `prototypes/`, `mocks/`,
+  the palette, font and markdown pages) in favour of the Design System
+  artifact; `components/*/card.html` becomes `preview.html`.
+- The theme workbench; `scripts/tokens-import.mjs` applies edits made in the
+  artifact instead.
+- `themes/mono.json`.
+- **Breaking:** the project's own `flake.nix` / `flake.lock`. The published
+  repository now carries the generated flake, which exposes only the combined
+  theme package (`packages.<system>.design` / `default`). The Home Manager,
+  NixOS and darwin modules, the overlay, the per-target packages and
+  `lib.{mkPalette,toBase16Scheme}` move to `nix/exports.nix`: pin the repo as
+  a non-flake input and `import "${jylhis-design}/nix/exports.nix" { inherit lib; }`
+  (see [`docs/INTEGRATION.md`](./docs/INTEGRATION.md)).
+
+#### Added
+
+- Theme workbench (`workbench.html` + `scripts/workbench.mjs`, `just
+workbench`): a dev-only interactive editor with live token emission,
+  per-claim contrast readouts, invariant badges, and a localStorage draft.
+  Pure OKLCH utilities in `scripts/lib/color.mjs` (round trip, gamut
+  reduction, contrast-solving lightness and ramp re-solve). OKLCH
+  hue/chroma controls with claim-solved lightness, hue lockstep across
+  modes, and ramp re-solving from the role anchor. The save loop writes
+  `themes/jylhis.json` byte-exactly, retunes `platforms/_reference/**`
+  (old hex → new hex), regenerates all targets, runs the four validators,
+  and reports per-gate results plus a stale-hex drift report.
+
+#### Removed
+
 - Duplicated documentation; code and the token sources are the documentation.
   `tokens.md` (a third copy of the token values), `PRODUCT.md` (stale
   Sheet/Field world), `ENGINEERING_PRINCIPLES.md` + `WAY_OF_WORKING.md`
@@ -24,7 +427,8 @@ Token sources: [`tokens.core.json`](./tokens.core.json) +
   ICONOGRAPHY / CONTENT FUNDAMENTALS sections are gone. Every pointer that
   named a deleted file now names the token sources or DESIGN.md.
 
-### Added
+#### Added
+
 - 7-step contrast-solved ramps for every chromatic role (`accent`, `destructive`, `brand`, `contour`, `status-*`) in both themes, emitted as `--color-<role>-1..7`.
 - `--color-destructive`: the irreversible-action role, always the higher-contrast of the destructive/accent pair. Registered as the `consequence` group.
 - `--shadow-float`: the one elevation shadow, for objects that leave the flow (modal, sheet, popover, toast, dropdown), stated per mode.
@@ -33,14 +437,21 @@ Token sources: [`tokens.core.json`](./tokens.core.json) +
 - Radii `lg 8px` and `xl 12px`; `md` retuned 4px → 6px.
 - Ten components: Cell, CellGroup, Descriptions, Empty, EntryGrid, Result, Segmented, SkillMatrix, Steps, Toast. CvEntry and Field reworked.
 
-### Changed
+#### Changed
+
 - Survey and Mono palettes retuned to the 2026-09 seed-solved values (accent `#693900`/`#f5a351`, grounds `#f5f8fc`/`#0c0f14`, ink ladder and Modus syntax re-solved against the new grounds).
 - `--color-accent-subtle` is now a solid ramp-step-1 tint instead of an alpha composite.
 - Mono status colors grey into a severity ladder of lightness (glyph + word carry the meaning); ANSI slots stay chromatic for the TTY.
 - Platform `_reference` survey files retuned so derived targets recolor with the palette.
 
-### Fixed
+#### Fixed
 
+- `text-muted` in dark mode is `#8d9197` (was `#878b91`), so it clears 4.5:1
+  on every ground, `surface-raised` included (4.22:1 → 4.56:1). New contrast
+  claims hold `text-muted` on `surface-raised` at 4.5:1 in both modes; the
+  `_reference` files are retuned.
+- Readable labels no longer use `text-faint`: the specimen demo labels, the
+  Plate corner and scale labels, and the Legend readings use `text-muted`.
 - Documentation retargeted to the 3.0.0 single-theme outputs: platform
   READMEs (gtk, rofi, ghostty, hyprland, gimp, adobe, waybar, mako) name the
   `jylhis-light` / `jylhis-dark` files, `docs/INTEGRATION.md` shows the real
@@ -48,7 +459,6 @@ Token sources: [`tokens.core.json`](./tokens.core.json) +
   families (incl. `density.css` and `--font-numeric`), the emacs `_reference`
   headers cite `tokens.core.json` + `themes/jylhis.json`, and specimen copy no
   longer references the retired `tokens.json`.
-
 
 ## [3.0.0] — 2026-09-22
 
@@ -89,9 +499,8 @@ weights). Design rationale lives in [`docs/THEMING.md`](./docs/THEMING.md).
   to `jylhis-light` / `jylhis-dark`. Consumers of `tokens-data.js#themes` read
   the top level instead. Generated files are scheduled to stop being tracked
   in git; build them with `bun scripts/generate.mjs`.
-- External consumers that hardcode the old slugs (marchyo's vicinae/bat
+- External consumers that hardcode the old slugs (a desktop's vicinae/bat
   modules) need a follow-up rename in their own repo.
-
 
 ## [2.0.0] — 2026-09-01
 
@@ -201,6 +610,9 @@ defeated. Scaling spec:
 
 ### Changed
 
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
 - **StatusBadge renders glyph + word** (`✓ ▪ △ ⑂`, glyph `aria-hidden`),
   closing the gap with DESIGN.md's status rule; the `experimental` variant
   moves off the syntax-keyword token onto contour blue.
@@ -237,6 +649,7 @@ defeated. Scaling spec:
   Tailwind consumers previously hand-converted the palette to HSL, which is how
   `career-pipeline` ended up still shipping the pre-a11y copper two releases
   after 0.5.0 fixed it. Generated, that cannot recur.
+
 - **`typography.scaling` in `tokens.json`** — the declarative commitment:
   `readableFloor` (`0.9rem`, for anything a user must read), `absoluteFloor`
   (`0.8125rem`, glanceable chrome only), `minRelativeEm`, the fluid-type recipe,
@@ -362,7 +775,7 @@ Downstream pins must be updated deliberately. Design rationale lives in
 
 - Hyprlock lock-screen target (`platforms/hyprlock/jylhis-{paper,roast}.conf`),
   generated from `tokens.json`. Colors, JetBrains Mono, and field layout;
-  auth/behavior stays the consumer's. Brings the last piece of Marchyo's
+  auth/behavior stays the consumer's. Brings the last piece of the
   desktop chrome upstream.
 - `lib.mkPalette` flake helper (`nix/palette.nix`): reads `tokens.json` and
   returns `{ base16, ansi16, tty16, hex, ansi, variantKey }` for a variant, so
@@ -385,9 +798,12 @@ Downstream pins must be updated deliberately. Design rationale lives in
 
 ### Changed
 
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
 - Alerts, callouts, and blockquotes retire the 3px left-border side-stripe
-  in favor of a full hairline border + status/accent tint (owner decision
-  per the Impeccable review; see `docs/REVIEW.md`). The 3px stripe remains
+  in favor of a full hairline border + status/accent tint (decided in
+  the Impeccable review). The 3px stripe remains
   only as the selected-item marker (`--border-marker`,
   `platforms/KEYBOARD.md`).
 - `components/components.css` spacing snapped to the `--space-*` scale
@@ -429,6 +845,9 @@ Downstream pins must be updated deliberately. Design rationale lives in
 
 ### Changed
 
+- `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
+  `@jylhis/design/tailwind-preset` export keeps its name.
+
 - README web quick-start snippet; `devenv.nix` `validate-tokens` script.
 - `tokens.md` changelog section defers to this file.
 
@@ -462,7 +881,7 @@ Downstream pins must be updated deliberately. Design rationale lives in
 
 - Fish support (kept bash and zsh only).
 
-[Unreleased]: https://github.com/jylhis/design/compare/v2.0.0...main
+[Unreleased]: https://github.com/jylhis/design/compare/v5.0.0...main
 [2.0.0]: https://github.com/jylhis/design/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/jylhis/design/compare/v0.5.0...v1.0.0
 [0.5.0]: https://github.com/jylhis/design/compare/v0.4.0...v0.5.0

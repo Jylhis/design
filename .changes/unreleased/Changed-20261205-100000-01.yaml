@@ -1,0 +1,5 @@
+kind: Changed
+body: |-
+  **Breaking:** the `word` prop of `Toast` is now `kindLabel`. Rename it where a Toast sets the
+  label before its message.
+time: 2026-12-05T10:00:00.000000000Z

@@ -5,7 +5,7 @@ export interface ProjectCardProps {
   description?: string;
   /** Topic chips, lowercase: ["nix", "flakes"] */
   tags?: string[];
-  /** Optional lifecycle badge in the top-right */
+  /** Optional lifecycle badge in the top-right; pass it only for an exception, such as archived */
   status?: "active" | "archived" | "experimental" | "contributed";
   /** Subtle variant — bg-subtle fill for secondary items */
   subtle?: boolean;

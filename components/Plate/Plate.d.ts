@@ -1,14 +1,14 @@
 import * as React from "react";
 
 export interface PlateProps {
-  /** Top-left coordinate/label corner, mono caps */
+  /** Left label in the head strip, lowercase mono */
   corner?: React.ReactNode;
-  /** Top-right readout corner */
+  /** Right label in the head strip */
   cornerRight?: React.ReactNode;
-  /** Scale-bar caption; omit to hide the scale bar */
+  /** Caption under the body; omit to hide it */
   scale?: React.ReactNode;
   children?: React.ReactNode;
 }
 
-/** The signature container — surface-raised inside an inset map margin, with coordinate corners and an optional scale bar. */
+/** A framed panel: a hairline box with an lowercase mono label strip and an optional caption. */
 export declare function Plate(props: PlateProps): React.JSX.Element;

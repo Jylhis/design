@@ -8,9 +8,11 @@ export interface BreadcrumbItem {
 
 export interface BreadcrumbProps {
   items?: BreadcrumbItem[];
-  /** SPA navigation hook — called instead of following the link */
+  /** SPA navigation hook, called instead of following the link; not for modified or non-primary clicks */
   onNavigate?: (href: string, item: BreadcrumbItem, e: React.MouseEvent) => void;
+  /** Accessible name of the nav landmark; default "Breadcrumb" */
+  label?: string;
 }
 
-/** Path-style breadcrumb — mono, "›" separators, accent links, muted current page. */
+/** Path breadcrumb: body type, "/" separators, blue links, the current page plain. */
 export declare function Breadcrumb(props: BreadcrumbProps): React.JSX.Element;

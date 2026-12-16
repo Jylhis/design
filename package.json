@@ -1,37 +1,54 @@
 {
   "name": "@jylhis/design",
-  "version": "3.0.0",
+  "version": "7.0.0",
   "description": "Jylhis design system: tokens, CSS, fonts, and React components",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jylhis/design.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": ["**/*.css"],
   "files": [
     "styles.css",
     "tokens.css",
-    "tokens.core.json",
-    "themes",
+    "tokens",
     "tokens-data.js",
     "colors_and_type.css",
+    "elements.css",
     "motion.css",
     "density.css",
     "fonts.css",
     "fonts",
     "components",
-    "platforms/shadcn"
+    "icons",
+    "platforms/shadcn",
+    "platforms/starlight"
   ],
+  "devDependencies": {
+    "@happy-dom/global-registrator": "21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
   "exports": {
     ".": "./tokens-data.js",
     "./styles.css": "./styles.css",
     "./tokens.css": "./tokens.css",
-    "./tokens.core.json": "./tokens.core.json",
-    "./themes/*": "./themes/*",
+    "./tokens/*": "./tokens/*",
     "./colors_and_type.css": "./colors_and_type.css",
+    "./elements.css": "./elements.css",
     "./motion.css": "./motion.css",
     "./density.css": "./density.css",
     "./fonts.css": "./fonts.css",
     "./components.css": "./components/components.css",
     "./shadcn/*": "./platforms/shadcn/*",
+    "./starlight/*": "./platforms/starlight/*",
+    "./tailwind-preset": "./platforms/shadcn/tailwind-preset.js",
     "./fonts/*": "./fonts/*",
-    "./components/*": "./components/*"
+    "./components/*": "./components/*",
+    "./icons/*": "./icons/*"
   }
 }

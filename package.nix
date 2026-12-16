@@ -7,20 +7,21 @@ let
   project = import ./project.nix;
 
   # Generated outputs excluded: they live in derivations (nix/generated.nix),
-  # and checks.generated asserts none of them are committed.
+  # and tests.generated asserts none of them are committed.
   generatedFiles = import ./nix/generated-files.nix;
 
   src = lib.cleanSourceWith {
     src = ./.;
     filter =
-      path: _type:
+      path: type:
       let
         rel = lib.removePrefix ((toString ./.) + "/") (toString path);
         first = builtins.head (lib.splitString "/" rel);
       in
-      first != ".git"
-      && first != "_site"
+      !(import ./nix/ignored.nix { inherit lib; } path type)
+      && first != ".git"
       && first != "result"
+      && first != ".artifact"
       && !lib.hasPrefix ".devenv" first
       && !lib.hasPrefix "result-" first
       && first != "node_modules"
@@ -31,13 +32,20 @@ let
       && !builtins.elem rel generatedFiles;
   };
 
+  webfonts = pkgs.callPackage ./nix/webfonts.nix { };
+
   runBun =
     name: script:
     pkgs.stdenvNoCC.mkDerivation {
       pname = "${project.meta.name}-${name}";
-      version = project.meta.version;
+      inherit ((pkgs.lib.importJSON ./package.json)) version;
       inherit src;
-      nativeBuildInputs = [ pkgs.bun ];
+      nativeBuildInputs = [
+        pkgs.bun
+        pkgs.git
+        pkgs.jq
+        pkgs.mandoc
+      ];
       dontBuild = true;
       doCheck = true;
       checkPhase = ''
@@ -47,35 +55,70 @@ let
       installPhase = "touch $out";
     };
 in
-{
-  default = pkgs.callPackage ./nix/themes.nix { };
+(pkgs.callPackage ./nix/themes.nix { }).overrideAttrs (old: {
+  passthru = (old.passthru or { }) // {
+    # woff2 subsets built from nixpkgs; `just fonts` copies them into fonts/.
+    inherit webfonts;
+    inherit (webfonts) pins;
 
-  checks = {
-    # Determinism gate: two runs from the token sources must agree
-    # byte-for-byte, and no generated output may be committed (generated
-    # files live in derivations now — see nix/generated.nix).
-    generated = runBun "generated" ''
-      bun scripts/generate.mjs --out "$TMP/a" > /dev/null
-      bun scripts/generate.mjs --out "$TMP/b" > /dev/null
-      diff -r "$TMP/a" "$TMP/b"
-      test ! -e tokens.css && test ! -e platforms/ghostty/jylhis-light || {
-        echo "generated files must not be committed"
-        exit 1
-      }
-    '';
-    # The validators read generated files from the working tree (tokens.css
-    # var() resolution, a11y walks), so materialize once from the sources
-    # before running them. Validator list stays in lock-step with the
-    # justfile and .github/workflows/validate.yml.
-    validate = runBun "validate" ''
-      bun scripts/generate.mjs --out . > /dev/null
-      bun scripts/validate-tokens.mjs
-      bun scripts/validate-a11y-html.mjs
-      bun scripts/validate-a11y-css.mjs
-      bun scripts/validate-cli-conventions.mjs
-      # package.json (the @jylhis/design npm package) must track tokens.core.json,
-      # the version's source of truth.
-      bun -e 'const t = await Bun.file("tokens.core.json").json(), p = await Bun.file("package.json").json(); if (t.meta.version !== p.version) { console.error(`version drift: tokens.core.json ''${t.meta.version} != package.json ''${p.version}`); process.exit(1); }'
-    '';
+    tests = {
+      # Determinism gate: two runs from the token sources must agree
+      # byte-for-byte, and no generated output may be committed (generated
+      # files live in derivations now — see nix/generated.nix).
+      generated = runBun "generated" ''
+        bun scripts/generate.mjs --out "$TMP/a" > /dev/null
+        bun scripts/generate.mjs --out "$TMP/b" > /dev/null
+        diff -r "$TMP/a" "$TMP/b"
+        test ! -e tokens.css && test ! -e platforms/ghostty/jylhis-light || {
+          echo "generated files must not be committed"
+          exit 1
+        }
+      '';
+      # The whole committed fonts/ directory must equal the build.
+      fonts = pkgs.testers.testEqualContents {
+        assertion = "${project.meta.name}-fonts";
+        actual = ./fonts;
+        expected = webfonts;
+        postFailureMessage = "fonts/ differs from the webfonts build; run 'just fonts'.";
+      };
+      # Hyprland 0.57 reads only Lua. The pinned binary loads each file alone and
+      # all of them together through require, as a user config does.
+      hyprland =
+        let
+          themes = pkgs.callPackage ./nix/themes.nix { };
+        in
+        pkgs.runCommand "${project.meta.name}-hyprland" { nativeBuildInputs = [ pkgs.hyprland ]; } ''
+          export HOME=$TMPDIR XDG_RUNTIME_DIR=$TMPDIR
+          mkdir config
+          cp ${themes}/share/jylhis/hyprland/*.lua config/
+          verify() {
+            Hyprland --verify-config --config "$1" 2>&1 | tee "$TMPDIR/out"
+            grep -q "config ok" "$TMPDIR/out"
+          }
+          for f in config/*.lua; do verify "$PWD/$f"; done
+          for v in ${toString (import ./nix/variants.nix)}; do
+            { echo 'require("jylhis")'; echo "require(\"jylhis-$v\")"; echo 'require("jylhis-keys")'; } \
+              > config/hyprland.lua
+            verify "$PWD/config/hyprland.lua"
+          done
+          touch $out
+        '';
+      # nix/palette.nix (what Nix consumers read) gives the same hexes as the JS reader.
+      palette =
+        let
+          nixJson = builtins.toFile "palette-flat.json" (
+            builtins.toJSON (import ./nix/palette-flat.nix { inherit lib; })
+          );
+        in
+        runBun "palette" ''
+          bash scripts/check-nix-palette.sh --nix-json ${nixJson}
+        '';
+      # One runner owns generation determinism and all validators; the script unit
+      # tests are the same suites as `just test-guard`.
+      validate = runBun "validate" ''
+        bun scripts/validate.mjs
+        bun test scripts/*.test.ts
+      '';
+    };
   };
-}
+})

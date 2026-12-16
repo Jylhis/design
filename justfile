@@ -3,12 +3,6 @@ set shell := ["bash", "-uc"]
 default:
     @just --list --justfile {{ justfile() }}
 
-# Monorepo helpers; absent (and silently skipped) in the public projection.
-# Because the import is optional, the canonical recipe set
-# (docs/design/just-interface.md) is defined in full below rather than
-# inherited — the projection has no shared fragment to inherit from.
-import? '../../shared/just/project.just'
-
 # === check ===
 
 # Regenerate every platform target from the token sources
@@ -19,11 +13,24 @@ generate:
 
 # Determinism gate: two runs from sources must agree byte-for-byte.
 generate-check:
-    tmp=$(mktemp -d); bun scripts/generate.mjs --out "$tmp/a" >/dev/null; bun scripts/generate.mjs --out "$tmp/b" >/dev/null; diff -r "$tmp/a" "$tmp/b"; rm -rf "$tmp"
-check-bundle:
-    tmp=$(mktemp -d); bun scripts/make-bundle.mjs --out "$tmp/x.js" >/dev/null; bun scripts/make-bundle.mjs --out "$tmp/y.js" >/dev/null; cmp "$tmp/x.js" "$tmp/y.js"; rm -rf "$tmp"
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    bun scripts/generate.mjs --out "$tmp/a" >/dev/null
+    bun scripts/generate.mjs --out "$tmp/b" >/dev/null
+    diff -r "$tmp/a" "$tmp/b"
 
-validate-tokens:
+check-bundle:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    bun scripts/make-bundle.mjs --out "$tmp/x.js" >/dev/null
+    bun scripts/make-bundle.mjs --out "$tmp/y.js" >/dev/null
+    cmp "$tmp/x.js" "$tmp/y.js"
+
+validate-tokens: generate
     bun scripts/validate-tokens.mjs
 
 validate-a11y-html:
@@ -35,12 +42,48 @@ validate-a11y-css:
 validate-cli-conventions:
     bun scripts/validate-cli-conventions.mjs
 
-# All four validators — the same set package.nix's `validate` check and
-# .github/workflows/validate.yml run. Keep the three in lock-step.
-validate: validate-tokens validate-a11y-html validate-a11y-css validate-cli-conventions
+validate-artifact-export:
+    bun scripts/validate-artifact-export.mjs
 
-# Root `just test` auto-discovers this recipe (monorepo contract).
-test: generate-check check-bundle validate
+# One runner owns determinism and the validator set.
+validate:
+    bun scripts/validate.mjs
+
+# Every test suite: determinism, bundle, validators, script and component tests, parity.
+test: generate-check check-bundle validate test-guard test-components palette-parity
+
+# nix/palette.nix and the JS token reader give the same hexes in all four contexts
+palette-parity:
+    bash scripts/check-nix-palette.sh
+
+# Unit tests of the scripts: token guard, loader, generator, importer, solver, validators
+test-guard:
+    bun test scripts/*.test.ts
+
+# Install the test-only dependencies (React, happy-dom) into node_modules. Skipped while
+# node_modules/.install-stamp is newer than package.json and the lockfile.
+test-deps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    stamp=node_modules/.install-stamp
+    if [ -f "$stamp" ] && [ "$stamp" -nt package.json ] \
+        && { [ ! -e bun.lock ] || [ "$stamp" -nt bun.lock ]; }; then
+        exit 0
+    fi
+    bun install --frozen-lockfile
+    touch "$stamp"
+
+# Component behaviour in happy-dom, run against the dependencies test-deps installed
+test-components *filter: test-deps
+    #!/usr/bin/env bash
+    set -euo pipefail
+    for m in react react-dom @happy-dom/global-registrator; do
+        if [ ! -d "node_modules/$m" ]; then
+            echo "test-components: node_modules/$m is missing; run 'bun install' in $(pwd)" >&2
+            exit 1
+        fi
+    done
+    bun scripts/test-components.mjs {{ filter }}
 
 # Static analysis: the validators are this project's linters, and the
 # determinism gate is what keeps generated output honest.
@@ -49,59 +92,58 @@ lint: generate-check
 # The local pre-commit gate
 check: lint test
 
-# Generated output is deliberately excluded from the monorepo's treefmt, so
-# `fmt` regenerates from the token sources instead of reformatting.
+# Generated output is not hand-formatted, so `fmt` regenerates it from the
+# token sources.
 fmt: generate
 
 # === nix ===
 
-# Build every package this project's own flake exposes
+# Build every package nix/exports.nix exposes (all themes, each target, ghostty)
 nix-build:
     #!/usr/bin/env bash
     set -euo pipefail
+    nix-build --no-out-link -E '
+      let pkgs = import ./nix/pkgs.nix { };
+      in (import ./nix/exports.nix { inherit (pkgs) lib; }).packagesFor pkgs
+    '
 
-    system="$(nix eval --impure --raw --expr builtins.currentSystem)"
-    mapfile -t packages < <(
-      nix eval --json ".#packages.${system}" --apply builtins.attrNames \
-        | python3 -c 'import json, sys; print("\n".join(json.load(sys.stdin)))'
-    )
-
-    refs=()
-    for package in "${packages[@]}"; do
-      refs+=(".#${package}")
-    done
-
-    nix build --no-link "${refs[@]}"
-
-# Build the flake checks (the monorepo declares design-generated/design-validate;
-# standalone, the project's own flake has none, so this is a no-op there).
+# Build the Nix checks in package.nix (passthru.tests): generated, validate, palette,
+# fonts and hyprland
 nix-check:
+    nix-build --no-out-link -A tests
+
+# === artifact ===
+
+# Apply token edits from the Design System artifact (its project/tokens.json)
+tokens-import file:
+    bun scripts/tokens-import.mjs '{{ file }}'
+    bun scripts/generate.mjs
+    bun scripts/validate.mjs
+
+# Build the Design System artifact's files into .artifact/project (needs mandoc)
+artifact:
+    bun scripts/artifact-export.mjs
+
+# Rebuild the web fonts from nixpkgs (nix/webfonts.nix) into fonts/
+fonts:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ ! -e ../../kit/kernel/outputs.nix ]; then
-      echo "design: no checks outside the monorepo (see package.nix)"
-      exit 0
-    fi
-    system=$(nix eval --impure --raw --expr builtins.currentSystem)
-    cd ../.. && nix build --no-link \
-      ".#checks.${system}.design-generated" ".#checks.${system}.design-validate"
+    out=$(nix-build --no-out-link -E '
+      ((import ./nix/pkgs.nix { }).callPackage ./package.nix { }).webfonts
+    ')
+    rm -f fonts/*
+    cp --no-preserve=mode,ownership "$out"/* fonts/
+    chmod u+w fonts/*
 
-# === site ===
-
-site:
-    bash scripts/assemble-pages.sh
-
-serve:
-    bash scripts/serve-pages.sh
+# Render components/*/preview.html to full-height PNGs in /tmp (needs Chrome); see --help
+[positional-arguments]
+previews *ARGS:
+    bash scripts/render-previews.sh "$@"
 
 # === housekeeping ===
 
 clean:
-    rm -rf _site result result-*
+    rm -rf .artifact result result-*
 
 info:
-    @python3 -c "import json; t = json.load(open('tokens.core.json')); print('design', t['meta']['version'])"
-
-# Snapshot the gated export to github.com/Jylhis/design (monorepo only)
-publish:
-    cd ../.. && just publish design
+    @python3 -c "import json; print('design', json.load(open('package.json'))['version'])"
