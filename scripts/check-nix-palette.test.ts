@@ -37,10 +37,11 @@ test("--version prints the package version", () => {
   expect(v.stdout.toString().trim()).toBe(want);
 });
 
-test("the Nix side may add only the retired names; a key missing from the JS side fails", () => {
+test("both sides hold the same keys; an extra or a missing key fails", () => {
   const js = jsSide();
-  const retired = { ...js, "light/brand": "#000000", "dark/contour": "#000000", "dark/decorator": "#000000" };
-  expect(check(retired).status).toBe(0);
+  expect(check(js).status).toBe(0);
+  const retired = { ...js, "light/brand": "#000000" };
+  expect(check(retired).status).toBe(1);
   const extra = { ...js, "light/surprise": "#000000" };
   const r = check(extra);
   expect(r.status).toBe(1);

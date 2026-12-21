@@ -11,9 +11,9 @@ export interface PopoverProps {
   role?: "dialog" | "menu";
   /** Called on every open and close; the latest function is used, so it can be inline */
   onOpenChange?: (open: boolean, nodes: { panel: HTMLElement; trigger: HTMLElement }) => void;
-  /** Extra attributes for the panel element */
+  /** Extra attributes for the panel element; a className is added to "ds-popover" */
   panelProps?: React.HTMLAttributes<HTMLDivElement>;
-  /** Extra attributes for the trigger button; the native popovertarget opens the panel */
+  /** Extra attributes for the trigger button; the native popovertarget opens the panel. A className is added to triggerClassName */
   triggerProps?: React.ButtonHTMLAttributes<HTMLButtonElement>;
   /** Classes of the trigger button, default a ghost Button */
   triggerClassName?: string;

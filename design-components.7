@@ -1,5 +1,6 @@
 .\" Assisted-by: Claude Code:claude-sonnet-5-5
-.Dd December 12, 2026
+.\" Assisted-by: Claude Code:claude-opus-5-5
+.Dd December 20, 2026
 .Dt DESIGN-COMPONENTS 7
 .Os
 .Sh NAME
@@ -169,22 +170,25 @@ sheet is not among them.
 .Pp
 A component that takes
 .Ql className
-adds it to its own classes, and
+adds it to its own classes, and so does
+.Ql Popover
+with a
+.Ql className
+in
+.Ql triggerProps
+or
+.Ql panelProps .
 .Ql Slider
 puts the caller's
 .Ql style
 after its own
 .Ql --ds-fill .
-.Ql Checkbox , Select , Switch , Slider
+.Ql Checkbox , Field , Select , Switch , Slider
 and
 .Ql Tooltip
 join a caller's
 .Ql aria-describedby
 with the id of their help, error or tip line.
-.Ql Field
-does not: a
-.Ql aria-describedby
-passed to it replaces the link to its help line.
 .Ql FieldHelp
 is the help and error line of a form control, exported from
 .Pa Field/Field.jsx
@@ -400,8 +404,16 @@ without one it draws no heading.
 .Ql Field
 .No (text, textarea, search, date, file), Ql Select , Checkbox , RadioGroup , Switch , Slider , Segmented .
 .It Content
-.Ql Card , Accordion , Callout , CodeBlock , Terminal , Tag , Divider , Quote ,
-.Ql Figure , Sidenote , SectionHead , Halftone .
+.Ql Card , Accordion , Callout , CodeBlock , Terminal , TerminalLine , Tag , TagList ,
+.Ql Divider , Quote , Figure , Sidenote , SectionHead , Halftone .
+.Ql TerminalLine
+is one prompt line of a
+.Ql Terminal ,
+and
+.Ql TagList
+is the wrapping row of
+.Ql Tag
+chips.
 An
 .Ql Accordion
 is never nested inside an
@@ -418,6 +430,10 @@ Find-in-page reaches closed panels, so text hidden there costs nothing.
 .Ql Alert , Toast , Modal , Drawer , Popover , Tooltip , Progress , Empty , Result .
 .It Navigation
 .Ql Navbar , Tabs , Breadcrumb , Pagination , Steps , Footer , SkipLink .
+.Ql SrOnly
+renders text for screen readers only, with the
+.Ql ds-sr-only
+class.
 .Ql IndexPanel , IndexButton , Rail .
 .Ql Pagination
 is for lists of results; a linear journey such as a form uses

@@ -42,6 +42,7 @@ export function Field({
   textarea = false,
   className,
   children,
+  "aria-describedby": describedBy,
   ...rest
 }) {
   // useId keeps label/input pairing unique when several unlabelled fields
@@ -50,7 +51,8 @@ export function Field({
   const inputId = id || reactId;
   const helpText = error || help;
   // aria-describedby links the help/error text to the input so screen
-  // readers announce it — aria-invalid alone only says "invalid".
+  // readers announce it; aria-invalid alone only says "invalid". A caller's
+  // aria-describedby is joined in front of it, never in its place.
   const helpId = `${inputId}-help`;
   // type="textarea" and the `textarea` flag both select the textarea; the
   // ds-input--<type> class carries the shape of the search, date and file inputs.
@@ -67,7 +69,7 @@ export function Field({
         id={inputId}
         type={isTextarea ? undefined : type}
         aria-invalid={error ? "true" : undefined}
-        aria-describedby={helpText ? helpId : undefined}
+        aria-describedby={[describedBy, helpText ? helpId : null].filter(Boolean).join(" ") || undefined}
         {...rest}
       ></InputTag>
       {/* The explain line always renders. It holds its height whether or not

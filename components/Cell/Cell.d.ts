@@ -11,7 +11,7 @@ export interface CellProps {
   href?: string;
   /** Renders as a button */
   onClick?: React.MouseEventHandler;
-  /** Affordance glyph on an interactive row; accent-coloured */
+  /** Affordance glyph on an interactive row, in the rule colour so it reads in grayscale */
   affordance?: string;
   /** Set the value in the mono face */
   mono?: boolean;

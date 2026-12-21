@@ -102,18 +102,10 @@ let
     "bright-white"
   ];
 
-  # Roles retired in design 4.0, kept as aliases so older readers (desktop
-  # theme slots, QML shells) keep evaluating. New code
-  # names the live role instead.
-  legacy = {
-    brand = "accent";
-    contour = "text-muted";
-    decorator = "border-strong";
-  };
   palette = section "color" "";
 
   theme = {
-    palette = palette // lib.mapAttrs (_: role: palette.${role}) legacy;
+    inherit palette;
     syntax = section "syntax" "syn-";
     status = section "status" "status-";
     chart = section "chart" "chart-";

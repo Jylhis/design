@@ -1,5 +1,6 @@
 // Stylesheet checks: happy-dom computes no layout, so these read the rules.
-import { assert, blocks, css, equal, rule, test } from "./harness.mjs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { assert, blocks, css, equal, root, rule, test } from "./harness.mjs";
 
 const elements = css("elements.css");
 const components = css("components/components.css");
@@ -92,7 +93,20 @@ test("CSS: motion reads the transition tokens", () => {
   has(readout, "animation-timing-function: steps(12)");
   assert(!/\d{3}ms/.test(readout), "a literal duration");
   assert(motion.includes("(slow, 360ms)"), "the slow comment is stale");
-  assert(/@keyframes ds-index-in\s*\{[^}]*\{[^}]*var\(--space-md\)/.test(components), "index-in offset");
+  has(rule(components, ".ds-index"), "--ds-surface-from: translateY(calc(-1 * var(--space-md)))");
+});
+
+test("CSS: Drawer and IndexPanel enter and exit by transition on the surface tokens", () => {
+  const [motion] = blocks(components, "@media (prefers-reduced-motion: no-preference)").filter(
+    (b) => b.includes(".ds-drawer__panel"),
+  );
+  assert(motion, "no reduced-motion guard around the drawer motion");
+  assert(!/@keyframes ds-(drawer|index)-in/.test(components), "a keyframe restarts when interrupted");
+  has(motion, "display var(--transition-surface-exit) allow-discrete");
+  has(motion, "overlay var(--transition-surface-exit) allow-discrete");
+  has(motion, "transition: transform var(--transition-surface-exit)");
+  has(motion, "transition: transform var(--transition-surface-enter)");
+  assert(/@starting-style\s*\{[^{]*\{\s*transform: var\(--ds-surface-from\)/.test(motion), "no entry start");
 });
 
 test("CSS: the Rail opens by clip, never by animating its width", () => {
@@ -386,4 +400,15 @@ test("harness: blocks() and rule() skip braces in comments and strings and rejec
   const found = blocks(mention, "@media (x)");
   equal(found.length, 1, "only the block with its own brace counts");
   has(found[0], ".z");
+});
+
+test("CSS: every literal class in a component is a ds- class of the component sheet", () => {
+  const dir = `${root}/components`;
+  const names = readdirSync(dir).filter((n) => existsSync(`${dir}/${n}/${n}.jsx`));
+  for (const n of names) {
+    const src = readFileSync(`${dir}/${n}/${n}.jsx`, "utf8");
+    for (const [, list] of src.matchAll(/className="([^"]*)"/g))
+      for (const c of list.split(/\s+/).filter(Boolean))
+        assert(c.startsWith("ds-"), `${n}.jsx uses "${c}", which components.css does not define`);
+  }
 });

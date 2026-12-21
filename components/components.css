@@ -234,6 +234,8 @@
 }
 a.ds-tag {
   text-decoration: underline;
+  /* A thin underline skips descenders; only the contrast-width link line runs through. */
+  text-decoration-skip-ink: auto;
   text-underline-offset: 3px;
   cursor: pointer;
 }
@@ -793,6 +795,7 @@ textarea.ds-field__input {
 }
 a.ds-cv__company {
   text-decoration-thickness: from-font;
+  text-decoration-skip-ink: auto;
   text-underline-offset: 0.2em;
 }
 .ds-cv__location {
@@ -967,6 +970,7 @@ a.ds-cv__company {
 .ds-breadcrumb a {
   color: var(--color-link);
   text-decoration: underline var(--border-hairline);
+  text-decoration-skip-ink: auto;
   text-underline-offset: 3px;
 }
 .ds-breadcrumb a:hover,
@@ -2854,23 +2858,42 @@ html:has(:is(.ds-modal, .ds-drawer):modal) {
   border-radius: var(--radius) var(--radius) 0 0;
   padding-bottom: max(var(--space-md), env(safe-area-inset-bottom));
 }
+/* The panel extends from its edge over surface-enter and returns over the shorter
+   surface-exit. A transition, not a keyframe, so an interrupted open or close
+   retargets from where it is. display and overlay hold the closing dialog in the
+   top layer until the panel is out; without overlay support it closes at once. */
+.ds-drawer--start {
+  --ds-surface-from: translateX(-100%);
+}
+.ds-drawer--end {
+  --ds-surface-from: translateX(100%);
+}
+.ds-drawer--bottom {
+  --ds-surface-from: translateY(100%);
+}
+.ds-index {
+  --ds-surface-from: translateY(calc(-1 * var(--space-md)));
+}
 @media (prefers-reduced-motion: no-preference) {
-  .ds-drawer[open] .ds-drawer__panel {
-    animation: ds-drawer-in var(--transition-base) both;
+  .ds-drawer,
+  .ds-index {
+    transition:
+      display var(--transition-surface-exit) allow-discrete,
+      overlay var(--transition-surface-exit) allow-discrete;
   }
-}
-.ds-drawer--start[open] .ds-drawer__panel {
-  --ds-drawer-from: translateX(-100%);
-}
-.ds-drawer--end[open] .ds-drawer__panel {
-  --ds-drawer-from: translateX(100%);
-}
-.ds-drawer--bottom[open] .ds-drawer__panel {
-  --ds-drawer-from: translateY(100%);
-}
-@keyframes ds-drawer-in {
-  from {
-    transform: var(--ds-drawer-from);
+  .ds-drawer__panel,
+  .ds-index__panel {
+    transform: var(--ds-surface-from);
+    transition: transform var(--transition-surface-exit);
+  }
+  :is(.ds-drawer, .ds-index)[open] :is(.ds-drawer__panel, .ds-index__panel) {
+    transform: none;
+    transition: transform var(--transition-surface-enter);
+  }
+  @starting-style {
+    :is(.ds-drawer, .ds-index)[open] :is(.ds-drawer__panel, .ds-index__panel) {
+      transform: var(--ds-surface-from);
+    }
   }
 }
 .ds-drawer__head {
@@ -3814,16 +3837,6 @@ html:has(.ds-index:modal) {
 .ds-index-btn:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ds-index[open] .ds-index__panel {
-    animation: ds-index-in var(--transition-base) both;
-  }
-}
-@keyframes ds-index-in {
-  from {
-    transform: translateY(calc(-1 * var(--space-md)));
-  }
 }
 
 /* Rail: the margin table of contents with reading progress. */

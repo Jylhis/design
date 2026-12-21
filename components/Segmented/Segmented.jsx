@@ -2,7 +2,8 @@ const valueOf = (opt) => (typeof opt === "string" ? opt : opt.value);
 
 export function Segmented({ options = [], value, onChange, label }) {
   // Roving selection with a real radiogroup so arrow keys and screen readers
-  // behave; the marker is a bottom rule, not a fill, so it survives grayscale.
+  // behave; the selected option is a sunk bevel (selection ground, pressed edge, heavier
+  // ink), and forced colours add a bottom rule.
   // Arrows, Home and End select and move focus, as a native radio group does.
   const matched = options.some((opt) => valueOf(opt) === value);
   const onKeyDown = (e) => {

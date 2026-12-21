@@ -2,7 +2,7 @@
 // Tailwind reads colours as hsl(var(--token) / <alpha-value>), so every colour
 // is a bare "H S% L%" triplet. Consumers: platforms/shadcn/tailwind-preset.js and the sites
 // that import platforms/shadcn/tokens.css.
-import { emitContrastCss, hexToRgb, radiusLines } from "./emit.mjs";
+import { emitContrastCss, hexToRgb, mixHex, radiusLines } from "./emit.mjs";
 
 const hsl = (hex) => {
   const [r, g, b] = hexToRgb(hex).map((c) => c / 255);
@@ -21,11 +21,6 @@ const hsl = (hex) => {
   }
   const f = (n) => Math.round(n * 10) / 10;
   return `${f(h)} ${f(s * 100)}% ${f(l * 100)}%`;
-};
-// A tint flattened over the ground, so it needs no alpha.
-const mix = (fg, bg, a) => {
-  const [x, y] = [hexToRgb(fg), hexToRgb(bg)];
-  return "#" + x.map((c, i) => Math.round(c * a + y[i] * (1 - a)).toString(16).padStart(2, "0")).join("");
 };
 
 const block = (t, mode, tint) => {
@@ -72,7 +67,7 @@ const block = (t, mode, tint) => {
     status: Object.fromEntries(
       ["err", "warn", "ok", "info"].flatMap((k) => [
         [`status-${k}`, v(`status-${k}`)],
-        [`status-${k}-bg`, hsl(mix(r[`status-${k}`], r.bg, tint))],
+        [`status-${k}-bg`, hsl(mixHex(r[`status-${k}`], r.bg, tint))],
       ]),
     ),
     charts: {

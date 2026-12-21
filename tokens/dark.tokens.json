@@ -551,7 +551,21 @@
       }
     },
     "label": {
-      "$value": "{palette.amber-79}"
+      "$value": "{palette.amber-79}",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5
+            }
+          ]
+        }
+      }
     },
     "primary": {
       "$value": "{palette.amber-79}",

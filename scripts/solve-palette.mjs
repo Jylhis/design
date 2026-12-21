@@ -11,6 +11,7 @@
 const { readFileSync, writeFileSync } = globalThis.process.getBuiltinModule("node:fs");
 const { join } = globalThis.process.getBuiltinModule("node:path");
 import { load, root, version } from "./lib/source.mjs";
+import { colorValue } from "./lib/artifact-import.mjs";
 import { contrast, roleMap } from "./lib/emit.mjs";
 import { hexToOklch, primitiveName, solveLightness } from "./lib/color.mjs";
 import { MODES, baseMode } from "./lib/tokens.mjs";
@@ -39,11 +40,6 @@ const fail = (msg) => {
   process.exit(1);
 };
 const file = (m) => join(root, "tokens", `${m}.tokens.json`);
-const colorValue = (hex) => ({
-  colorSpace: "srgb",
-  components: [1, 3, 5].map((i) => Math.round((parseInt(hex.slice(i, i + 2), 16) / 255) * 1e4) / 1e4),
-  hex,
-});
 
 // The primitive a role holds directly in `mode` and the roles that also end at it (through the
 // role or not), or a failure naming why the role cannot be solved.
@@ -83,7 +79,7 @@ for (const [mode, roles] of Object.entries(SOLVE)) {
       const renamed = primitiveName(r.hex);
       if (renamed !== name) console.log(`rename palette.${name} to palette.${renamed} by hand`);
     }
-    node.$value = colorValue(r.hex);
+    node.$value = colorValue({ hex: r.hex });
   }
   if (!dry && changed > before) writeFileSync(file(mode), JSON.stringify(doc, null, 2) + "\n");
 }

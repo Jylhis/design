@@ -12,6 +12,10 @@ export interface CheckboxProps
   errorLabel?: string;
   /** Mixed state ("some of these"), set on the DOM node; it stays until the parent clears it */
   indeterminate?: boolean;
+  /** Added to the input's own classes */
+  className?: string;
+  /** Joined in front of the id of the help or error line */
+  "aria-describedby"?: string;
 }
 
 /** Drawn square checkbox over a native input, with its label as the touch target. */

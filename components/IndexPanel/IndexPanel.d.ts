@@ -25,6 +25,8 @@ export interface IndexPanelProps
   closeLabel?: string;
   /** Called with the row's href when a row is clicked, before the panel closes; preventDefault for SPA routing */
   onNavigate?: (href: string, item: IndexItem, event: React.MouseEvent<HTMLAnchorElement>) => void;
+  /** Added to the dialog's own classes */
+  className?: string;
 }
 
 /**
@@ -39,6 +41,8 @@ export interface IndexButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
   controls?: string;
   /** Key hint shown as <kbd>; default "i", false-y hides it */
   hint?: string;
+  /** Added to the button's own classes */
+  className?: string;
 }
 
 /** The button that opens the IndexPanel: aria-expanded, aria-controls, a key hint. */

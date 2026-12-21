@@ -87,3 +87,59 @@ test("Slider: a step that is not positive acts as 1, a max below min acts as min
   equal(await reading({ min: 0, max: 10, step: -2, value: 3.6 }), "4", "negative step");
   equal(await reading({ min: 5, max: 1, step: 1, value: 9 }), "5", "max below min");
 });
+
+const extra = {};
+for (const n of ["Checkbox", "IndexPanel", "Popover", "Field"]) Object.assign(extra, await component(n));
+
+const appended = [
+  ["Checkbox", { label: "l" }, "input.ds-check__input"],
+  ["Switch", { label: "l" }, "input.ds-switch__input"],
+  ["IndexButton", {}, "button.ds-index-btn"],
+  ["IndexPanel", { open: false }, "dialog.ds-index"],
+];
+for (const [name, props, sel] of appended) {
+  test(`${name}: className is appended to its own classes (${sel})`, async () => {
+    const { container } = await render(h(extra[name] ?? mods[name], { ...props, className: "mine" }));
+    assert(container.querySelector(sel + ".mine"), `${sel} lost its own class or the consumer class`);
+  });
+}
+
+test("Popover: triggerProps and panelProps className are appended to their own classes", async () => {
+  const { container } = await render(
+    h(extra.Popover, {
+      trigger: "t",
+      label: "p",
+      triggerProps: { className: "mine" },
+      panelProps: { className: "theirs" },
+    }, "body"),
+  );
+  assert(container.querySelector("button.ds-btn.ds-btn--ghost.mine"), "trigger classes");
+  assert(container.querySelector("div.ds-popover.theirs"), "panel classes");
+});
+
+test("Field: aria-describedby joins the help or error id", async () => {
+  const { container } = await render(
+    h("div", null,
+      h(extra.Field, { label: "a", help: "hint", "aria-describedby": "x" }),
+      h(extra.Field, { label: "b", error: "bad", "aria-describedby": "y" }),
+      h(extra.Field, { label: "c", "aria-describedby": "z" }),
+    ),
+  );
+  const [a, b, c] = [...container.querySelectorAll("input")].map((i) =>
+    i.getAttribute("aria-describedby").split(" "));
+  for (const [ids, want, what] of [[a, "x", "help"], [b, "y", "error"]]) {
+    equal(ids[0], want, `${what}: consumer id first`);
+    assert(ids.length === 2 && container.querySelector("#" + CSS.escape(ids[1])), `${what}: own id kept`);
+  }
+  equal(c.join(" "), "z", "no message: consumer id alone");
+});
+
+test("Slider: snapping never leaves [min, max]", async () => {
+  const { container } = await render(h(mods.Slider, { label: "l", min: 0, max: 4.9e-10, step: 5e-10, value: 4.9e-10 }));
+  const v = Number(container.querySelector("output").textContent);
+  assert(v >= 0 && v <= 4.9e-10, `snapped value ${v} outside [0, 4.9e-10]`);
+});
+
+test("Slider: an on-grid maximum that float addition overshoots is kept", async () => {
+  equal(await reading({ min: 1.0000001, max: 1.0000002, step: 1e-7, value: 1.0000002 }), "1.0000002", "max");
+});
