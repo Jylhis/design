@@ -602,19 +602,22 @@
       "$value": {
         "value": 1120,
         "unit": "px"
-      }
+      },
+      "$description": "Widest content box: index panels and full-width page columns."
     },
     "measure": {
       "$value": {
         "value": 65,
         "unit": "ch"
-      }
+      },
+      "$description": "Reading line length: the text column of .ds-reading and prose."
     },
     "rail": {
       "$value": {
         "value": 16,
         "unit": "rem"
-      }
+      },
+      "$description": "Expanded width of the sidenote rail; it collapses at the md breakpoint."
     },
     "rail-collapsed": {
       "$value": {
@@ -627,37 +630,43 @@
       "$value": {
         "value": 72,
         "unit": "ch"
-      }
+      },
+      "$description": "Text width inside the page frame (.ds-frame), before its padding."
     },
     "margin-width": {
       "$value": {
         "value": 16,
         "unit": "rem"
-      }
+      },
+      "$description": "Width of the margin column beside the measure, where sidenotes sit."
     },
     "gap": {
       "$value": {
         "value": 2.5,
         "unit": "rem"
-      }
+      },
+      "$description": "Gap between the measure and the margin column on a reading page."
     },
     "padding-mobile": {
       "$value": {
         "value": 1.25,
         "unit": "rem"
-      }
+      },
+      "$description": "Side padding of reading pages and panels below the md breakpoint."
     },
     "header-height": {
       "$value": {
         "value": 4,
         "unit": "rem"
-      }
+      },
+      "$description": "Height of the columns header."
     },
     "header-height-compact": {
       "$value": {
         "value": 2.75,
         "unit": "rem"
-      }
+      },
+      "$description": "Height of the columns header once the page has scrolled."
     }
   },
   "radius": {
@@ -683,35 +692,43 @@
       "$value": {
         "value": 40,
         "unit": "em"
-      }
+      },
+      "$description": "Small: 640px at the 16px default. Phone to wide-phone layouts."
     },
     "md": {
       "$value": {
         "value": 53.75,
         "unit": "em"
-      }
+      },
+      "$description": "Medium: 860px at the 16px default. The sidenote rail and the reading grid start here."
     }
   },
   "z": {
     "$type": "number",
     "$description": "Semantic layering scale. `skip` sits above everything; scrim/modal/toast are the overlay slots.",
     "base": {
-      "$value": 0
+      "$value": 0,
+      "$description": "In-flow content."
     },
     "sticky": {
-      "$value": 10
+      "$value": 10,
+      "$description": "Sticky headers and bars that stay over scrolling content."
     },
     "scrim": {
-      "$value": 40
+      "$value": 40,
+      "$description": "The overlay behind modals and sheets."
     },
     "modal": {
-      "$value": 50
+      "$value": 50,
+      "$description": "Modals, sheets and drawers, above their scrim."
     },
     "toast": {
-      "$value": 60
+      "$value": 60,
+      "$description": "Toasts, above any open modal."
     },
     "skip": {
-      "$value": 100
+      "$value": 100,
+      "$description": "The skip link, above everything when it has focus."
     }
   },
   "border": {
@@ -721,37 +738,43 @@
       "$value": {
         "value": 1,
         "unit": "px"
-      }
+      },
+      "$description": "Default border of components, fields, cards and dividers."
     },
     "rule": {
       "$value": {
         "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Ink rule: framed panels and section rules in --color-rule."
     },
     "bevel": {
       "$value": {
         "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Bevel width of raised controls; the pressed state and the sides."
     },
     "bevel-edge": {
       "$value": {
         "value": 3,
         "unit": "px"
-      }
+      },
+      "$description": "Bottom edge of a raised control, such as a Button at rest."
     },
     "focus": {
       "$value": {
         "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Focus ring stroke; mirrors focus.width and is validated against it."
     },
     "marker": {
       "$value": {
         "value": 3,
         "unit": "px"
-      }
+      },
+      "$description": "Selected-item stripe, per design-components(7) Keyboard. Never a decorative side stripe."
     }
   },
   "focus": {
@@ -761,13 +784,15 @@
       "$value": {
         "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Stroke of the focus ring on every focusable element."
     },
     "offset": {
       "$value": {
         "value": 2,
         "unit": "px"
-      }
+      },
+      "$description": "Gap between an element and its focus ring."
     }
   },
   "density": {

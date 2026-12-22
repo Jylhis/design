@@ -24,6 +24,10 @@ export interface FieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   rows?: number;
   /** Textarea column count (only used when `textarea` is set) */
   cols?: number;
+  /** Added to the input's own classes */
+  className?: string;
+  /** Joined in front of the id of the help or error line */
+  "aria-describedby"?: string;
 }
 
 /** Labeled form field: label, recessed native control (text, textarea, search, date, file), help line. The file button is a real keycap; pickers stay native. */

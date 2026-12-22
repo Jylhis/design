@@ -15,15 +15,16 @@ function fmtMonth(p) {
 const iso = (p) =>
   String(p.y).padStart(4, "0") + (p.hasMonth ? "-" + String(p.m + 1).padStart(2, "0") : "");
 
-// A date-only string is a local calendar date, not UTC midnight. An unreadable `now` gives null.
-const DATE_ONLY = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/;
+// A date-only string (YYYY, YYYY-MM or YYYY-MM-DD) is a local calendar date, not UTC midnight. An unreadable `now` gives null.
+const DATE_ONLY = /^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/;
 function toMonth(now) {
   let d;
   if (now == null) d = new Date();
   else if (now instanceof Date) d = now;
   else {
-    const m = DATE_ONLY.exec(String(now).trim());
-    d = m ? new Date(+m[1], +m[2] - 1, m[3] ? +m[3] : 1) : new Date(now);
+    // Only a string is a calendar date: a number is a timestamp, even 2025.
+    const m = typeof now === "string" ? DATE_ONLY.exec(now.trim()) : null;
+    d = m ? new Date(+m[1], m[2] ? +m[2] - 1 : 0, m[3] ? +m[3] : 1) : new Date(now);
   }
   if (Number.isNaN(d.getTime())) return null;
   return { y: d.getFullYear(), m: d.getMonth(), hasMonth: true };

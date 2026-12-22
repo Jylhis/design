@@ -55,7 +55,8 @@ The
 **primary**
 signal marks the single most important thing on a page: SBB red in Paper, an amber fill in Amber.
 In Amber the signal is a fill and amber lines are frame.
-Headlines are Jost, text is Fira Sans, data is IBM Plex Mono and reading pages are Newsreader, all self-hosted.
+Headlines are Jost, text is Fira Sans, data is IBM Plex Mono and reading pages are Newsreader.
+All four are self-hosted.
 Corners are 2px.
 A control that you press has a hybrid bevel.
 A page has at most one halftone area.
@@ -112,9 +113,12 @@ group, the primitives: the inks of that mode, named by hue family and OKLCH ligh
 '`palette.warm-24`'.
 A primitive names an ink and never a role.
 Every colour role, chart colour and ANSI slot is a DTCG alias of a primitive or of another role.
+'`scrim`'
+is the one exception: a translucent literal that the primitive checks skip.
 The mode files also hold the syntax, status and chart colours, the ANSI slots, the float shadow
 and the halftone ink.
-Each role carries its description and its contrast claims.
+The Paper file carries the role descriptions.
+Each mode file carries the contrast claims of its own roles.
 Other data is under '`$extensions["com.jylhis"]`'.
 The token files are written in the '`JSON.stringify`'
 form, two-space indent and a final newline, so write
@@ -158,14 +162,23 @@ fails when they differ.
 
 The stable public surface is the CSS variables, the data attributes
 ('`data-mode, data-contrast, data-density`'),
-the
+the '`data-autofocus`'
+marker that
+'`Popover`'
+reads, the
 '`.ds-*`'
 classes, the
 '`Jylhis.*`'
-runtime
-('`mode, contrast, density`'),
-and the package exports in
-*package.json*.
+global (the runtime '`mode, contrast`'
+and
+'`density`',
+and every export of
+*components/**
+that *scripts/make-bundle.mjs*
+copies onto it), the package exports in
+*package.json*
+and the Nix interface in
+*nix/exports.nix*.
 A removal or rename there is a breaking change.
 
 ## Aliases and ownership
@@ -181,7 +194,11 @@ A role holds no hex.
 A role that is an ink aliases its primitive, and a role that means the same colour as another role
 aliases that role.
 Two primitives in use in one context never hold one hex, and two that sit closer than OKLab 0.04 are
-a defect, except the steps of a ramp (the grounds and the body inks), which need 0.012.
+a defect.
+The steps of a ramp (the grounds and the body inks) are the exception: they need 0.012 and a
+lightness step of at least 0.01.
+A primitive names its ramp in
+'`$extensions["com.jylhis"].ramp`'.
 This rule keeps the roles linked: a change to the primitive moves every alias.
 
 Roles that alias another role in one mode or both.
@@ -241,7 +258,8 @@ Breaking 8 to 12 is drift to catch in review.
 
 8.	Touch targets are 40px at the default density and 44px on a coarse pointer.
 	They are never below 32px.
-	Adjacent pressable controls keep at least 4px between their boxes, and at least 8px on a coarse pointer.
+	Adjacent pressable controls keep at least 4px between their boxes, and at least 8px on a coarse
+	pointer.
 	A joined group such as Segmented counts as one control.
 
 9.	Elevation is tone and line first.
@@ -261,7 +279,8 @@ Breaking 8 to 12 is drift to catch in review.
 
 The palette is a lightness skeleton with hue on top.
 Pick roles that differ in lightness.
-Both modes follow the same split: Paper has ochre labels and ink content, Amber has amber labels and paper-white content.
+Both modes follow the same split.
+Paper has ochre labels and ink content, Amber has amber labels and paper-white content.
 In Paper the signal is red.
 In Amber the signal is a fill and amber lines are frame.
 
@@ -354,11 +373,17 @@ In Amber the signal is a fill and amber lines are frame.
 	'`accent, accent-hover`'
 	and
 	'`accent-subtle`'
-	are aliases that only the desktop, editor and terminal-library targets read.
-	The web has no
+	are aliases for the desktop, editor and terminal-library targets and the shadcn sheet.
+	The shadcn sheet reads them as
+	'`--primary`',
+	'`--primary-hover`'
+	and
+	'`--accent`'.
+	*tokens.css*
+	has no
 	'`--color-accent*`'
 	variables since 7.0.
-	Use
+	On the web, use
 	'`link`'
 	for interaction,
 	'`primary`'
@@ -385,7 +410,8 @@ In Amber the signal is a fill and amber lines are frame.
 	'`destructive-face`'
 	is the ground of the destructive key.
 	It is the destructive ink in Paper.
-	In Amber it is the plain key face and the label carries the red, so the primary stays the one loud fill.
+	In Amber it is the plain key face and the label carries the red, so the primary stays the one
+	loud fill.
 	A reversible action runs at once and may offer undo, for example a
 	'`Toast`'
 	with an Undo action.
@@ -518,6 +544,11 @@ In Amber the signal is a fill and amber lines are frame.
 	is '`text-heading`'
 	and holds 7:1 on
 	'`bg`'.
+	In the Paper contrast variant, slot 15 keeps the base heading ink
+	('`palette.warm-21`')
+	while
+	'`text-heading`'
+	darkens.
 	The base16 '`base07`'
 	is the same ink, because consumers paint it as slot 15.
 	See the Terminal section of
@@ -569,8 +600,20 @@ the headings
 to
 '`h4`'
 set it at weight 500.
+Inside '`.ds-prose`',
+'`h1`'
+to
+'`h3`'
+are the exception: they take the
+'`prose-h1`'
+to
+'`prose-h3`'
+styles in Newsreader.
 
-All fonts are self-hosted and subset to latin: Fira Sans and IBM Plex Mono from nixpkgs, the variable Jost from @fontsource-variable/jost (covers Finnish, Swedish, German; other scripts fall back).
+All fonts are self-hosted and subset to latin.
+Fira Sans and IBM Plex Mono come from nixpkgs.
+The variable Jost comes from @fontsource-variable/jost; it covers Finnish, Swedish and German, and
+other scripts fall back.
 Jost and Newsreader also have a
 '`latin-ext`'
 slice for the four letters of U+0160-0161 and U+017D-017E.
@@ -582,7 +625,8 @@ declares with
 '`size-adjust`'
 and the ascent, descent and line-gap overrides, and every
 '`--font-*`'
-stack lists it after the web font, so a late font does not move the layout.
+stack lists it after the web font, so a late font moves the layout less.
+The shift is smaller, not gone.
 *fonts/jost-latin-500-normal.woff2*
 is a static Jost 500 from nixpkgs for renderers that ignore variation axes, such as a
 build-time image renderer; it is not in the manifest and
@@ -713,7 +757,23 @@ on
 '`<html>`',
 and without that attribute
 '`@media (prefers-contrast: more)`'.
-The variants raise every text role to AAA (7:1 or more, muted included), borders to 4.5:1 or more, and use pure black and white in Amber.
+The variants raise text, muted text, labels, links and the status inks to AAA (7:1 or more) on
+every ground, borders to 4.5:1 or more, and use pure black and white in Amber.
+Some roles keep a lower floor, stated in their contrast claims.
+In Paper,
+'`on-primary`'
+holds 6:1 on the primary fill.
+The string and number syntax colours hold 6:1 on the code ground, and type, variable and
+docstring hold 5.5:1.
+'`text-faint`'
+has no claim in either variant.
+In Amber,
+'`status-err`'
+holds 7:1 on
+'`bg`',
+and about 6.6:1 on its 10% tint over
+'`surface-raised`',
+the Alert fill.
 The structural part is in
 *tokens.css*
 under the same selectors, and no component restates it:
@@ -726,11 +786,22 @@ and
 '`--focus-ring-width`'
 become 3px, links take a 3px underline and the halftone drops.
 Never ship the colours without the structure: colour alone is not enough contrast.
-A variant overrides only the roles and ANSI slots whose ink must move.
+A variant overrides the roles whose ink must move, the contrast claims that change with them
+and some overlay inks
+('`hairline`',
+and
+'`highlight-strong`'
+in Amber)
+.
+It also overrides ANSI slots.
+Most of them keep their base ink while the role they alias moves: white in both modes and
+bright white in Paper are among them.
+design-terminal(7)
+lists them.
 Under
 '`@media (forced-colors: active)`'
-the component sheet restates the bevel borders, focus ring, selected markers and switch track in system colours,
-and
+the component sheet restates the bevel borders, focus ring, selected markers and switch track in
+system colours, and
 *elements.css*
 restores the native radio.
 
@@ -1032,7 +1103,8 @@ No icon draws thinner than 1.5px: below 21px the
 '`Icon`'
 component widens the stroke to hold it.
 Icons sized by CSS hold the same 1.5px stroke.
-One icon keeps one meaning wherever it appears, and the same action or object always gets the same icon.
+One icon keeps one meaning wherever it appears.
+The same action or object always gets the same icon.
 The set has 35 icons:
 `archive`, `arrow-right`, `arrow-up-right`, `battery`, `bell`,
 `bluetooth`, `briefcase`, `check`, `chevron-right`, `clock`,
@@ -1187,13 +1259,17 @@ Generated files are never edited by hand.
 
 1.	For the whole palette, edit the primitives in *tokens/*
 	and run '`bun scripts/solve-palette.mjs`'.
-	The solver keeps the hue and chroma of the roles listed in its claim table and moves the
-	lightness of their primitive until the named ink on them reaches the contrast target.
+	The solver keeps the hue of the roles listed in its claim table and moves the lightness of
+	their primitive until the named ink on them reaches the contrast target.
+	It keeps the chroma too, unless that lightness is out of the sRGB gamut: then it lowers the
+	chroma until the colour fits.
 	Amber
 	'`selection-bg`'
 	is solved this way.
-	The solver follows the alias chain to the primitive, and it refuses a chain with a role-to-role
-	hop and a primitive that another role also uses.
+	The solver follows the alias chain to the primitive.
+	It refuses a chain with a role-to-role hop.
+	It refuses a change to a primitive that another role also ends at; a primitive that already holds
+	the target is not a change, so it passes.
 
 2.	To apply edits from the artifact, run '`just tokens-import *tokens.json*`'
 	on its *project/tokens.json*.
@@ -1206,15 +1282,29 @@ Generated files are never edited by hand.
 	'`light,dark`'
 	or
 	'`paper,amber`',
-	and token names with or without the
+	each optionally followed by their contrast ids, and token names with or without the
 	'`color-`'
 	prefix.
-	It writes spacing, radius, border widths, layout, z-index, float shadow and type styles.
+	It writes colours, spacing, radius, border widths, layout, the control box, the halftone field,
+	z-index, float shadow and type styles.
 	It never creates a role.
-	A changed colour rebinds the role to the primitive that already holds it, or moves the primitive
-	the role holds alone (a rename may follow); a primitive that other roles share is reported and
-	left for a hand edit.
-	A role that aliases another role is compared with the tree and reported, never written.
+	A changed colour takes the first case that fits:  
+	*	A token that holds a literal, such as an overlay ink, takes the new value.
+	*	A role that aliases another role is reported, never written: change the role it follows.
+	*	When a primitive of the context already holds the colour, the role is rebound to it.
+	*	When the role is the only one that ends at its primitive, the primitive takes the colour.
+		If the same role in the sibling context
+		(the mode or its contrast variant)
+		also ends there, it must import the same colour.
+		When the primitive's name no longer fits the colour, the importer reports the new name; rename
+		the primitive by hand.
+	*	Otherwise the primitive is shared: the change is reported and left for a hand edit.  
+	Derived tokens (the foregrounds,
+	'`code-*`',
+	'`syntax-tag`'
+	and
+	'`scrim`')
+	are compared with the tree and reported, never written.
 	'`--dry-run`'
 	reports the changes and writes nothing.
 
@@ -1313,7 +1403,7 @@ Say why in the commit.
 	terminal, editor and desktop targets:
 	*ghostty*, *console*, *base16*, *shell/fzf-** from *scripts/lib/terminal.mjs*;
 	*shadcn/tokens.css* from *scripts/lib/shadcn.mjs*;
-	*quickshell/Tokens.qml* from *scripts/lib/quickshell.mjs*;
+	*quickshell/Tokens.qml* and *quickshell/qmldir* from *scripts/lib/quickshell.mjs*;
 	*gtk*, *charm*, *plymouth*
 	from the theme; the rest
 	(*bat*, *emacs*, *rofi*, *hyprland*, *waybar*, *mako*, *kvantum*, *gimp*)
@@ -1327,8 +1417,12 @@ Say why in the commit.
 	section over the default Kvantum SVG; copy the directory to *~/.config/Kvantum/*.
 	*shell/starship.toml*
 	and the dircolors use ANSI names and are hand-written.
-	*hyprland/jylhis-<mode>.lua*
-	hold the colours of each mode, generated;
+	*hyprland/jylhis-light.lua*,
+	*jylhis-dark.lua*,
+	*jylhis-light-contrast.lua*
+	and
+	*jylhis-dark-contrast.lua*
+	hold the colours of each context, generated;
 	*hyprland/jylhis.lua*
 	(the window visuals) and
 	*hyprland/jylhis-keys.lua*
@@ -1344,7 +1438,8 @@ Say why in the commit.
 
 	the shadcn sheet.
 	'`--primary`'
-	is ink in Paper and amber in Amber.
+	is the link blue in both modes, through
+	'`accent`'.
 	'`--signal`'
 	and
 	'`--signal-foreground`'
@@ -1416,7 +1511,7 @@ Say why in the commit.
 	which renders
 	*components/*/preview.html*
 	to PNGs cropped to the content height, desktop and phone side by side.
-	It needs Chrome and
+	It needs Bun, Chrome and
 	magick(1).
 	**-m**
 	picks the contexts
@@ -1478,4 +1573,4 @@ design-philosophy(7),
 design-terminal(7),
 design-voice(7)
 
-Debian - November 10, 2026
+Nixpkgs - December 16, 2026

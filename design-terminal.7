@@ -1,5 +1,6 @@
 .\" Assisted-by: Claude Code:claude-sonnet-5-5
-.Dd December 12, 2026
+.\" Assisted-by: Claude Code:claude-opus-5-5
+.Dd December 16, 2026
 .Dt DESIGN-TERMINAL 7
 .Os
 .Sh NAME
@@ -74,6 +75,24 @@ The table below names what each slot aliases:
 .It 15 Ta Ql text-heading Ta Ql text-heading
 .El
 .\" END GENERATED ansi-map
+.Pp
+The contrast files
+.Pq Pa tokens/light-contrast.tokens.json No and Pa tokens/dark-contrast.tokens.json
+override some slots.
+White (slot 7) aliases
+.Ql text-faint
+in both, which there holds the base
+.Ql text-muted
+ink, so the slot keeps its colour.
+In Paper, bright white (slot 15) aliases
+.Ql palette.warm-21 ,
+the base heading ink, while
+.Ql text-heading
+darkens.
+Green, yellow, blue and bright black keep their base primitives in Paper, and green, blue and
+bright black in Amber.
+Amber bright red takes a lighter red.
+The other slots follow their role.
 .Pp
 Prompts follow the CLI rules: plain, one line, the directory and the git branch, status in colour only on failure
 .Pq Ql ✗ 1

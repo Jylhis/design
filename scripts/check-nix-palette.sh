@@ -50,13 +50,9 @@ else
     --expr "import $root/nix/palette-flat.nix { lib = import <nixpkgs/lib>; }" >"$tmp/nix.json"
 fi
 
-# The Nix reader keeps the retired role names brand, contour and decorator; any other key must
-# exist on both sides.
-retired='["brand", "contour", "decorator"]'
+# Every key must exist on both sides.
 jq -S . "$tmp/js.json" >"$tmp/js.sorted"
-jq -S --argjson retired "$retired" \
-  'with_entries(select((.key | split("/")[1]) as $r | $retired | index($r) | not))' \
-  "$tmp/nix.json" >"$tmp/nix.sorted"
+jq -S . "$tmp/nix.json" >"$tmp/nix.sorted"
 if diff -u "$tmp/js.sorted" "$tmp/nix.sorted" >"$tmp/diff"; then
   echo "ok: nix/palette.nix matches the JS reader ($(jq length "$tmp/js.json") values)"
 else

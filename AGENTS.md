@@ -36,15 +36,19 @@ This file holds only the working mechanics.
   every change.
 - One hex has one primitive per context; roles alias primitives. A role that needs another
   role's colour is a DTCG alias (`{color.text}`), not a copy. `validate-tokens.mjs` fails on a
-  duplicate primitive, a role that does not end at a primitive or a broken alias.
+  duplicate primitive, a role that does not end at a primitive or a broken alias. `scrim` is
+  the one role that holds a literal; the checks skip it.
+- Role descriptions live in the Paper file only. Each mode file states the contrast claims of
+  its own roles: a claim added in one mode needs its twin in the other.
 - A component change touches `components/<Name>/<Name>.jsx`, its `.d.ts`,
   `components/components.css` and its `preview.html` together.
 - A new icon is an SVG in `icons/`, added by name in `components/Icon` and `Icon.d.ts`.
 
 ## Gotchas
 
-- `primary` is the red signal and is never text. `accent` is an alias of `link` that only the
-  desktop targets read. The web has no `--color-accent*` variables.
+- `primary` is the red signal and is never text. `accent` is an alias of `link` for the
+  desktop targets and the shadcn sheet (its `--primary`, `--primary-hover` and `--accent`).
+  `tokens.css` has no `--color-accent*` variables.
 - `platforms/_reference/*` and `platforms/gtk/jylhis.css.in` use `{{token:<role>}}`
   placeholders (filters `|bare`, `|gpl`), never literal hexes. The validator fails on a
   literal hex or an unknown role.

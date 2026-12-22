@@ -44,12 +44,12 @@ for (const dir of readdirSync("components").sort()) {
   for (const f of readdirSync(p).sort())
     if (f.endsWith(".jsx")) entries.push(join("components", dir, f));
 }
-// The mode/contrast/density helper is not a component: it lives in runtime/.
-entries.push(join("runtime", "mode.js"));
 if (!entries.length) {
   console.error("no component sources found under components/");
   process.exit(1);
 }
+// The mode/contrast/density helper is not a component: it lives in runtime/.
+entries.push(join("runtime", "mode.js"));
 
 // React stays external: specimen cards load the UMD build before this bundle,
 // so the bundle reads React off the global. Absolute-path aliases redirect

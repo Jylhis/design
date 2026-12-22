@@ -32,11 +32,11 @@ export function useIndexHotkey(onTrigger, { key = "i", enabled = true } = {}) {
 }
 
 // The button that opens the panel: aria-expanded, aria-controls and the key hint.
-export function IndexButton({ open = false, controls, children = "Index", hint = "i", ...rest }) {
+export function IndexButton({ open = false, controls, children = "Index", hint = "i", className, ...rest }) {
   return (
     <button
       type="button"
-      className="ds-index-btn"
+      className={"ds-index-btn" + (className ? " " + className : "")}
       aria-expanded={open}
       aria-controls={controls}
       aria-haspopup="dialog"
@@ -77,6 +77,7 @@ export function IndexPanel({
   closeLabel = "close",
   onNavigate,
   id,
+  className,
   ...rest
 }) {
   const ref = React.useRef(null);
@@ -107,7 +108,7 @@ export function IndexPanel({
     <dialog
       ref={ref}
       id={id}
-      className="ds-index"
+      className={"ds-index" + (className ? " " + className : "")}
       aria-label={label}
       onClose={handleClose}
       onKeyDown={onKeyDown}

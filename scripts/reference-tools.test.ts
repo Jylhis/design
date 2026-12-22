@@ -30,3 +30,14 @@ test("check-tokens removes its temp directory when generation fails", () => {
     drop(scratch);
   }
 });
+
+test("make-bundle fails when components/ holds no component source", () => {
+  const tree = makeTree({ "components/Empty/preview.html": "", "runtime/mode.js": "" });
+  try {
+    const r = run(tree, "make-bundle.mjs", ["--out", join(tree, "x.js")]);
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("no component sources");
+  } finally {
+    drop(tree);
+  }
+});

@@ -290,7 +290,9 @@ a {
   color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: var(--border-focus);
-  /* The thick underline is the contrast mark: ink skipping breaks it at descenders. */
+  /* The thick underline is the contrast mark: ink skipping breaks it at descenders.
+     A rule that thins the underline (.ds-breadcrumb a, a.ds-tag, a.ds-cv__company) sets
+     text-decoration-skip-ink: auto again. */
   text-decoration-skip-ink: none;
   text-underline-offset: 3px;
 }

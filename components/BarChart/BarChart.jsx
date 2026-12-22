@@ -16,7 +16,7 @@ export function BarChart({ data = [], max, sort = false, caption, label }) {
           </div>
         ))}
       </div>
-      <table className="sr-only">
+      <table className="ds-sr-only">
         <caption>{caption ?? summary}</caption>
         <thead>
           <tr>

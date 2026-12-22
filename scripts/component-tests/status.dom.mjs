@@ -101,6 +101,9 @@ test("CvEntry: a date-only now is a local date", async () => {
   try {
     equal(await duration({ start: "2025-01", end: "present", now: "2025-03-01" }), "3m", "YYYY-MM-DD");
     equal(await duration({ start: "2025-01", end: "present", now: "2025-03" }), "3m", "YYYY-MM");
+    equal(await duration({ start: "2024-01", end: "present", now: "2025" }), "1y 1m", "YYYY");
+    const ts = await duration({ start: "1969-12", end: "present", now: 2025 });
+    assert(ts === "1m" || ts === "2m", `a number is a timestamp, not a year: ${ts}`);
   } finally {
     if (was === undefined) delete process.env.TZ;
     else process.env.TZ = was;

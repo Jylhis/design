@@ -8,6 +8,7 @@ export function Checkbox({
   indeterminate = false,
   id,
   onChange,
+  className,
   "aria-describedby": describedBy,
   ...rest
 }) {
@@ -34,7 +35,7 @@ export function Checkbox({
           ref={ref}
           type="checkbox"
           id={inputId}
-          className="ds-check__input"
+          className={"ds-check__input" + (className ? " " + className : "")}
           aria-describedby={[describedBy, helpId].filter(Boolean).join(" ") || undefined}
           onChange={handleChange}
           {...rest}

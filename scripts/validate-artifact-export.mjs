@@ -68,7 +68,14 @@ const importDry = (file) =>
 // Export tokens.json without mandoc, import it back, and expect nothing to change.
 const roundTrip = (temp) => {
   const { core, theme } = load();
-  const tokens = buildTokens({ core, theme, fonts: [], sha: "test", date: "1970-01-01" });
+  const base = JSON.parse(readFileSync(join(root, "tokens", "base.tokens.json"), "utf8"));
+  const tokens = buildTokens({ core, theme, fonts: [], sha: "test", date: "1970-01-01", base });
+  const bare = Object.entries(tokens)
+    .filter(([, v]) => Array.isArray(v?.tokens))
+    .flatMap(([k, v]) => v.tokens.filter((t) => !t.usage).map((t) => `${k}.${t.name}`));
+  if (bare.length) err(`tokens.json entries with no usage note: ${bare.join(", ")}`);
+  const chart = tokens.color.tokens.find((t) => t.name === "color-chart-1");
+  if (chart && /^Ramp step/.test(chart.usage)) err("color-chart-1 is described as a ramp step");
   const names = tokens.color.themes.map((t) => t.name).join();
   const want = modeThemes(theme).map((t) => t.name).join();
   if (names !== want) err(`themes are ${names}, expected ${want} from the theme meta`);

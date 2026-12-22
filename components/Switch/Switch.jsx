@@ -1,5 +1,5 @@
 import React from "react";
-export function Switch({ label, help, id, "aria-describedby": describedBy, ...rest }) {
+export function Switch({ label, help, id, className, "aria-describedby": describedBy, ...rest }) {
   // A real checkbox with role="switch": it toggles a setting that applies at
   // once, with no submit. The track is drawn; the input stays focusable.
   const reactId = React.useId();
@@ -12,7 +12,7 @@ export function Switch({ label, help, id, "aria-describedby": describedBy, ...re
           type="checkbox"
           role="switch"
           id={inputId}
-          className="ds-switch__input"
+          className={"ds-switch__input" + (className ? " " + className : "")}
           aria-describedby={[describedBy, helpId].filter(Boolean).join(" ") || undefined}
           {...rest}
         />

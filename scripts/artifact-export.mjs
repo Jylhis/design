@@ -60,7 +60,9 @@ for (const [, file] of FONTS) {
   mkdirSync(join(project, "fonts"), { recursive: true });
   copyFileSync(join(root, "fonts", file), join(project, "fonts", file));
 }
-const tokens = buildTokens({ core, theme, fonts: FONTS, sha, date: new Date().toISOString().slice(0, 10) });
+const base = JSON.parse(src("tokens/base.tokens.json"));
+const date = new Date().toISOString().slice(0, 10);
+const tokens = buildTokens({ core, theme, fonts: FONTS, sha, date, base });
 put("tokens.json", JSON.stringify(tokens, null, 2) + "\n");
 
 // ── README.md: the contract, rendered ───────────────────────────────────────

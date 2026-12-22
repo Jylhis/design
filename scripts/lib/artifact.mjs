@@ -49,7 +49,7 @@ export const fontFiles = (manifest) =>
 
 // The artifact's tokens.json (list-shaped), values exactly as tokens.css
 // declares them. `fonts` is fontFiles() output; it needs no mandoc.
-export const buildTokens = ({ core, theme, fonts: FONTS, sha, date }) => {
+export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} }) => {
   const palettes = cssVars(core, theme);
   const { light } = palettes;
   const values = (name) => Object.fromEntries(MODES.map((m) => [m, palettes[m].get(name)]));
@@ -69,6 +69,8 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date }) => {
     if (derived[base]) return derived[base];
     const fg = /^(.+)-foreground$/.exec(base);
     if (fg) return `Text on a ${fg[1]} fill, contrast-guaranteed.`;
+    const chart = theme.chart?.[base];
+    if (chart) return sentence(chart.notes ?? "");
     const ramp = /^(.+)-([1-7])$/.exec(base);
     if (ramp) return `Ramp step ${ramp[2]} of 7 for ${ramp[1]}. Use the semantic role, not the step.`;
     const role = base.replace(/^syntax-/, "syn-");
@@ -76,6 +78,16 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date }) => {
     return sentence(e?.notes ?? e?.modus ?? "");
   };
 
+  // The usage of a non-colour token: its $description in base.tokens.json, read by its
+  // CSS name (layout-gap is layout.gap, focus-ring-width is focus.width). The syntax
+  // emphasis pairs are derived from their syntax role, so their note is too.
+  const otherNote = (name) => {
+    const syn = /^syntax-(.+)-(weight|style)$/.exec(name);
+    if (syn) return `Font ${syn[2]} of ${syn[1]} tokens in code, paired with color-syntax-${syn[1]}.`;
+    const [, group, key] = /^(layout|border|z|breakpoint|focus-ring)-(.+)$/.exec(name) ?? [];
+    const entry = group && base[group === "focus-ring" ? "focus" : group]?.[key];
+    return sentence(entry?.$description ?? "");
+  };
   const colors = [];
   for (const [i, slot] of theme.ansi.entries())
     colors.push({ name: `ansi-${i}`, value: Object.fromEntries(MODES.map((m) => [m, slot[m]])),
@@ -102,7 +114,7 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date }) => {
       shadow.push({ name, value: values(name), usage });
     } else if (!/^(space|radius|font|transition|cell|control|touch)-/.test(name) && !/var\(/.test(value)) {
       const fam = family(name);
-      if (fam) (other[fam] ??= []).push({ name, value, usage: "" });
+      if (fam) (other[fam] ??= []).push({ name, value, usage: otherNote(name) });
     }
   }
   const scale = (prefix, notes) =>

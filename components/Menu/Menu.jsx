@@ -95,7 +95,7 @@ export function Menu({ trigger, label, items = [], align = "start" }) {
       align={align}
       onOpenChange={onOpenChange}
       triggerProps={{ onKeyDown: onTriggerKeyDown }}
-      panelProps={{ onKeyDown, onBlur, className: "ds-popover ds-menu" }}
+      panelProps={{ onKeyDown, onBlur, className: "ds-menu" }}
     >
       {(close) =>
         items.map((it, i) => {

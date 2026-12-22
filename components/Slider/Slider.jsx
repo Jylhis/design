@@ -13,9 +13,12 @@ function snap(v, min, max, step) {
   const n = Number.isFinite(Number(v)) ? Number(v) : min;
   const clamped = Math.min(Math.max(n, min), max);
   let steps = Math.floor((clamped - min) / step + 0.5 + 1e-9);
-  if (min + steps * step > max + 1e-9) steps -= 1;
   const places = Math.max(decimals(step), decimals(min));
-  return Number((min + steps * step).toFixed(places));
+  // A grid point is compared after rounding, so float noise neither drops an on-grid max
+  // nor keeps a point past it; the final clamp holds the result inside [min, max].
+  const at = (k) => Number((min + k * step).toFixed(places));
+  if (at(steps) > max) steps -= 1;
+  return Math.min(Math.max(at(steps), min), max);
 }
 
 export function Slider({

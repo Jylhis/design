@@ -46,6 +46,9 @@ const focusMarked = (panel) => {
   }
 };
 
+// A caller className in triggerProps or panelProps is added to the built-in classes.
+const join = (...names) => names.filter(Boolean).join(" ");
+
 const hasInvoker = (button) => "popoverTargetElement" in button;
 
 export function Popover({
@@ -133,11 +136,11 @@ export function Popover({
     <>
       <button
         type="button"
-        className={triggerClassName}
         aria-expanded={open ? "true" : "false"}
         aria-controls={id}
         aria-haspopup={role === "menu" ? "menu" : "dialog"}
         {...triggerProps}
+        className={join(triggerClassName, triggerProps && triggerProps.className)}
         ref={triggerRef}
         onClick={invoker ? onClick : fallbackToggle}
       >
@@ -149,8 +152,8 @@ export function Popover({
         popover="auto"
         role={role}
         aria-label={label}
-        className="ds-popover"
         {...panelProps}
+        className={join("ds-popover", panelProps && panelProps.className)}
       >
         {typeof children === "function" ? children(close, open) : children}
       </div>

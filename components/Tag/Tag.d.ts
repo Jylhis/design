@@ -1,7 +1,7 @@
 import * as React from "react";
 
 export interface TagProps {
-  /** When set, renders as a link chip with hover accent */
+  /** When set, renders as a link chip that takes the link colour on hover */
   href?: string;
   children?: React.ReactNode;
 }
