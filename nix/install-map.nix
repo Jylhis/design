@@ -216,15 +216,17 @@ in
 
   # plymouth emits whole per-mode directories. scripts/generate.mjs writes
   # them from the tokens; they stay tracked and scripts/validate.mjs fails
-  # when the committed copy differs from fresh output.
+  # when the committed copy differs from fresh output. The destination is the
+  # directory Plymouth and `boot.plymouth.themePackages` read, and
+  # nix/install.nix points the absolute paths in the file at the package.
   plymouth = builtins.concatMap (v: [
     {
-      src = "platforms/plymouth/jylhis-${v}/jylhis.plymouth";
-      dest = "share/jylhis/plymouth/jylhis-${v}/jylhis.plymouth";
+      src = "platforms/plymouth/jylhis-${v}/jylhis-${v}.plymouth";
+      dest = "share/plymouth/themes/jylhis-${v}/jylhis-${v}.plymouth";
     }
     {
-      src = "platforms/plymouth/jylhis-${v}/jylhis.script";
-      dest = "share/jylhis/plymouth/jylhis-${v}/jylhis.script";
+      src = "platforms/plymouth/jylhis-${v}/jylhis-${v}.script";
+      dest = "share/plymouth/themes/jylhis-${v}/jylhis-${v}.script";
     }
   ]) modes;
 
@@ -254,27 +256,4 @@ in
         dest = "share/jylhis/shadcn/tokens.css";
       }
     ];
-
-  # Binary, hand-tuned (not generated) — one per mode.
-  adobe = [
-    {
-      src = "platforms/adobe/jylhis-light.ase";
-      dest = "share/jylhis/adobe/jylhis-light.ase";
-    }
-    {
-      src = "platforms/adobe/jylhis-dark.ase";
-      dest = "share/jylhis/adobe/jylhis-dark.ase";
-    }
-  ];
-
-  hyperos = [
-    {
-      src = "platforms/hyperos/jylhis-light.mtz";
-      dest = "share/jylhis/hyperos/jylhis-light.mtz";
-    }
-    {
-      src = "platforms/hyperos/jylhis-dark.mtz";
-      dest = "share/jylhis/hyperos/jylhis-dark.mtz";
-    }
-  ];
 }

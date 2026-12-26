@@ -28,10 +28,10 @@ import (
 type Mode int
 
 const (
-	Sheet Mode = iota // light — Paper
-	Field             // dark, Amber
-	SheetContrast     // light, more contrast
-	FieldContrast     // dark, more contrast
+	Sheet         Mode = iota // light — Paper
+	Field                     // dark, Amber
+	SheetContrast             // light, more contrast
+	FieldContrast             // dark, more contrast
 )
 
 // Palette is the raw Jylhis palette for one mode.
@@ -85,7 +85,7 @@ var sheet = Palette{
 	StatusInfo:    "#00675f",
 	ANSI: [16]string{
 		"#22201c", "#b80000", "#2d6d3d", "#704f00", "#1e4f8a", "#96005a", "#00628a", "#5e574c",
-		"#847c6e", "#c33100", "#006500", "#7d6300", "#063dea", "#900076", "#00675f", "#1a1814",
+		"#847c6e", "#c03000", "#006500", "#7d6300", "#063dea", "#900076", "#00675f", "#1a1814",
 	},
 }
 
@@ -137,7 +137,7 @@ var sheetContrast = Palette{
 	Text:          "#0f0e0c",
 	TextMuted:     "#3d382f",
 	TextHeading:   "#0f0e0c",
-	TextFaint:     "#5e574c",
+	TextFaint:     "#4f493e",
 	Accent:        "#163c6a",
 	AccentHover:   "#0f0e0c",
 	Brand:         "#163c6a",
@@ -148,24 +148,24 @@ var sheetContrast = Palette{
 	FocusRing:     "#22201c",
 	Border:        "#5e574c",
 	BorderStrong:  "#3d382f",
-	Decorator:     "#5e574c",
+	Decorator:     "#4f493e",
 	SynKeyword:    "#5a00cb",
-	SynString:     "#006000",
-	SynNumber:     "#0337e4",
+	SynString:     "#005600",
+	SynNumber:     "#002bd9",
 	SynFunction:   "#8f0056",
-	SynType:       "#00625b",
+	SynType:       "#004d45",
 	SynBuiltin:    "#890070",
-	SynVariable:   "#005d84",
-	SynTag:        "#00625b",
+	SynVariable:   "#004f71",
+	SynTag:        "#004d45",
 	SynComment:    "#3d382f",
-	SynDocstring:  "#4f5b38",
+	SynDocstring:  "#424e2c",
 	StatusErr:     "#8e0000",
 	StatusWarn:    "#412100",
 	StatusOk:      "#1f4d1f",
 	StatusInfo:    "#004d45",
 	ANSI: [16]string{
-		"#22201c", "#8e0000", "#2d6d3d", "#704f00", "#1e4f8a", "#8f0056", "#005d84", "#5e574c",
-		"#847c6e", "#c33100", "#006000", "#7d6300", "#0337e4", "#890070", "#00625b", "#1a1814",
+		"#22201c", "#8e0000", "#1f4d1f", "#5a3600", "#194a85", "#8f0056", "#004f71", "#3d382f",
+		"#4f493e", "#832e00", "#005600", "#5b4700", "#002bd9", "#890070", "#004d45", "#0f0e0c",
 	},
 }
 
@@ -204,8 +204,8 @@ var fieldContrast = Palette{
 	StatusOk:      "#9fe0a8",
 	StatusInfo:    "#7ee0d0",
 	ANSI: [16]string{
-		"#141210", "#ff8a7d", "#7fd18a", "#ffe45c", "#8ab8ff", "#ff6db6", "#00b8c6", "#a39b8e",
-		"#786e60", "#ffa294", "#00bb18", "#ffa028", "#749fff", "#ff5fec", "#00b78f", "#ffffff",
+		"#141210", "#ff8a7d", "#7fd18a", "#ffe45c", "#8ab8ff", "#ff6db6", "#00b8c6", "#d6cfc3",
+		"#a39b8e", "#ffa294", "#00bb18", "#ffa028", "#749fff", "#ff5fec", "#00b78f", "#ffffff",
 	},
 }
 

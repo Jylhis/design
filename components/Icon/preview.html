@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=520 subtitle="35 stroked icons · currentColor" -->
+<!-- @dsCard group="Actions" height=620 subtitle="35 stroked icons · currentColor" -->
 <style>
   html, body { margin: 0; background: var(--color-bg); }
   body { padding: 20px 22px; color: var(--color-text); }
@@ -51,6 +51,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     h("figure", { className: "demo-cell" }, h(Icon, { name: "volume", size: 24 }), h("figcaption", null, "volume")),
     h("figure", { className: "demo-cell" }, h(Icon, { name: "warning", size: 24 }), h("figcaption", null, "warning")),
     h("figure", { className: "demo-cell" }, h(Icon, { name: "wifi", size: 24 }), h("figcaption", null, "wifi")),
+    ),
+    h("span", { className: "demo-label" }, "Small sizes keep a 1.5px stroke"),
+    h("div", { className: "demo-grid" },
+    h("figure", { className: "demo-cell" }, h(Icon, { name: "search", size: 16 }), h("figcaption", null, "size={16}")),
+    h("figure", { className: "demo-cell" }, h(Icon, { name: "search", size: "16px" }), h("figcaption", null, "size=\"16px\"")),
+    h("figure", { className: "demo-cell" }, h(Icon, { name: "search", size: "1em" }), h("figcaption", null, "size=\"1em\"")),
     )
   )
 );

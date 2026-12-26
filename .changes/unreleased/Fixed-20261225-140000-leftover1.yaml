@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  A hand-written `ds-btn` or `ds-tag` that holds only text breaks a long word instead of letting it run out of the box. Text beside an icon needs a `<span class="ds-box-text">`.
+time: 2026-12-25T14:00:00.000000000Z

@@ -2,22 +2,27 @@
 // for the theming framework (tokens/*.tokens.json + the generated tokens.css).
 // Usage: bun scripts/validate-tokens.mjs [-h | --help] [--version]
 const { readFileSync } = globalThis.process.getBuiltinModule("node:fs");
+import { cli } from "./lib/cli.mjs";
 import {
   TARGETS,
   claimContrast,
   contrast,
   emitGtkCss,
+  gtkContrastTail,
   hexToRgb,
   roleMap,
   templateProblems,
   templateRoles,
 } from "./lib/emit.mjs";
-import { at, load, version } from "./lib/source.mjs";
+import { at, load } from "./lib/source.mjs";
+import { namedColours } from "./lib/colour-names.mjs";
 import { hexToOklch, oklabFromHex } from "./lib/color.mjs";
-import { MODES, baseMode } from "./lib/tokens.mjs";
+import { MODES } from "./lib/tokens.mjs";
 import { BASE16 } from "./lib/terminal.mjs";
+import { contrastProblems, sizeProblems } from "./lib/floors.mjs";
 import { paletteProblems } from "./lib/palette-checks.mjs";
 import {
+  claimProblems,
   descriptionProblems,
   hexComponentProblems,
   keyParityProblems,
@@ -54,17 +59,10 @@ const blankUrls = (text) => {
   return out;
 };
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "validate-tokens.mjs — validate tokens/*.tokens.json + tokens.css.\nUsage: bun scripts/validate-tokens.mjs [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
+cli({
+  script: "validate-tokens.mjs",
+  summary: "validate tokens/*.tokens.json + tokens.css.",
+});
 
 let errors = 0;
 const err = (m) => {
@@ -72,9 +70,14 @@ const err = (m) => {
   errors++;
 };
 const HEX = /^#[0-9a-f]{6}$/i;
-// A colour written out in a template: any hex length CSS accepts, or a colour function.
+// A colour written out in a template: any hex length CSS accepts, a 0xaarrggbb literal, a colour
+// function with a number in it, or Hyprland's rgb(rrggbb) and rgba(rrggbbaa).
 const LITERAL_COLOUR =
-  /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9A-Za-z_-])|\b(?:rgba?|hsla?)\(\s*[0-9.]/gi;
+  /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![0-9a-z_-])|\b0x(?:[0-9a-f]{8}|[0-9a-f]{6})\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch))\(\s*[-+0-9.]|\brgba?\(\s*(?:[0-9a-f]{8}|[0-9a-f]{6})\s*\)|\bcolor\(\s*(?:srgb|display-p3|a98|prophoto|rec2020|xyz)/gi;
+const literalColours = (path, text) => {
+  const scanned = blankUrls(text);
+  return [...[...scanned.matchAll(LITERAL_COLOUR)].map(([lit]) => lit), ...namedColours(path, scanned)];
+};
 
 // The token files as written, for the checks that read them before alias resolution.
 const SOURCE_FILES = ["base", "light", "dark", "light-contrast", "dark-contrast"];
@@ -89,6 +92,7 @@ for (const [f, text] of Object.entries(sourceText))
   if (text !== JSON.stringify(sources[f], null, 2) + "\n")
     err(`tokens/${f}.tokens.json is not in JSON.stringify(x, null, 2) form (1.0 for 1?)`);
 for (const check of [
+  claimProblems,
   hexComponentProblems,
   keyParityProblems,
   primitiveSourceProblems,
@@ -173,70 +177,45 @@ for (const [slug, t] of Object.entries(themes)) {
     if (!mode.endsWith("-contrast") && a15 && base07 && a15[mode].toLowerCase() !== base07[mode].toLowerCase())
       err(`${slug}: base07 (${base07[mode]}) must equal ANSI 15 (${a15[mode]}) in ${mode} mode`);
   }
-  // The signal and the error red sit close in hue; keep them apart in OKLab.
-  for (const mode of MODES) {
-    const d = deltaE(t.palette.primary[mode], t.status["status-err"][mode]);
-    if (d < 0.08) err(`${slug}: primary and status-err too close in ${mode} (ΔE ${d.toFixed(3)})`);
-  }
+  // The signal, the irreversible action and the error are three meanings; in Paper the first is a
+  // red and in Amber the second sits next to one, so keep both apart from status-err in OKLab.
+  for (const mode of MODES)
+    for (const role of ["primary", "destructive"]) {
+      const d = deltaE(t.palette[role][mode], t.status["status-err"][mode]);
+      if (d < 0.08) err(`${slug}: ${role} and status-err too close in ${mode} (ΔE ${d.toFixed(3)})`);
+    }
   // A claim with a tint measures fg on fg-at-tint over the ground (Alert bodies).
   for (const c of t.contrast || []) {
-    if (c.tint !== undefined && !(c.tint > 0 && c.tint < 1))
-      err(`${slug}: contrast ${c.fg} on ${c.bg} (${c.mode}) has tint ${c.tint}, not in (0, 1)`);
     const measured = claimContrast(c, roles, t.palette);
     const on = c.tint ? `${c.tint * 100}% ${c.fg} tint over ${c.bg}` : c.bg;
-    if (measured < c.min)
+    if (!(measured >= c.min))
       err(
         `${slug}: contrast ${c.fg} on ${on} (${c.mode}) = ${measured.toFixed(2)}:1, ` +
           `claims ≥ ${c.min}:1`,
       );
   }
-  for (const mode of MODES.filter((m) => m.endsWith("-contrast"))) {
-    for (const [role, value] of Object.entries(roles)) {
-      const border = /^border(-strong)?$/.test(role);
-      const text = /^(text(-heading|-muted)?|label|link|syn-.+|status-.+)$/.test(role);
-      if (!border && !text) continue;
-      // Layers add claims to the base mode's; the strongest one is the floor.
-      const floor = Math.max(
-        0,
-        ...t.contrast
-          .filter((c) => c.mode === mode && c.fg === role && c.bg === "bg")
-          .map((c) => c.min),
-      );
-      if (!floor) err(mode + ": missing contrast floor for " + role);
-      else if (floor < (border ? 4.5 : 7) &&
-        (!role.startsWith("syn-") || !value.modeNotes?.[mode]?.includes("below AAA")))
-        err(mode + ": undocumented below-AAA floor for " + role);
-    }
-  }
-  for (const [role, p] of Object.entries(t.pairs || {}))
-    for (const mode of MODES) {
-      const fg = p.modeFg?.[mode] ?? p.fg;
-      const measured = contrast(roles[fg][mode], t.palette[role][mode]);
-      const claimed = t.contrast.filter((c) => c.mode === mode && c.fg === fg && c.bg === role);
-      const floor = claimed.length ? Math.max(...claimed.map((c) => c.min)) : Math.max(p.min, 7);
-      const min = mode.endsWith("-contrast") ? floor : p.min;
-      if (measured < min)
-        err(
-          `${slug}: pair ${p.fg} on ${role} (${mode}) = ${measured.toFixed(2)}:1, claims ≥ ${min}:1`,
-        );
-    }
+  // The floors the token files cannot lower: contrast by role and ground, foreground pairs, ANSI
+  // slots, the steps of ink without hue, control and type sizes, focus and motion.
+  for (const problem of [...contrastProblems(t), ...sizeProblems(core)]) err(`${slug}: ${problem}`);
 }
 
-// Platform templates: colours are {{token:role}} placeholders, never literal
-// hexes, and every placeholder names a role the theme defines in both modes.
-for (const [refLight, refDark] of TARGETS)
-  for (const mode of MODES) {
-    const ref = baseMode(mode) === "light" ? refLight : refDark;
-    const text = readFileSync(at(ref), "utf8");
-    const unlinked = blankUrls(text);
-    for (const [lit] of unlinked.matchAll(LITERAL_COLOUR))
-      err(`${ref}: literal ${lit}; name the role as {{token:<role>}}`);
-    for (const [raw, problem] of templateProblems(text, templateRoles(theme, mode)))
-      err(`${ref}: ${raw} ${problem} (${mode})`);
-  }
+// The GTK rules are written in emit.mjs, so the template scan below does not read them.
+for (const lit of literalColours("jylhis.css", emitGtkCss(theme, "template")))
+  err(`gtk rules in scripts/lib/emit.mjs: literal ${lit}; name the role as {{token:<role>}}`);
 
-// The GTK template fills to each mode's sheet byte for byte: a desktop's runtime
-// theme layer recolours GTK by filling it instead of swapping hexes.
+// Platform templates: colours are placeholders, never literals, and every
+// placeholder names a role or a dimension that the tokens define.
+for (const [ref] of TARGETS) {
+  const text = readFileSync(at(ref), "utf8");
+  for (const lit of literalColours(ref, text))
+    err(`${ref}: literal ${lit}; name the role as {{token:<role>}}`);
+  for (const mode of MODES)
+    for (const [raw, problem] of templateProblems(text, core, theme, mode))
+      err(`${ref}: ${raw} ${problem} (${mode})`);
+}
+
+// The GTK template fills to each mode's sheet byte for byte, before the tail of a contrast
+// sheet: a desktop's runtime theme layer recolours GTK by filling it instead of swapping hexes.
 {
   const tpl = emitGtkCss(theme, "template");
   for (const mode of MODES) {
@@ -247,7 +226,8 @@ for (const [refLight, refDark] of TARGETS)
         return `rgba(${r}, ${g}, ${b}, 0.08)`;
       })
       .replace(/\{\{token:([a-z0-9-]+)\}\}/g, (_, role) => roles[role]);
-    if (filled !== emitGtkCss(theme, mode)) err(`gtk template does not fill to the ${mode} sheet`);
+    if (filled + gtkContrastTail(theme, mode) !== emitGtkCss(theme, mode))
+      err(`gtk template does not fill to the ${mode} sheet`);
   }
 }
 

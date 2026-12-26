@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  New tokens `--part-inline`, `--part-script` and `--part-field` size inline code, superscripts and a bare text field.
+time: 2026-12-25T14:30:37.000000000Z

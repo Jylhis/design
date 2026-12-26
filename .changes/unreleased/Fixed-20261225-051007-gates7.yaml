@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  A coarse pointer no longer lowers comfortable density from 48px to 44px when `data-density="comfortable"` is on `<html>`.
+time: 2026-12-25T05:10:07.000000000Z

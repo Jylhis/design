@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Modal`, `Drawer`, `IndexPanel` and `Checkbox` take a `ref` on React 18 too.
+time: 2026-12-25T06:00:20.000000000Z

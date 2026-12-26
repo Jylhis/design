@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  `fonts/SHA256SUMS`, written by `just fonts`; `just validate` fails when a file in `fonts/` does not match it.
+time: 2026-12-25T05:10:14.000000000Z

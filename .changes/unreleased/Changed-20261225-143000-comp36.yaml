@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  The currency and the decimals of `.ds-amount` take the `small` and `lead` sizes in place of a share of the amount, and the amount has no negative tracking.
+time: 2026-12-25T14:30:36.000000000Z

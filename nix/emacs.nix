@@ -1,6 +1,6 @@
 # Jylhis design system — Emacs theme package.
 #
-# Builds the Jylhis Emacs themes (light + dark) as an Emacs package using
+# Builds the Jylhis Emacs themes (light, dark and their contrast variants) as an Emacs package using
 # trivialBuild. Add to your Emacs packages and load-theme.
 #
 # Usage:
@@ -42,7 +42,7 @@ trivialBuild {
   '';
 
   meta = {
-    description = "Jylhis themes for Emacs — orange accent, Modus syntax";
+    description = "Jylhis themes for Emacs — light, dark and more contrast";
     homepage = "https://github.com/jylhis/design";
     license = lib.licenses.mit;
   };

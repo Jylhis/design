@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  An error reads one way everywhere: glyph, `error`, code, message. The word of an error `Toast` is `error`, not `failed`, and `Result` puts its code after the word.
+time: 2026-12-25T06:00:17.000000000Z

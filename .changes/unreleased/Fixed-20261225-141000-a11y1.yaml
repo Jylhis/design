@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Modal`, `Drawer`, `IndexPanel`: opened from a `Popover` that the caller did not close, they return focus to its trigger. Focus dropped to the page before.
+time: 2026-12-25T14:10:00.000000000Z

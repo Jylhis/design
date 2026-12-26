@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  Text fields, checkboxes and radios have two-ink edges that stay visible on every ground; a required control shows the word "required"; `Tooltip` is a raised surface with a 2px edge.
+time: 2026-12-25T06:00:09.000000000Z

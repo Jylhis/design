@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  New `--part-*` tokens (group `part` in `tokens/base.tokens.json`, `parts` in `tokens-data.js`) size what components draw: icons, checkboxes, switches, underline offsets, label columns and panel widths.
+time: 2026-12-25T08:00:31.000000000Z

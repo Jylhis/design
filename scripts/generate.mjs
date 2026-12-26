@@ -6,11 +6,12 @@
 //          package.nix's checks.generated, CI's validate.yml) replaces the
 //          retired --check mode.
 // tokens/jylhis.resolver.json names the sources: base (structure) + light/dark (values).
-// Platform targets fill the {{token:role}} templates in platforms/_reference/.
+// Platform targets fill the placeholder templates in platforms/_reference/.
 // It also rewrites the `BEGIN GENERATED` blocks of the *.7 pages (scripts/lib/reference.mjs).
 const { readFileSync, writeFileSync, mkdirSync, existsSync, renameSync } = globalThis.process.getBuiltinModule("node:fs");
 const { dirname, join } = globalThis.process.getBuiltinModule("node:path");
-import { at, load, version } from "./lib/source.mjs";
+import { cli } from "./lib/cli.mjs";
+import { at, load } from "./lib/source.mjs";
 import {
   emitTokensCss,
   emitTokensData,
@@ -19,7 +20,6 @@ import {
   emitPlymouthTheme,
   emitPlymouthScript,
   emitFontsCss,
-  renameSlugs,
   TARGETS,
   fillTemplate,
   outPath,
@@ -29,25 +29,15 @@ import { planPages } from "./lib/reference.mjs";
 import { emitQuickshell, emitQmldir } from "./lib/quickshell.mjs";
 import { emitShadcn, emitShadcnVariant } from "./lib/shadcn.mjs";
 
-import { MODES, baseMode } from "./lib/tokens.mjs";
+import { MODES } from "./lib/tokens.mjs";
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "generate.mjs — regenerate tokens.css, density.css, tokens-data.js and platforms/* from the DTCG sources in tokens/.\nUsage: bun scripts/generate.mjs [--out <dir>] [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
-const outIdx = args.indexOf("--out");
-const outDir = outIdx === -1 ? at() : args[outIdx + 1];
-if (!outDir) {
-  console.error("--out requires a directory argument");
-  process.exit(1);
-}
+const { out: outDir = at() } = cli({
+  script: "generate.mjs",
+  summary:
+    "regenerate tokens.css, density.css, tokens-data.js and platforms/* from the DTCG sources in tokens/.",
+  usage: "[--out <dir>]",
+  options: { "--out": "value" },
+});
 mkdirSync(outDir, { recursive: true });
 
 const { core, theme } = load();
@@ -75,18 +65,17 @@ put("tokens-data.js", emitTokensData(core, theme));
 // The component bundle is built separately (Bun bundler, not emit.mjs):
 // scripts/make-bundle.mjs compiles components/*/*.jsx into _ds_bundle.js.
 
-// The references carry the current hexes (tokens-import retunes them on a
-// palette change), so a target is its reference under the shipped slug.
+// Each platform target is its template filled once per mode.
 // Mako and Waybar read config / style.css by default: those names carry the
 // light file and stay tracked for consumers that hard-code them.
 const DEFAULT_NAME = {
   "platforms/mako/config-{m}": "platforms/mako/config",
   "platforms/waybar/style-{m}.css": "platforms/waybar/style.css",
 };
-for (const [refLight, refDark, pattern] of TARGETS) {
-  const refs = { light: readFileSync(at(refLight), "utf8"), dark: readFileSync(at(refDark), "utf8") };
+for (const [ref, pattern] of TARGETS) {
+  const template = readFileSync(at(ref), "utf8");
   for (const mode of MODES) {
-    const text = renameSlugs(fillTemplate(refs[baseMode(mode)], theme, mode), theme, mode);
+    const text = fillTemplate(template, core, theme, mode);
     put(outPath(pattern, mode), text);
     if (mode === "light" && DEFAULT_NAME[pattern]) put(DEFAULT_NAME[pattern], text);
   }
@@ -120,9 +109,9 @@ put("platforms/gtk/gtk.css", emitGtkCss(theme, "light"));
 
 // Plymouth: emitted per mode from tokens (colours are 0-1 floats, not hex).
 for (const mode of MODES) {
-  const dir = `platforms/plymouth/jylhis-${mode}`;
-  put(`${dir}/jylhis.plymouth`, emitPlymouthTheme(theme, mode));
-  put(`${dir}/jylhis.script`, emitPlymouthScript(theme, mode));
+  const stem = `platforms/plymouth/jylhis-${mode}/jylhis-${mode}`;
+  put(`${stem}.plymouth`, emitPlymouthTheme(theme, mode));
+  put(`${stem}.script`, emitPlymouthScript(theme, mode));
 }
 
 for (const { page, current, next } of plans) {

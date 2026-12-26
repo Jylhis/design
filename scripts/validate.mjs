@@ -1,10 +1,12 @@
 #!/usr/bin/env bun
 // Run the design generation determinism gate and every static validator.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { cli } from "./lib/cli.mjs";
 import { markedPages } from "./lib/reference.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -13,6 +15,7 @@ const validators = [
   "validate-tokens",
   "validate-reference",
   "validate-quickshell",
+  "validate-platforms",
   "validate-a11y-html",
   "validate-a11y-css",
   "validate-cli-conventions",
@@ -26,36 +29,16 @@ const TRACKED_GENERATED = [
   "platforms/gtk/jylhis-light.css",
   "platforms/gtk/jylhis-dark.css",
   "platforms/gtk/jylhis.css.in",
-  ...["light-contrast", "dark-contrast"].flatMap((m) => [
-    `platforms/gtk/jylhis-${m}.css`,
-    `platforms/plymouth/jylhis-${m}/jylhis.plymouth`,
-    `platforms/plymouth/jylhis-${m}/jylhis.script`,
-  ]),
+  ...["light-contrast", "dark-contrast"].map((m) => `platforms/gtk/jylhis-${m}.css`),
+  ...["light", "dark", "light-contrast", "dark-contrast"].flatMap((m) =>
+    ["plymouth", "script"].map((ext) => `platforms/plymouth/jylhis-${m}/jylhis-${m}.${ext}`)),
   "platforms/quickshell/Tokens.qml",
   "platforms/quickshell/qmldir",
   "platforms/mako/config",
   "platforms/waybar/style.css",
-  "platforms/plymouth/jylhis-light/jylhis.plymouth",
-  "platforms/plymouth/jylhis-light/jylhis.script",
-  "platforms/plymouth/jylhis-dark/jylhis.plymouth",
-  "platforms/plymouth/jylhis-dark/jylhis.script",
 ];
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log(
-    "validate.mjs — run the design generation and validation gates.\n" +
-      "Usage: bun scripts/validate.mjs [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (process.argv.includes("--version")) {
-  console.log(packageJson.version);
-  process.exit(0);
-}
-if (process.argv.length > 2) {
-  console.error("validate.mjs: unknown argument");
-  process.exit(1);
-}
+cli({ script: "validate.mjs", summary: "run the design generation and validation gates." });
 
 function run(command, args, quiet = false) {
   const result = spawnSync(command, args, {
@@ -169,8 +152,27 @@ function checkVersionParity() {
     throw new Error(`project.nix version ${nix} differs from package.json ${packageJson.version}`);
 }
 
+// fonts/SHA256SUMS comes with the files from nix/webfonts.nix, so a file that was edited, added
+// or left behind by a partial update shows without a Nix build. Whether the pins in
+// nix/webfonts.nix still give these files is the Nix check tests.fonts.
+function checkFonts() {
+  const dir = join(root, "fonts");
+  const want = new Map(
+    readFileSync(join(dir, "SHA256SUMS"), "utf8").trim().split("\n").map((l) => l.split("  ").reverse()),
+  );
+  const have = readdirSync(dir).filter((f) => f !== "SHA256SUMS");
+  const sum = (f) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex");
+  const bad = [
+    ...have.filter((f) => !want.has(f)).map((f) => `${f} is not in SHA256SUMS`),
+    ...[...want.keys()].filter((f) => !have.includes(f)).map((f) => `${f} is missing`),
+    ...have.filter((f) => want.has(f) && want.get(f) !== sum(f)).map((f) => `${f} differs`),
+  ];
+  if (bad.length) throw new Error(`fonts/ is stale, run just fonts: ${bad.join(", ")}`);
+}
+
 try {
   checkVersionParity();
+  checkFonts();
   checkGenerationDeterminism();
   run(process.execPath, ["scripts/generate.mjs", "--out", "."], true);
   for (const validator of validators) run(process.execPath, [`scripts/${validator}.mjs`]);

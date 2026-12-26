@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  `Tabs` are folder tabs: raised keys, the selected one joined to its panel.
+time: 2026-12-25T07:00:22.000000000Z

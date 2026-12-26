@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `validate-a11y-css` also checks the Starlight theme, and no longer skips `tokens.css` or the shadows of platform sheets.
+time: 2026-12-25T05:10:18.000000000Z

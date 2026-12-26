@@ -64,23 +64,28 @@ Links are blue in both modes.
 Density can be compact, default or comfortable.
 This page is the contract.
 The Design System artifact shows it as specimens
-(see *Changing a token*).
+(see design-maintenance(7)).
 The reasoning behind the rules is in
 design-philosophy(7).
+The token sources, the generator, the token guard and the steps of a token change are in
+design-maintenance(7).
 The translation to the desktop is in
 design-desktop(7).
 
 ## Values
 
 Five values decide a conflict.
-They rank in this order.
+They rank in this order: when two of them conflict, the earlier one wins.
+This is the only ranking.
+design-philosophy(7)
+gives the reasons and does not rank them.
 
-1.	One source.
+1.	Honesty and measured accessibility.
+	A control looks like what it does, and a role below its contrast floor does not ship.
+2.	One source.
 	Every value lives in
 	*tokens/*
 	and nowhere else.
-2.	Measured accessibility.
-	A role below its contrast floor does not ship.
 3.	Grayscale first.
 	Every distinction survives desaturation.
 4.	Both modes.
@@ -88,77 +93,7 @@ They rank in this order.
 5.	Small surface.
 	Add a token only when no token covers the use.
 
-## Sources
-
-The tokens are DTCG 2025.10 files in *tokens/*.
-*jylhis.resolver.json*
-names one set, *base.tokens.json*
-(type styles, spacing, radius, border widths, layout, texture, density, motion, z-index,
-foreground pairs), and one modifier,
-'`theme`',
-with four contexts:
-'`light, dark, light-contrast`'
-and
-'`dark-contrast`'.
-A contrast context lists its mode file and then a sparse override,
-*light-contrast.tokens.json*
-or
-*dark-contrast.tokens.json*.
-'`resolutionOrder`'
-reads the set first and the modifier second.
-
-Each mode file starts with the
-'`palette`'
-group, the primitives: the inks of that mode, named by hue family and OKLCH lightness, for example
-'`palette.warm-24`'.
-A primitive names an ink and never a role.
-Every colour role, chart colour and ANSI slot is a DTCG alias of a primitive or of another role.
-'`scrim`'
-is the one exception: a translucent literal that the primitive checks skip.
-The mode files also hold the syntax, status and chart colours, the ANSI slots, the float shadow
-and the halftone ink.
-The Paper file carries the role descriptions.
-Each mode file carries the contrast claims of its own roles.
-Other data is under '`$extensions["com.jylhis"]`'.
-The token files are written in the '`JSON.stringify`'
-form, two-space indent and a final newline, so write
-'`1`'
-and not
-'`1.0`';
-*scripts/validate-tokens.mjs*
-fails on any other form.
-
-*scripts/generate.mjs*
-reads the sources through *scripts/lib/tokens.mjs*
-and writes *tokens.css*, *density.css*, *tokens-data.js*
-and the platform files.
-It also rewrites the blocks between
-'`.\" BEGIN GENERATED`'
-and
-'`.\" END GENERATED`'
-markers in the manual pages: the aliases, the type, space and z
-scales, the icon list, the ANSI table and mapping, and the base16 mapping.
-Never edit between the markers; run
-'`just generate`'.
-Generated files are not committed, except the manual pages that hold generated blocks
-(*design.7* and *design-terminal.7*),
-*fonts.css*,
-*platforms/charm/jylhis/palette.go*,
-the shadcn sheet, the GTK sheets and their template
-*platforms/gtk/jylhis.css.in*,
-the Plymouth themes,
-*platforms/quickshell/Tokens.qml*
-and
-*qmldir*,
-*platforms/mako/config*
-and
-*platforms/waybar/style.css*,
-which consumers fetch from git.
-*scripts/validate.mjs*
-checks them against fresh output.
-The version is in both *package.json* and *project.nix*;
-*scripts/validate.mjs*
-fails when they differ.
+## Public surface
 
 The stable public surface is the CSS variables, the data attributes
 ('`data-mode, data-contrast, data-density`'),
@@ -180,56 +115,6 @@ copies onto it), the package exports in
 and the Nix interface in
 *nix/exports.nix*.
 A removal or rename there is a breaking change.
-
-## Aliases and ownership
-
-A token value can be a DTCG alias, for example '`{color.text}`'.
-The resolver in
-*scripts/lib/resolve.mjs*
-and in *nix/palette.nix*
-follows chains and rejects cycles.
-
-One hex has one primitive per context.
-A role holds no hex.
-A role that is an ink aliases its primitive, and a role that means the same colour as another role
-aliases that role.
-Two primitives in use in one context never hold one hex, and two that sit closer than OKLab 0.04 are
-a defect.
-The steps of a ramp (the grounds and the body inks) are the exception: they need 0.012 and a
-lightness step of at least 0.01.
-A primitive names its ramp in
-'`$extensions["com.jylhis"].ramp`'.
-This rule keeps the roles linked: a change to the primitive moves every alias.
-
-Roles that alias another role in one mode or both.
-The target is a role, or a primitive when it is a palette name:
-
-	**Role**                **Paper**           **Amber**  
-	'`on-primary`'          '`palette.gray-100`' '`bg`'  
-	'`link-underline-hover`' '`label`'           '`primary-hi`'  
-	'`focus-ring`'          '`palette.warm-24`' '`status-warn`'  
-	'`accent`'              '`link`'            '`link`'  
-	'`accent-hover`'        '`text-heading`'    '`text-heading`'  
-	'`accent-subtle`'       '`selection-bg`'    '`selection-bg`'  
-	'`cursor`'              '`primary`'         '`primary`'  
-	'`border`'              '`text-faint`'      '`text-faint`'  
-	'`border-strong`'       '`text-muted`'      '`palette.warm-60`'  
-	'`bevel-face`'          '`palette.warm-92`' '`surface`'  
-	'`bevel-hi`'            '`surface-raised`'  '`border`'  
-	'`bevel-lo`'            '`border`'          '`palette.gray-0`'  
-	'`destructive`'         '`palette.warm-24`' '`status-err`'  
-	'`destructive-face`'    '`destructive`'     '`bevel-face`'  
-	'`syn-comment`'         '`text-muted`'      '`text-muted`'  
-	'`chart-ink`'           '`text`'            '`text`'
-
-An ANSI slot follows the same rule: it aliases a role or a primitive.
-design-terminal(7)
-lists the slots.
-Do not copy a hex from one role to another.
-Write an alias.
-*scripts/validate-tokens.mjs*
-fails on a broken alias, a role that does not end at a primitive and a duplicate or near-duplicate
-primitive.
 
 ## Constraints
 
@@ -274,6 +159,8 @@ Breaking 8 to 12 is drift to catch in review.
 12.	Use no emoji, icon font, sprite, gradient, glass,
 	'`backdrop-filter`',
 	illustration or full-bleed hero.
+	Two gradients are allowed: the halftone, and the edge of a scrolling table or code block that shows
+	there is more to scroll.
 
 ## Colour roles
 
@@ -331,6 +218,10 @@ In Amber the signal is a fill and amber lines are frame.
 	Use it for the one primary action on a page, the chevron of the mark and the
 	'`rec`'
 	dot.
+	The chevron does not count as a second primary.
+	The desktop has no primary action, so there the signal marks urgency: the border of an urgent
+	window and the record indicator, as in
+	design-desktop(7).
 	'`on-primary`'
 	(emitted as
 	'`--color-primary-foreground`')
@@ -365,7 +256,7 @@ In Amber the signal is a fill and amber lines are frame.
 	('`primary-hi`')
 	in Amber, never to the signal.
 	Links are wayfinding and do not compete with the one signal.
-	Underline marks a link, and emphasis uses weight 600 or italic.
+	Underline marks a link or the name of a pressable row, and emphasis uses weight 600 or italic.
 	Inserted text and abbreviations are the only other underlines.
 
 **Accent**
@@ -405,12 +296,15 @@ In Amber the signal is a fill and amber lines are frame.
 	'`destructive`'
 	is for irreversible actions only.
 	It is not status red.
-	Ink fill by day, so it never reads as the primary; red by night, where red means trouble.
-	That red in Amber is deliberate: the signal is amber there, so red stays free for the consequence.
+	Ink fill by day, so it never reads as the primary; rose by night, where red is the error.
+	*scripts/validate-tokens.mjs*
+	keeps it and
+	'`status-err`'
+	apart (OKLab distance at least 0.08) in every mode.
 	'`destructive-face`'
 	is the ground of the destructive key.
 	It is the destructive ink in Paper.
-	In Amber it is the plain key face and the label carries the red, so the primary stays the one
+	In Amber it is the plain key face and the label carries the rose, so the primary stays the one
 	loud fill.
 	A reversible action runs at once and may offer undo, for example a
 	'`Toast`'
@@ -420,8 +314,8 @@ In Amber the signal is a fill and amber lines are frame.
 	with a danger
 	'`Button`'
 	labelled by its verb and a Cancel beside it.
-	The Modal names the object and says what is lost in one errno style sentence, for example
-	'`E31: draft Notes is deleted and cannot be undone`',
+	The Modal names the object and says what is lost in one sentence, for example
+	'`The draft Notes is deleted and cannot be undone.`',
 	instead of asking whether the reader is sure.
 
 **Status**
@@ -508,6 +402,9 @@ In Amber the signal is a fill and amber lines are frame.
 	These colours stay in charts only.
 	A chart colour never appears in interface chrome.
 	Every bar is labelled directly, colour is never the only cue.
+	A data plot that has its own colour map, such as a simulation field, may keep one ground in both
+	modes.
+	Its chrome follows the mode: the frame, axes, labels and controls round it.
 
 **Texture**
 
@@ -544,13 +441,9 @@ In Amber the signal is a fill and amber lines are frame.
 	is '`text-heading`'
 	and holds 7:1 on
 	'`bg`'.
-	In the Paper contrast variant, slot 15 keeps the base heading ink
-	('`palette.warm-21`')
-	while
-	'`text-heading`'
-	darkens.
 	The base16 '`base07`'
 	is the same ink, because consumers paint it as slot 15.
+	In the contrast variants every slot that carries text holds 7:1 on both grounds.
 	See the Terminal section of
 	design-terminal(7).
 
@@ -627,25 +520,6 @@ and the ascent, descent and line-gap overrides, and every
 '`--font-*`'
 stack lists it after the web font, so a late font moves the layout less.
 The shift is smaller, not gone.
-*fonts/jost-latin-500-normal.woff2*
-is a static Jost 500 from nixpkgs for renderers that ignore variation axes, such as a
-build-time image renderer; it is not in the manifest and
-*fonts.css*
-never declares it.
-*nix/webfonts.nix*
-builds and writes
-*fonts/manifest.json*
-and the SIL Open Font License texts.
-'`just fonts`'
-rebuilds and copies them.
-'`checks.fonts`'
-fails when
-*fonts/*
-differs from the build.
-*fonts.css*
-is generated from the manifest and includes every
-'`@font-face`'
-rule.
 
 Type is a set of named styles.
 The reading page has its own heading styles,
@@ -662,6 +536,14 @@ Each style is a DTCG typography token and emits
 '`-weight`'
 and a shorthand
 '`--type-*name*`'.
+A style that sets its tracking also emits
+'`-letter-spacing`'.
+The styles that do are
+'`display`',
+'`statement`'
+and
+'`prose-h1`'.
+The shorthand cannot carry it, so set it beside the shorthand.
 The styles are:
 
 	**Style**   **Family**      **Weight** **Size**             **Line height**  
@@ -711,7 +593,7 @@ Glanceable chrome is at least
 '`--type-floor`'
 (0.8125rem).
 Floor relative sizes with
-'`max(0.85em, var(--type-floor))`'.
+'`max(var(--part-inline), var(--type-floor))`'.
 Fluid sizes keep a rem term, for example
 '`clamp(2rem, 1.25rem + 4vw, 3.25rem)`'.
 The system never sets
@@ -727,12 +609,8 @@ It takes the size, weight and line height (1.15) of the
 '`h1`'
 style.
 
-Labels are lowercase.
-Use lowercase for navigation, breadcrumbs, tags, labels and subpage titles.
-Use sentence case for headings and buttons.
-Keep the canonical case of proper nouns (NixOS, Emacs).
-A man-page label is lowercase too, with its section
-('`notes(7)`').
+The case of labels, headings and buttons is in
+design-voice(7).
 
 ## Density
 
@@ -763,10 +641,9 @@ Some roles keep a lower floor, stated in their contrast claims.
 In Paper,
 '`on-primary`'
 holds 6:1 on the primary fill.
-The string and number syntax colours hold 6:1 on the code ground, and type, variable and
-docstring hold 5.5:1.
+The syntax colours hold 7:1 on the ground and on the code ground.
 '`text-faint`'
-has no claim in either variant.
+holds 7:1 there in Paper and 3:1 in Amber.
 In Amber,
 '`status-err`'
 holds 7:1 on
@@ -793,9 +670,8 @@ and
 '`highlight-strong`'
 in Amber)
 .
-It also overrides ANSI slots.
-Most of them keep their base ink while the role they alias moves: white in both modes and
-bright white in Paper are among them.
+It also overrides the ANSI slots whose base primitive is too light for 7:1.
+The other slots follow their role.
 design-terminal(7)
 lists them.
 Under
@@ -872,13 +748,25 @@ Layout
 	is 1120px.
 	'`--layout-measure`'
 	is 65ch.
+	'`--layout-content-max`'
+	is 72ch, the text width of
+	'`.ds-frame`'
+	before its padding.
 	'`--layout-rail`'
-	is 16rem and holds sidenotes.
+	is 16rem, the open width of the
+	**Rail**.
 	The rail collapses at
 	'`md`'.
 	'`--layout-rail-collapsed`'
 	is 3.5rem: the rail track of a reading page and the resting width of the
 	**Rail**.
+	'`--layout-margin-width`'
+	is 16rem, the margin track that holds sidenotes, and
+	'`--layout-gap`'
+	is 2.5rem, the gap between the measure and that track.
+	'`--layout-padding-mobile`'
+	is 1.25rem, the side padding of reading pages and panels below
+	'`md`'.
 	'`--layout-header-height`'
 	is 4rem and
 	'`--layout-header-height-compact`'
@@ -892,7 +780,13 @@ Corner
 	There is one corner: 2px
 	('`--radius`').
 	'`--radius-none`'
-	is 0, for rings and framed panels.
+	is 0, only for a corner where a surface meets the bar rule, as in
+	design-desktop(7),
+	or the edge of the screen, as the bottom sheet of
+	'`Popover`'
+	and
+	'`Drawer`'
+	does.
 	There is no other radius variable: the
 	'`--radius-xs`'
 	to
@@ -917,13 +811,27 @@ Border widths
 	is 3px and marks a selected item only.
 	There are no decorative side stripes.
 
+Component parts
+
+	The
+	'`--part-*`'
+	tokens size what a component or a bare element draws and no other family covers: an icon, a checkbox, a switch, the
+	offset of an underline, a column of labels, the width of a panel.
+	*components.css*, *elements.css*, *colors_and_type.css*
+	and
+	*motion.css*
+	take every size and ratio from a token.
+	Use a step of another family before you add a part.
+
 Elevation
 
 	Step up one ground and draw the hairline.
 	'`--shadow-float`'
-	is for modals, sheets, popovers, toasts and dropdowns.
+	is for modals, sheets, popovers, toasts and dropdowns on a page.
 	Each mode has its own value.
 	It is the only shadow.
+	A desktop surface has no shadow; see
+	design-desktop(7).
 
 Layers
 
@@ -984,7 +892,11 @@ A primary control uses the
 '`primary`'
 family for the same four faces.
 
-The bevel belongs to buttons, keys, segmented items, tabs and pagination.
+The bevel belongs to buttons, keys, segmented items, tabs, pagination, disclosure marks and
+the thumbs of
+'`Switch`'
+and
+'`Slider`'.
 A selected segment and the current page are held down.
 They take the sunk bevel (the pressed edge colours), the
 '`selection-bg`'
@@ -1018,7 +930,10 @@ at
 A page has at most one halftone area.
 The halftone is never behind text.
 If you notice the texture before the content, it is too strong.
-This is the only place that a gradient is allowed.
+The only other gradient is the scroll edge of
+'`.ds-table-scroll`'
+and
+'`.ds-codeblock`'.
 
 ## Motion
 
@@ -1072,25 +987,22 @@ launcher.
 *	A surface that the keyboard calls many times an hour opens at once.
 	Examples are a launcher, a menu and the value change in an OSD.
 
-*	A tooltip appears at once and leaves at once.
+*	A tooltip appears and leaves without animation.
+	On the desktop it waits for a delay first; see
+	design-desktop(7).
 
 *	A surface takes input on the first frame after the open command, also while it moves.
 	Motion never delays typing.
 
 *	Under reduced motion, a surface lands in its final state at once.
 
-## What the system never does
-
-*	Gradients, glass, blur, shadows on flat panels, emoji, icon fonts, illustrations.
-*	More than one primary action, one halftone or one red mark on a page.
-*	Red text.
-*	A second corner radius.
-*	A bevel on a panel, or a flat pressable.
-*	Meaning by hue alone.
-*	A hex value outside the tokens, or an alias written as a copy.
-*	A chart colour in interface chrome.
-*	Bright black text, except decoration.
-*	Marketing adjectives and exclamation marks.
+**Figure motion**.
+A figure that is the content, such as a simulation or a drawn field, may move continuously.
+It pauses while it is off the screen or its tab is hidden.
+It stays still under reduced motion.
+It shows a static picture when its script or renderer is not available.
+A figure that runs longer than 5 seconds beside other content has a pause control.
+The rules above still hold for everything round the figure.
 
 ## Icons and the mark
 
@@ -1158,8 +1070,11 @@ grids use '`repeat(auto-fit, minmax(min(15rem, 100%), 1fr))`'.
 hides text visually only.
 
 There are no colour-vision variants.
-Lightness carries meaning, and the status colours, the only red and green set, carry a glyph and
-a word.
+Lightness carries meaning, and the two sets that hold a red and a green say it in words too: a
+status colour has a glyph and a word, and a chart labels its series directly.
+*scripts/validate-tokens.mjs*
+simulates deuteranopia and protanopia: two status colours stay OKLab 0.05 apart, and two chart
+series 0.02, which stops them from getting closer and does not tell them apart by hue.
 Check a change desaturated, then in a CVD simulator.
 Live updates go in an '`aria-live="polite"`'
 region; a loading control takes '`aria-busy="true"`'
@@ -1209,167 +1124,16 @@ A basic function never depends on double-click, drag, a modifier key or one inpu
 every drag has a single-pointer alternative.
 For example, a list that reorders by drag also offers move up and move down buttons.
 
-## Token guard
-
-A consumer must not use a token the system does not define.
-*scripts/check-tokens.ts*
-scans CSS, Astro, HTML and JSX files and fails on each
-'`var(--color-*)`',
-'`var(--font-*)`',
-'`var(--type-scale-*)`'
-(removed, so always a failure) or
-'`var(--space-*)`'
-use that no definition provides.
-
-	bun path/to/design/scripts/check-tokens.ts [--defs css] [--allow name=reason] dir ...
-
-A use is defined when one of these is true:
-
-*	The generated
-	*tokens.css*
-	or
-	*density.css*
-	defines it.
-*	A stylesheet that the file imports or links defines it.
-*	The same file defines it earlier.
-	A definition in a top-level rule or in markup holds to the end of the file.
-	A definition in a nested block holds in that block only.
-	A use before every definition is a failure.
-
-**--defs**
-adds a stylesheet of app-level aliases to the global set. **--allow**
-accepts one token everywhere and needs a reason.
-A consumer site runs the guard over its source directories as part of its own check.
-'`just test`'
-in this repository runs the guard's own tests.
-
-## Changing a token
-
-Edit
-*tokens/*
-and nothing else.
-Obey the alias rule: a role holds no hex, so it aliases a primitive, or another role when it
-means the same colour.
-A new ink is a new primitive in the mode file; its name carries its family and lightness, so a
-value that moves lightness renames the primitive and every alias of it.
-Write the token files in the
-'`JSON.stringify`'
-form.
-Generated files are never edited by hand.
-
-1.	For the whole palette, edit the primitives in *tokens/*
-	and run '`bun scripts/solve-palette.mjs`'.
-	The solver keeps the hue of the roles listed in its claim table and moves the lightness of
-	their primitive until the named ink on them reaches the contrast target.
-	It keeps the chroma too, unless that lightness is out of the sRGB gamut: then it lowers the
-	chroma until the colour fits.
-	Amber
-	'`selection-bg`'
-	is solved this way.
-	The solver follows the alias chain to the primitive.
-	It refuses a chain with a role-to-role hop.
-	It refuses a change to a primitive that another role also ends at; a primitive that already holds
-	the target is not a change, so it passes.
-
-2.	To apply edits from the artifact, run '`just tokens-import *tokens.json*`'
-	on its *project/tokens.json*.
-	(Add
-	**--dry-run**
-	to
-	*scripts/tokens-import.mjs*
-	to check without writing.)
-	The importer accepts the theme ids
-	'`light,dark`'
-	or
-	'`paper,amber`',
-	each optionally followed by their contrast ids, and token names with or without the
-	'`color-`'
-	prefix.
-	It writes colours, spacing, radius, border widths, layout, the control box, the halftone field,
-	z-index, float shadow and type styles.
-	It never creates a role.
-	A changed colour takes the first case that fits:  
-	*	A token that holds a literal, such as an overlay ink, takes the new value.
-	*	A role that aliases another role is reported, never written: change the role it follows.
-	*	When a primitive of the context already holds the colour, the role is rebound to it.
-	*	When the role is the only one that ends at its primitive, the primitive takes the colour.
-		If the same role in the sibling context
-		(the mode or its contrast variant)
-		also ends there, it must import the same colour.
-		When the primitive's name no longer fits the colour, the importer reports the new name; rename
-		the primitive by hand.
-	*	Otherwise the primitive is shared: the change is reported and left for a hand edit.  
-	Derived tokens (the foregrounds,
-	'`code-*`',
-	'`syntax-tag`'
-	and
-	'`scrim`')
-	are compared with the tree and reported, never written.
-	'`--dry-run`'
-	reports the changes and writes nothing.
-
-3.	The templates in *platforms/_reference/*
-	name roles as '`{{token:role}}`'
-	placeholders with the filters
-	'`|bare`'
-	(rrggbb) and
-	'`|gpl`'
-	(decimal RGB).
-	The GTK template
-	*platforms/gtk/jylhis.css.in*
-	also uses
-	'`{{shade}}`'.
-	A palette change needs no retune.
-	*scripts/validate-tokens.mjs*
-	fails on a literal hex, an unknown role or a malformed placeholder.
-
-4.	Run '`just generate`'.
-
-5.	Run '`just validate`'.
-	It fails on a broken contrast claim, a broken alias, a stale tracked target or a stale
-	*fonts/*.
-	Fix the value or the claim, knowingly.
-
-6.	Run '`just artifact`'
-	and publish the folder it prints.
-	The export names the themes Paper and Amber and replaces its own files.
-	It keeps
-	*project/design-system.json*,
-	the index that the artifact owns.
-
-Add a token only when no existing one covers the use, in both modes.
-Say why in the commit.
-
-# ENVIRONMENT
-
-`DESIGN_SKIP_MANDOC`
-
-	Set to
-	'`1`'
-	to let
-	*scripts/validate-artifact-export.mjs*
-	skip the full artifact export and the README heading and table checks when
-	mandoc(1)
-	is not on
-	`PATH`.
-	The script prints a
-	'`SKIPPED`'
-	line and exits 0.
-	Without the variable a missing mandoc is an error.
-	Inside a Nix build
-	(`NIX_BUILD_TOP` is set)
-	the variable is ignored and a missing mandoc is always an error.
-
 # FILES
 
 *tokens/*
 
 	the DTCG sources; see
-	*Sources*.
+	design-maintenance(7).
 
 *fonts/*
 
-	the committed woff2 subsets, the manifest and the licences; see
+	the committed woff2 subsets, the manifest, the licences and the checksums; see
 	*Type*.
 
 *icons/*
@@ -1397,6 +1161,17 @@ Say why in the commit.
 *components/*
 
 	CSS, JSX, types and previews.
+
+*runtime/*
+
+	the
+	'`mode, contrast`'
+	and
+	'`density`'
+	helper, exported as
+	'`@jylhis/design/runtime`'.
+	It sets the data attributes, follows the reader's preferences until a choice is made and
+	remembers the choice.
 
 *platforms/*
 
@@ -1429,10 +1204,8 @@ Say why in the commit.
 	(keybinds and window rules) are hand-written Lua for Hyprland 0.57 and later.
 	*kvantum/qt5ct.conf.fragment*
 	is the hand-written qt5ct and qt6ct fragment that selects the Kvantum style.
-	*adobe/*.ase*
-	(swatches) and
-	*hyperos/*.mtz*
-	(HyperOS themes) are hand-tuned binaries, one per mode, and are not generated.
+	A Plymouth theme installs under *share/plymouth/themes/*,
+	where Plymouth looks for it.
 
 *platforms/shadcn/tokens.css*
 
@@ -1484,10 +1257,18 @@ Say why in the commit.
 
 	the Nix interface: overlay
 	('`pkgs.jylhis-themes`'),
-	per-target packages, Home Manager and Stylix modules,
-	'`lib.mkPalette`'
-	and
-	'`lib.fonts`'.
+	per-target packages
+	('`pkgs.jylhis-themes-targets`'),
+	'`ghostty-jylhis`'
+	(Ghostty wrapped with the themes), Home Manager and Stylix modules,
+	'`lib.mkPalette`',
+	'`lib.fonts`',
+	'`lib.toBase16Scheme`'
+	(the store path of the base16 file of a mode),
+	'`lib.variants`'
+	(the four variant names) and
+	'`lib.gtkVariants`'
+	(the variant for each GTK contrast setting).
 
 *nix/palette.nix*
 
@@ -1496,30 +1277,13 @@ Say why in the commit.
 
 *nix/fonts.nix*
 
-	the family names and the nixpkgs packages of the three fonts.
+	the family names and the nixpkgs packages of Jost, Fira Sans and IBM Plex Mono, for desktop
+	configurations.
+	Newsreader is for the web only and is not in it.
 
 *nix/webfonts.nix*
 
 	the woff2 build.
-
-*scripts/*
-
-	generator, palette solver, importer, artifact exporter, validators, token guard.
-	'`just previews [*Component ...*]`'
-	runs
-	*scripts/render-previews.sh*,
-	which renders
-	*components/*/preview.html*
-	to PNGs cropped to the content height, desktop and phone side by side.
-	It needs Bun, Chrome and
-	magick(1).
-	**-m**
-	picks the contexts
-	('`light, dark, light-contrast, dark-contrast`'),
-	**-O**
-	the image directory; lowercase
-	**-o**
-	is reserved for a format flag.
 
 # EXAMPLES
 
@@ -1531,12 +1295,25 @@ The page follows the reader's colour scheme with no script:
 	html { background: var(--color-bg); color: var(--color-text); }
 	a { color: var(--color-link); }
 
-Let the reader override it, and keep the choice:
+Let the reader override it, and keep the choice.
+The key is the one that
+'`Jylhis.mode`'
+reads, so a page can add the runtime later and keep the choice:
 
+	const KEY = "jylhis-mode";
+	const saved = localStorage.getItem(KEY);
+	if (saved === "light" || saved === "dark")
+	  document.documentElement.dataset.mode = saved;
 	const pick = (mode) => {
 	  document.documentElement.dataset.mode = mode;   // "light" or "dark"
-	  localStorage.setItem("mode", mode);
+	  localStorage.setItem(KEY, mode);
 	};
+
+The package's runtime does this and more: it follows the system preferences, remembers mode,
+contrast and density, and keeps an attribute that the page set.
+
+	import { mode } from "@jylhis/design/runtime";
+	mode.toggle();
 
 Use the Tailwind preset in an ES module config.
 The preset carries no plugins, so add the ones you need:
@@ -1569,8 +1346,9 @@ Render two component previews in the light and the dark contrast context:
 
 design-components(7),
 design-desktop(7),
+design-maintenance(7),
 design-philosophy(7),
 design-terminal(7),
 design-voice(7)
 
-Nixpkgs - December 16, 2026
+Nixpkgs - December 25, 2026

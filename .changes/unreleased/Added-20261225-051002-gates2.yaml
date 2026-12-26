@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  `--color-bevel-face-foreground` names the ink on the face of a raised control, and `just validate` holds the pair to 7:1.
+time: 2026-12-25T05:10:02.000000000Z

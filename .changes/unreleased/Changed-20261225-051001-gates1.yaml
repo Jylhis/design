@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  In Amber and its contrast variant `destructive` has its own colour, rose, instead of the colour of `status-err`. `just validate` keeps the two apart in every mode.
+time: 2026-12-25T05:10:01.000000000Z

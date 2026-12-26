@@ -1,8 +1,11 @@
 import { expect, test } from "bun:test";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { defsOf, removedClasses, scan } from "./check-tokens.ts";
+import { emitDensityCss, emitTokensCss } from "./lib/emit.mjs";
+import { load } from "./lib/source.mjs";
+import { project } from "./test-support.ts";
+import { classesOf, defsOf, linked, removedClasses, scan, TOKEN, unknownClasses } from "./check-tokens.ts";
 
 const g = new Set(["--color-bg"]);
 const none = new Set<string>();
@@ -103,4 +106,66 @@ test("an HTML comment that mentions <script> does not open a script span", () =>
 test("a name built in a template literal is not a use, a complete name still is", () => {
   expect(names("const s = `var(--space-${gap})`;", "x.jsx")).toEqual([]);
   expect(names("const s = `var(--color-nope)`;", "x.jsx")).toEqual(["--color-nope"]);
+});
+
+test("the guard covers every custom property the system defines", () => {
+  const { core, theme } = load();
+  const defined = [...defsOf(emitTokensCss(core, theme)), ...defsOf(emitDensityCss(core))];
+  expect(defined.length).toBeGreaterThan(100);
+  expect(defined.filter((name) => !TOKEN.test(name))).toEqual([]);
+  for (const name of ["--type-nope-size", "--z-nope", "--radius-lg", "--shadow-raised", "--focus-ring-x"])
+    expect(names(`a { x: var(${name}); }`)).toEqual([name]);
+  expect(names("a { x: var(--ds-gap) var(--my-color); }")).toEqual([]);
+});
+
+test("a removed --type-scale-* token fails also where the file defines it", () => {
+  expect(names(":root { --type-scale-1: 1rem; }\na { font-size: var(--type-scale-1); }")).toEqual([
+    "--type-scale-1",
+  ]);
+});
+
+test("VAR() is a use: CSS function names ignore case", () => {
+  expect(names("a { color: VAR(--color-nope); }")).toEqual(["--color-nope"]);
+});
+
+test("only CSS, style attributes and style objects define a token", () => {
+  const use = "<style>a { color: var(--color-fake); }</style>";
+  expect(names(`<p>Set --color-fake: red here.</p>${use}`, "x.astro")).toEqual(["--color-fake"]);
+  expect(names(`<p title="--color-fake: red">x</p>${use}`, "x.astro")).toEqual(["--color-fake"]);
+  expect(names(`<p style='--color-fake: red'>x</p>${use}`, "x.astro")).toEqual([]);
+  expect(names('const s = { "--color-fake": 1, color: "var(--color-fake)" };', "x.tsx")).toEqual([]);
+  expect(names('const s = on ? "--color-fake" : "var(--color-fake)";', "x.tsx")).toEqual(["--color-fake"]);
+  const text = 'a::after { content: "; --color-fake: red"; color: var(--color-fake); }';
+  expect(names(text)).toEqual(["--color-fake"]);
+});
+
+test("an unknown ds class is reported, a built name and other text are not", () => {
+  const known = classesOf(".ds-btn, .ds-btn--quiet:hover { color: red; }");
+  const found = (text: string, file = "x.tsx") => unknownClasses(file, text, known).map(([, c]) => c);
+  expect([...known]).toEqual(["ds-btn", "ds-btn--quiet"]);
+  expect(found('<a className="ds-btn ds-nope">')).toEqual(["ds-nope"]);
+  expect(found('<a className={on ? "ds-btn--quiet" : `ds-btn--${kind}`}>')).toEqual([]);
+  expect(found('<a className={[a, "ds-other"].join(" ")}>ds-text</a>')).toEqual(["ds-other"]);
+  expect(found('<a class="ds-nope" id="ds-id">', "x.astro")).toEqual(["ds-nope"]);
+});
+
+test("the command takes the classes of the system and of the scanned stylesheets", () => {
+  const dir = mkdtempSync(join(tmpdir(), "check-tokens-test-"));
+  try {
+    mkdirSync(join(dir, "src"));
+    const css = join(dir, "t.css");
+    writeFileSync(css, ":root { --color-bg: red; }");
+    writeFileSync(join(dir, "src/own.css"), ".ds-local { color: var(--color-bg); }");
+    writeFileSync(join(dir, "src/a.tsx"), '<a className="ds-btn ds-input ds-local ds-nope" />');
+    const r = Bun.spawnSync(["bun", `${import.meta.dir}/check-tokens.ts`, "--tokens", css, join(dir, "src")]);
+    expect(r.exitCode).toBe(1);
+    expect(r.stdout.toString().trim().split("\n")).toEqual([`${join(dir, "src/a.tsx")}:1: unknown class ds-nope`]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a sheet imported from the design package defines its tokens", () => {
+  const css = '@import "@jylhis/design/shadcn/tokens.css";';
+  expect(linked("/x/index.css", css)).toEqual([join(project, "platforms/shadcn/tokens.css")]);
 });

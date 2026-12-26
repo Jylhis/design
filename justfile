@@ -49,8 +49,8 @@ validate-artifact-export:
 validate:
     bun scripts/validate.mjs
 
-# Every test suite: determinism, bundle, validators, script and component tests, parity.
-test: generate-check check-bundle validate test-guard test-components palette-parity
+# Every test suite: determinism, bundle, validators, script and component tests, browser tests, parity.
+test: generate-check check-bundle validate test-guard test-components test-browser palette-parity
 
 # nix/palette.nix and the JS token reader give the same hexes in all four contexts
 palette-parity:
@@ -85,6 +85,10 @@ test-components *filter: test-deps
     done
     bun scripts/test-components.mjs {{ filter }}
 
+# Layout, focus and top-layer tests in a real Chrome or Chromium; skipped without one
+test-browser *filter: test-deps generate
+    bun scripts/test-browser.mjs {{ filter }}
+
 # Static analysis: the validators are this project's linters, and the
 # determinism gate is what keeps generated output honest.
 lint: generate-check
@@ -108,7 +112,7 @@ nix-build:
     '
 
 # Build the Nix checks in package.nix (passthru.tests): generated, validate, palette,
-# fonts and hyprland
+# fonts, hyprland, charm and parsers
 nix-check:
     nix-build --no-out-link -A tests
 

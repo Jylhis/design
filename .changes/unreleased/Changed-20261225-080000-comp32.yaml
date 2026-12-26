@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  Every size and ratio in `components.css` comes from a token. Some parts move by a pixel or two: `Tag`, `Toast` and `BarChart` are slightly taller, line heights follow the type scale, and the `Search` button icon matches the other icons.
+time: 2026-12-25T08:00:32.000000000Z

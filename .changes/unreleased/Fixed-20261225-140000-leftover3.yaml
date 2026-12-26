@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `validate-tokens` also rejects a CSS colour name in a platform template, and an `R G B` row in the GIMP palette.
+time: 2026-12-25T14:00:00.000000000Z

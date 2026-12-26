@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  `lib.mkPalette` fails on a mode other than `light` and `dark` or a contrast other than `standard` and `more`; an unknown contrast used to give the standard palette.
+time: 2026-12-25T05:10:16.000000000Z

@@ -8,7 +8,7 @@
 local mod = "SUPER"
 
 -- The primitives
-hl.bind(mod .. " + D",         hl.dsp.exec_cmd("rofi -show combi -show-icons")) -- command palette
+hl.bind(mod .. " + D",         hl.dsp.exec_cmd("rofi -show combi")) -- command palette
 hl.bind(mod .. " + Return",    hl.dsp.exec_cmd("ghostty"))
 hl.bind(mod .. " + B",         hl.dsp.exec_cmd("chromium"))
 hl.bind(mod .. " + E",         hl.dsp.exec_cmd("emacsclient -c -a emacs"))

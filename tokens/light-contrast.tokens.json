@@ -166,59 +166,92 @@
         "hex": "#890070"
       }
     },
-    "green-42": {
+    "green-39": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
           0,
-          0.3765,
+          0.3373,
           0
         ],
-        "hex": "#006000"
+        "hex": "#005600"
       }
     },
-    "cobalt-46": {
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.0118,
-          0.2157,
-          0.8941
-        ],
-        "hex": "#0337e4"
-      }
-    },
-    "teal-45": {
+    "cobalt-43": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
           0,
-          0.3843,
-          0.3569
+          0.1686,
+          0.851
         ],
-        "hex": "#00625b"
+        "hex": "#002bd9"
       }
     },
-    "cyan-45": {
+    "cyan-40": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
           0,
-          0.3647,
-          0.5176
+          0.3098,
+          0.4431
         ],
-        "hex": "#005d84"
+        "hex": "#004f71"
       }
     },
-    "olive-45": {
+    "olive-40": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2588,
+          0.3059,
+          0.1725
+        ],
+        "hex": "#424e2c"
+      }
+    },
+    "warm-41": {
       "$value": {
         "colorSpace": "srgb",
         "components": [
           0.3098,
-          0.3569,
-          0.2196
+          0.2863,
+          0.2431
         ],
-        "hex": "#4f5b38"
+        "hex": "#4f493e"
+      }
+    },
+    "blue-41": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.098,
+          0.2902,
+          0.5216
+        ],
+        "hex": "#194a85"
+      }
+    },
+    "yellow-41": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3569,
+          0.2784,
+          0
+        ],
+        "hex": "#5b4700"
+      }
+    },
+    "vermilion-42": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5137,
+          0.1804,
+          0
+        ],
+        "hex": "#832e00"
       }
     }
   },
@@ -248,6 +281,18 @@
             {
               "on": "{color.selection-bg}",
               "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
             }
           ]
         }
@@ -267,8 +312,30 @@
       }
     },
     "text-faint": {
-      "$value": "{palette.warm-46}",
-      "$description": "Decoration and disabled states only. The artifact does not require AAA for this role."
+      "$value": "{palette.warm-41}",
+      "$description": "Decoration and disabled states, and ANSI bright black: 7:1 on bg and bg-subtle, because terminals print text in it.",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 3
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 3
+            }
+          ]
+        }
+      }
     },
     "label": {
       "$value": "{palette.ochre-37}",
@@ -277,6 +344,10 @@
           "contrast": [
             {
               "on": "{color.bg}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
               "min": 7
             }
           ]
@@ -326,11 +397,24 @@
       "$value": "{palette.yellow-86}"
     },
     "border": {
+      "$value": "{palette.warm-46}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface-raised}",
               "min": 4.5
             }
           ]
@@ -397,6 +481,94 @@
           ]
         }
       }
+    },
+    "accent": {
+      "$value": "{color.link}",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 7
+            }
+          ]
+        }
+      }
+    },
+    "focus-ring": {
+      "$value": "{palette.warm-24}",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5
+            }
+          ]
+        }
+      }
+    },
+    "rule": {
+      "$value": "{palette.warm-24}",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5
+            }
+          ]
+        }
+      }
+    },
+    "destructive": {
+      "$value": "{palette.warm-24}",
+      "$extensions": {
+        "com.jylhis": {
+          "contrast": [
+            {
+              "on": "{color.bg}",
+              "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
+            }
+          ]
+        }
+      }
     }
   },
   "status": {
@@ -408,6 +580,28 @@
             {
               "on": "{color.bg}",
               "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5,
+              "tint": 0.1
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5,
+              "tint": 0.1
             }
           ]
         }
@@ -421,6 +615,28 @@
             {
               "on": "{color.bg}",
               "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5,
+              "tint": 0.1
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5,
+              "tint": 0.1
             }
           ]
         }
@@ -434,6 +650,28 @@
             {
               "on": "{color.bg}",
               "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5,
+              "tint": 0.1
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5,
+              "tint": 0.1
             }
           ]
         }
@@ -447,6 +685,28 @@
             {
               "on": "{color.bg}",
               "min": 7
+            },
+            {
+              "on": "{color.bg-subtle}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface}",
+              "min": 4.5,
+              "tint": 0.1
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 7
+            },
+            {
+              "on": "{color.surface-raised}",
+              "min": 4.5,
+              "tint": 0.1
             }
           ]
         }
@@ -468,23 +728,17 @@
     }
   },
   "ansi": {
-    "green": {
-      "$value": "{palette.green-48}"
-    },
     "yellow": {
-      "$value": "{palette.yellow-45}"
+      "$value": "{color.label}"
     },
     "blue": {
-      "$value": "{palette.blue-43}"
+      "$value": "{palette.blue-41}"
     },
-    "white": {
-      "$value": "{color.text-faint}"
+    "bright-red": {
+      "$value": "{palette.vermilion-42}"
     },
-    "bright-black": {
-      "$value": "{palette.warm-59}"
-    },
-    "bright-white": {
-      "$value": "{palette.warm-21}"
+    "bright-yellow": {
+      "$value": "{palette.yellow-41}"
     }
   },
   "syntax": {
@@ -506,36 +760,34 @@
       }
     },
     "string": {
-      "$value": "{palette.green-42}",
-      "$description": "The artifact keeps this syntax role below AAA; contrast floor 6:1 on bg and bg-subtle.",
+      "$value": "{palette.green-39}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
-              "min": 6
+              "min": 7
             },
             {
               "on": "{color.bg-subtle}",
-              "min": 6
+              "min": 7
             }
           ]
         }
       }
     },
     "number": {
-      "$value": "{palette.cobalt-46}",
-      "$description": "The artifact keeps this syntax role below AAA; contrast floor 6:1 on bg and bg-subtle.",
+      "$value": "{palette.cobalt-43}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
-              "min": 6
+              "min": 7
             },
             {
               "on": "{color.bg-subtle}",
-              "min": 6
+              "min": 7
             }
           ]
         }
@@ -576,36 +828,34 @@
       }
     },
     "type": {
-      "$value": "{palette.teal-45}",
-      "$description": "The artifact keeps this syntax role below AAA; contrast floor 5.5:1 on bg and bg-subtle.",
+      "$value": "{status.info}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
-              "min": 5.5
+              "min": 7
             },
             {
               "on": "{color.bg-subtle}",
-              "min": 5.5
+              "min": 7
             }
           ]
         }
       }
     },
     "variable": {
-      "$value": "{palette.cyan-45}",
-      "$description": "The artifact keeps this syntax role below AAA; contrast floor 5.5:1 on bg and bg-subtle.",
+      "$value": "{palette.cyan-40}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
-              "min": 5.5
+              "min": 7
             },
             {
               "on": "{color.bg-subtle}",
-              "min": 5.5
+              "min": 7
             }
           ]
         }
@@ -632,18 +882,17 @@
       }
     },
     "docstring": {
-      "$value": "{palette.olive-45}",
-      "$description": "The artifact keeps this syntax role below AAA; contrast floor 5.5:1 on bg and bg-subtle.",
+      "$value": "{palette.olive-40}",
       "$extensions": {
         "com.jylhis": {
           "contrast": [
             {
               "on": "{color.bg}",
-              "min": 5.5
+              "min": 7
             },
             {
               "on": "{color.bg-subtle}",
-              "min": 5.5
+              "min": 7
             }
           ]
         }

@@ -61,7 +61,6 @@ h4,
 .ds-h4 {
   font-family: var(--font-heading);
   font-weight: 500;
-  line-height: 1.3;
   letter-spacing: 0;
   color: var(--color-text-heading);
   text-wrap: balance;
@@ -199,19 +198,18 @@ h4,
   font-size: var(--type-h1-size);
   font-weight: var(--type-h1-weight);
   line-height: var(--type-h1-line-height);
-  letter-spacing: -0.015em;
   color: var(--color-text-heading);
   display: inline-flex;
   align-items: baseline;
-  gap: 0.12em;
+  gap: var(--space-xs);
 }
 .ds-amount-currency {
-  font-size: 0.42em;
+  font-size: var(--type-small-size);
   font-weight: 500;
   color: var(--color-text-muted);
 }
 .ds-amount-fraction {
-  font-size: 0.58em;
+  font-size: var(--type-lead-size);
   color: var(--color-text-muted);
 }
 
@@ -234,12 +232,12 @@ h4,
 .ds-code-inline,
 :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: max(0.85em, var(--type-floor));
+  font-size: max(var(--part-inline), var(--type-floor));
   background-color: var(--color-code-bg);
   color: var(--color-code-text);
   border: var(--border-hairline) solid var(--color-code-border);
   border-radius: var(--radius);
-  padding: 0.1em 0.3em;
+  padding: var(--space-2xs) var(--space-xs);
 }
 
 /* Divider with a label: lowercase mono between two hairlines */
@@ -283,18 +281,15 @@ h4,
 /* Prose links — persistent underline (WCAG 1.4.1: never colour alone).
    Inline text links must be distinguishable from body copy without relying on
    colour, so the underline is always present at rest; colour shift on hover is
-   an enhancement. Component chrome (.ds-tag, .ds-card__title a, .ds-callout a,
-   .ds-log__what a, .ds-breadcrumb a, nav a) sets text-decoration:none at class
-   specificity, so it is unaffected. */
+   an enhancement. A component link that is a whole row, cell or tile moves the
+   underline to the words that name it. */
 a {
   color: var(--color-link);
   text-decoration: underline;
   text-decoration-thickness: var(--border-focus);
-  /* The thick underline is the contrast mark: ink skipping breaks it at descenders.
-     A rule that thins the underline (.ds-breadcrumb a, a.ds-tag, a.ds-cv__company) sets
-     text-decoration-skip-ink: auto again. */
+  /* The thick underline is the contrast mark: ink skipping breaks it at descenders. */
   text-decoration-skip-ink: none;
-  text-underline-offset: 3px;
+  text-underline-offset: var(--part-underline-offset);
 }
 a:hover,
 a:active {
@@ -307,10 +302,10 @@ a:active {
    content should reveal itself when focused (skip links). */
 .sr-only {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  width: var(--border-hairline);
+  height: var(--border-hairline);
   padding: 0;
-  margin: -1px;
+  margin: calc(-1 * var(--border-hairline));
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
   clip-path: inset(50%);

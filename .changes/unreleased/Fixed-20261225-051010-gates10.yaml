@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `solve-palette` applies a role that other roles follow, such as Amber `selection-bg`, and renames the primitive and its aliases.
+time: 2026-12-25T05:10:10.000000000Z

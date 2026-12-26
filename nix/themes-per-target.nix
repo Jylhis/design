@@ -14,7 +14,7 @@
 #
 # Targets correspond to the keys in nix/install-map.nix:
 #   ghostty, emacs, hyprland, rofi, gtk, waybar, mako, kvantum, base16,
-#   console, shell, bat, plymouth, gimp, shadcn, quickshell, adobe, hyperos
+#   console, shell, bat, plymouth, gimp, shadcn, quickshell
 #   (and `tokens` for just the root files).
 #
 # Used by nix/exports.nix to expose packagesFor pkgs.<target>.

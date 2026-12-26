@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  `just validate` fails on a bevel variable outside a pressable or a field, as design(7) says.
+time: 2026-12-25T05:10:05.000000000Z

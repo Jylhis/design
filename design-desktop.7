@@ -1,6 +1,6 @@
 .\" Assisted-by: Claude Code:claude-sonnet-5-5
 .\" Assisted-by: Claude Code:claude-opus-5-5
-.Dd November 9, 2026
+.Dd December 25, 2026
 .Dt DESIGN-DESKTOP 7
 .Os
 .Sh NAME
@@ -58,8 +58,14 @@ Page: 2px ink rules and a 4px grid.
 Desktop: 2px window borders in ink, gaps on the 4px grid, and a bar ruled off with 2px.
 .It Sy The SBB red
 Page: one primary control per page.
-Desktop: red only for urgency.
-Red marks the urgent window border, the critical notification edge and the record indicator.
+Desktop: the signal only for urgency.
+It marks the urgent window border and the record indicator.
+In Amber the signal is amber, as the active border is, so the urgent border takes
+.Ql status-err
+there.
+The edge of a critical notification is
+.Ql status-err
+in both modes: it is a status and not the signal.
 The focused window is ink, not red.
 .It Sy Tufte
 Page: data-ink and direct labels.
@@ -80,7 +86,7 @@ Desktop: a warm paper ground and Fira Sans as the system UI font.
 .It Sy Rationed texture
 Page: one halftone per page.
 Desktop: one halftone per screen.
-Put it on the lock screen or on the wallpaper, not on both.
+Put it on the lock screen.
 .El
 .Ss Two modes by time of day
 Paper is the mode for the day.
@@ -109,7 +115,8 @@ Panels and windows separate by a tonal step and a 3:1 border, never by tone alon
 .Pp
 When the OS asks for more contrast (GTK high-contrast,
 .Ql prefers-contrast: more ) ,
-switch to the contrast palettes: pure black and white, every text role at 7:1, borders at 4.5:1, and no halftone on the lock screen.
+switch to the contrast palettes: every text role at 7:1, borders at 4.5:1, and no halftone on the lock screen.
+Amber turns pure black and white; Paper keeps its warm ground and darkens the inks.
 .Ss Fonts
 .Bl -tag -width Ds
 .It UI and documents: Sy Fira Sans
@@ -187,6 +194,9 @@ and
 then
 .Ql require("jylhis-keys")
 for the keybinds.
+The inactive border keeps its base colour in the contrast palettes.
+The window focus shows in the border colour alone, and the 4.5:1 contrast border sits closer to
+the active one, so it would hide the focus from the readers who ask for contrast.
 The hyprland check loads every file with the pinned Hyprland package, which exists on Linux only.
 .Bd -literal -offset indent
 hl.config({
@@ -212,6 +222,7 @@ hl.animation({ leaf = "layers", enabled = false })
 .Ed
 .Ss Bar
 The bar is the departure strip.
+It is at the top of the screen, above the work, as the header rule is on a page.
 It is a full-width band on
 .Ql bg-subtle ,
 .Ql desktop.bar-height
@@ -382,7 +393,11 @@ Recording or screen sharing shows one
 .Ql primary
 dot and the word
 .Ql rec .
-This is the only red in the bar.
+This is the only
+.Ql primary
+in the bar.
+A fault may add
+.Ql status-err .
 .El
 .Ss Surfaces
 A surface is anything that opens over the work: a bar panel, a menu, a popover, the launcher,
@@ -453,7 +468,7 @@ Under reduced motion, every surface lands in its final state.
 A tooltip appears after
 .Ql desktop.tooltip-delay
 (500ms) of hover.
-It appears at once and leaves at once when the pointer leaves.
+It then appears without animation, and it leaves at once when the pointer leaves.
 It never fades.
 It is a small framed card: one line of Fira Sans at the
 .Ql small
@@ -639,7 +654,7 @@ The cursor is
 and the region is
 .Ql selection-bg .
 Line numbers use
-.Ql text-faint .
+.Ql text-muted .
 The current line number uses
 .Ql text .
 .It
@@ -647,8 +662,8 @@ Errors and warnings use the status colours.
 The echo area shows the word, in errno style.
 .El
 .Ss Launcher
-The upstream design names walker for the launcher.
-Its GTK4 CSS is generated from the tokens.
+The upstream design names walker for the launcher, but no walker target is generated.
+The launcher theme that the generator writes is for rofi.
 A desktop shell can provide the launcher instead.
 The same shape applies.
 .Bl -bullet
@@ -669,6 +684,7 @@ size.
 It opens and closes at once.
 .It
 The prompt line uses the recessed field bevel.
+It shows no focus ring, because it holds the focus for as long as the launcher is open.
 .It
 The selected row is
 .Ql selection-bg
@@ -697,7 +713,8 @@ The body uses Fira Sans.
 The app name is a mono label.
 .It
 Status comes first: icon, word and fact, for example
-.Ql error E500: build failed .
+.Ql ✗ error E500: build failed .
+A code that starts with W marks a warning.
 A critical notification gets the
 .Ql status-err
 border and stays until the user dismisses it.
@@ -747,7 +764,7 @@ size or larger, with tabular figures.
 The date uses Plex Mono.
 The password field uses the recessed bevel.
 A wrong password shows
-.Ql error E401: wrong passphrase
+.Ql ✗ error E401: wrong passphrase
 in
 .Ql status-err ,
 with the word.
@@ -766,7 +783,12 @@ It shows
 .Ql bg
 and the mark
 .Ql jy ❯
-centred at 56px, and nothing else.
+centred at 56px, and nothing else until the system asks for a passphrase.
+The prompt then appears under the mark in
+.Ql text-muted ,
+with one bullet for each character typed in
+.Ql text .
+A boot message takes the last line of the screen.
 A progress line, if any, is a 2px
 .Ql rule
 that extends.
@@ -790,13 +812,17 @@ Libadwaita applications get colour only.
 Set the tokens as their named colours.
 Leave their rounding and layout as shipped.
 .It
-Do not override radius or widget shapes in
+Do not override the radius or the widget shapes of libadwaita applications in
 .Pa gtk.css .
 These overrides break on updates.
 A consistent palette across all apps matters more than identical corners.
 .It
-The generated sheet draws the focus ring on buttons, switches, check and radio buttons and text views.
-Entries, rows and the other widgets keep the ring of the toolkit theme, which takes the accent colour.
+The generated sheet draws the focus ring on buttons, switches, check and radio buttons, text views and,
+inside the row, on list rows.
+It uses
+.Ql focus-ring
+at 2px, and at 3px in the contrast sheets.
+Entries and the other widgets keep the ring of the toolkit theme, which takes the accent colour.
 .It
 Do not set
 .Ql -gtk-icon-style .
@@ -823,13 +849,12 @@ Every click or error tone has a matching toast, OSD word or bar word.
 .Ss Keyboard
 Every focusable element shows the focus ring when focus comes from the keyboard.
 Shortcuts are written where they are used.
-.Bl -column "Palette, launcher" "Ctrl Shift L" "M-x jylhis-toggle-theme" "Super D" -offset indent
-.It Sy Action Ta Sy Web Ta Sy Emacs Ta Sy Hyprland
-.It Palette, launcher Ta Ctrl K Ta M-x Ta Super D
-.It Search Ta / Ta C-s Ta none
-.It Cancel Ta Esc Ta C-g Ta Esc
-.It Toggle mode Ta Ctrl Shift L Ta M-x jylhis-toggle-theme Ta none (or Super Shift L, see above)
-.El
+A key combination is written with its modifiers as words, for example
+.Ql Super Shift Q .
+The shortcuts of the web, Emacs and Hyprland are in the Keyboard section of
+.Xr design-components 7 .
+The system binds no key to the mode on the desktop.
+A desktop can bind Super Shift L.
 .Ss Implementation
 One source feeds many targets.
 The design tokens in
@@ -851,7 +876,7 @@ Before a change ships, regenerate the targets and validate the contrast.
 The commands are in section
 .Dq Changing a token
 of
-.Xr design 7 .
+.Xr design-maintenance 7 .
 .Ss Checklist for a new surface
 .Bl -enum
 .It
@@ -865,7 +890,8 @@ Check control edges and focus at 3:1.
 Measure against the grounds of the surface.
 .It
 Count the red.
-Red means urgency only, and once.
+The signal red means urgency only, and once.
+An error or destructive label has a red of its own.
 .It
 Raised means pressable.
 Everything else is flat.
@@ -876,111 +902,10 @@ Give every action a key binding.
 Show the binding somewhere.
 .It
 Use texture at most once per screen.
-.El
-.Ss Decisions of 2026-10-29
-Each entry gives the question, the decision and the reason.
-.Bl -tag -width Ds
-.It Sy Bar position
-Top.
-The departure board is above the work.
-It mirrors the header rule of the page.
-.It Sy Halftone on the desktop
-Lock screen only.
-The wallpaper is a flat
-.Ql bg .
-One texture per screen, seen when the session is not in use.
-.It Sy Launcher
-Walker upstream.
-Its GTK4 CSS maps straight to the tokens, and its built-in modules cover apps, windows, calculator and clipboard.
-A desktop shell can provide the launcher instead.
-.It Sy Amber switch
-Local sunset and sunrise.
-The design's toggle binding was removed later.
-A desktop can bind Super Shift L to cycle the theme.
-It follows daylight through the year instead of a fixed clock.
-.It Sy GTK4 and libadwaita
-Recolour only.
-Tokens are the libadwaita colours.
-Rounding and layout stay as shipped.
-There are no fragile CSS overrides.
-.It Sy Focused window border
-Ink.
-Red is for urgency only.
-This is strict clock logic: red is for what needs you now.
-.El
-.Ss Decisions of 2026-11-09
-Each entry gives the question, the decision and the reason.
-.Bl -tag -width Ds
-.It Sy Surface motion
-Extend from the anchor: clip and an 8px translate, 250ms in, 150ms out, retarget on interrupt.
-Launcher, menus and OSD value changes are instant.
-A surface shows where it comes from, and frequent keyboard surfaces never make you wait.
-.It Sy Bar vocabulary
-Symbolic stroked SVG icons from
-.Pa icons/ ,
-each with its value.
-Words stay the fallback, and icon fonts stay banned.
-The icons scan faster than words in a dense row.
-.It Sy Bar panels
-Attached sheets flush to the bar rule, with square corners at the bar and 2px free corners.
-Launcher and toasts stay floating cards.
-A panel reads as part of the bar, flat and without a shadow.
-.It Sy Shell type
-Fira Sans for the interface, Plex Mono for the bar, data and labels, Jost for the lock clock
-only.
-Weights 500 and 600, never bold.
-.It Sy Selection and focus
-Selected row:
-.Ql selection-bg
-and the 3px marker.
-The focus ring is for keyboard focus only.
-One highlight idiom for selection, a separate one for focus.
-.El
-.Ss Decisions of 2026-11-19
-These rulings were confirmed while building a desktop shell, together with the
-design choices D1 to D5 that were open.
-.Bl -tag -width Ds
-.It Sy Confirmed rulings
-Toasts enter from the right edge.
-The bar words
-.Ql ntf ,
-.Ql ctl ,
-.Ql pwr bal ,
-.Ql rem ,
-.Ql fail ,
-.Ql awake ,
-.Ql warm ,
-.Ql dict ,
-.Ql cam ,
-.Ql rmt
-and
-.Ql limited
-are in the table of
-.Sx Bar .
-The codes are E507, E400 and W429, and the prefix W marks a warning.
-A stack shows five toasts.
-The Home and End keys stay bound as the shell binds them.
-A key combination is written with its modifiers as words, for example
-.Ql Super Shift Q .
-The launcher prompt has no focus ring.
-The halftone colour is fixed to amber and ink.
-Super Ctrl J opens the keys panel.
-The screenshot hint reads
-.Ql Super S .
-Frecency has a half-life of 14 days over 200 apps.
-.It Sy Low peripheral battery
-The fault word is
-.Ql bat .
-.It Sy \&D1 Panel motion
-Panels extend from the bar edge: 250ms open, 150ms close.
-.It Sy D2 Bar vocabulary
-Stroked SVG icons plus values on the bar.
-.It Sy D3 Bar panels
-Panels are a sheet on the bar.
-.It Sy D4 Fonts
-Fira Sans, IBM Plex Mono and Jost.
-.It Sy D5 Selected row
-Shown in colour with a 3px marker.
+.It
+Offer no option that leaves the look of the system: no rounded corners, no blur or glass and no
+colours taken from the wallpaper.
+A user chooses the mode, the contrast and the density, and nothing else.
 .El
 .Sh FILES
 .Bl -tag -width Ds -compact
@@ -990,6 +915,11 @@ the window settings, for Hyprland 0.57 and later.
 the keybinds and window rules.
 .It Pa platforms/hyprland/jylhis-<mode>.lua
 the border and background colours, generated.
+.It Pa platforms/plymouth/jylhis-<mode>/
+the boot splash, generated, for
+.Pa /usr/share/plymouth/themes/
+or
+.Ql boot.plymouth.themePackages .
 .It Pa platforms/ghostty/jylhis-<mode>
 the Ghostty themes, generated.
 .It Pa nix/ghostty.nix

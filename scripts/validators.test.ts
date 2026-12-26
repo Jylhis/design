@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { drop, makeTree, project, run } from "./test-support.ts";
 
@@ -220,23 +220,28 @@ test("a11y-html finds the status cue outside the token name and past quoted brac
     .toBe(1);
 });
 
+const VERSION = JSON.parse(readFileSync(`${import.meta.dir}/../package.json`, "utf8")).version;
+
 test("cli-conventions probes in a temp dir, needs a named usage help and kills a hang", () => {
   const body = (help: string) =>
     `// --help --version\nconsole.error("x");\nif (!process.argv[2]) process.exit(1);\n` +
-    `if (process.argv[2] === "--version") { console.log("1.0.0"); process.exit(0); }\n` +
+    `if (process.argv[2] === "--version") { console.log("${VERSION}"); process.exit(0); }\n` +
     `if (!process.cwd().includes("design-cli-")) process.exit(3);\n${help}\nprocess.exit(0);\n`;
+  const strict =
+    'if (process.argv[2] === "--no-such-option") { console.error("Usage: x"); process.exit(2); }\n';
   const t = tree({
+    "scripts/lax.mjs": body('console.log("lax.mjs: x\\nUsage: bun scripts/lax.mjs");'),
     "scripts/anon.mjs": body('console.log("Usage: bun scripts/other.mjs");'),
     "scripts/nousage.mjs": body('console.log("nousage.mjs does things");'),
-    "scripts/good.mjs": body('console.log("good.mjs: x\\nUsage: bun scripts/good.mjs");'),
+    "scripts/good.mjs": body(strict + 'console.log("good.mjs: x\\nUsage: bun scripts/good.mjs");'),
     "scripts/noh.mjs":
       `// --help --version\nconsole.error("x");\nconst a = process.argv[2];\n` +
-      `if (a === "--version") { console.log("1.0.0"); process.exit(0); }\n` +
+      `if (a === "--version") { console.log("${VERSION}"); process.exit(0); }\n` +
       `if (a === "--help") { console.log("noh.mjs\\nUsage: bun scripts/noh.mjs"); process.exit(0); }\n` +
       `process.exit(1);\n`,
     "scripts/req.mjs":
       `// --help --version\nconst a = process.argv[2];\n` +
-      `if (a === "--version") { console.log("1.0.0"); process.exit(0); }\n` +
+      `if (a === "--version") { console.log("${VERSION}"); process.exit(0); }\n` +
       `if (a === "--help" || a === "-h") { console.log("req.mjs\\nUsage: bun scripts/req.mjs <file>"); ` +
       `process.exit(0); }\nconsole.error("req.mjs: missing <file>"); process.exit(2);\n`,
     "scripts/hang.mjs": `// --help --version\nconsole.error("x");\n` +
@@ -245,12 +250,14 @@ test("cli-conventions probes in a temp dir, needs a named usage help and kills a
       `// process.exit(1)\n`,
   });
   const t0 = Date.now();
-  const r = run(t, "validate-cli-conventions.mjs", [], { DESIGN_CLI_TIMEOUT_MS: "1500" });
+  const r = run(t, "validate-cli-conventions.mjs", [], { DESIGN_CLI_TIMEOUT_MS: "2500" });
   expect(Date.now() - t0).toBeLessThan(20000);
   expect(r.err).toContain("scripts/anon.mjs: --help does not name the script");
+  expect(r.err).toContain("scripts/lax.mjs: an unknown option exits 0, not 2");
   expect(r.err).toContain("scripts/nousage.mjs: --help has no Usage: line");
   expect(r.err).toContain("scripts/hang.mjs: --help timed out");
   expect(r.err).toContain("scripts/noh.mjs: -h exits 1");
+  expect(r.err).toContain("scripts/req.mjs: an unknown option prints no Usage: line to stderr");
   expect(r.err).toContain("scripts/req.mjs: no argument prints no Usage: line to stderr");
   expect(r.err).not.toContain("scripts/good.mjs");
 }, 30000);
@@ -303,4 +310,59 @@ test("validate reads the version in meta and needs project.nix in a project", ()
   expect(project1.status).toBe(1);
   expect(project1.err).toContain("project.nix is missing");
   expect(run(tree(), "validate.mjs").err).not.toContain("project.nix is missing");
+});
+
+test("validate compares fonts/ with its checksums", () => {
+  const t = tree({}, ["fonts"]);
+  expect(run(t, "validate.mjs").err).not.toContain("fonts/ is stale");
+  writeFileSync(`${t}/fonts/jost-latin-500-normal.woff2`, "truncated");
+  writeFileSync(`${t}/fonts/extra.woff2`, "left behind");
+  rmSync(`${t}/fonts/fira-sans-latin-500-normal.woff2`);
+  const r = run(t, "validate.mjs");
+  expect(r.status).toBe(1);
+  expect(r.err).toContain("extra.woff2 is not in SHA256SUMS");
+  expect(r.err).toContain("fira-sans-latin-500-normal.woff2 is missing");
+  expect(r.err).toContain("jost-latin-500-normal.woff2 differs");
+});
+
+test("quickshell colours are checked against the token files, not the emitter's own model", () => {
+  const t = tree({}, ["platforms", "fonts"]);
+  const emitter = `${t}/scripts/lib/quickshell.mjs`;
+  const good = readFileSync(emitter, "utf8");
+  expect(run(t, "validate-quickshell.mjs").status).toBe(0);
+  // Every mode takes its colours from light: the emitter and its model agree, the tokens do not.
+  const bad = good.replace(/(export const colorMap = \([^)]*\) =>)/, "export const colorMap = (theme) => pick(theme, \"light\");\nconst pick = (theme, mode) =>");
+  expect(bad).not.toBe(good);
+  writeFileSync(emitter, bad);
+  run(t, "generate.mjs", ["--out", t]);
+  const r = run(t, "validate-quickshell.mjs");
+  expect(r.status).toBe(1);
+  expect(r.err).toContain('mode "dark" colours');
+});
+
+test("a failed export leaves the target folder as it was", () => {
+  const t = tree({ "design.7": "stale", "artifact/project/README.md": "from the last export" }, [
+    "fonts", "icons", "components",
+  ]);
+  const r = run(t, "artifact-export.mjs", ["--out", `${t}/artifact`]);
+  expect(r.status).toBe(1);
+  expect(readFileSync(`${t}/artifact/project/README.md`, "utf8")).toBe("from the last export");
+});
+
+test("every script refuses a flag it does not know before it works", () => {
+  const t = tree();
+  const before = readFileSync(`${t}/tokens/light.tokens.json`, "utf8");
+  for (const [script, ...args] of [
+    ["generate.mjs", "--outt", `${t}/x`],
+    ["tokens-import.mjs", "f.json", "--dryrun"],
+    ["solve-palette.mjs", "--dry"],
+    ["generate.mjs", "--out"],
+    ["generate.mjs", "stray"],
+  ]) {
+    const r = run(t, script, args);
+    expect([script, r.status]).toEqual([script, 2]);
+    expect(r.err).toContain("Usage:");
+  }
+  expect(existsSync(`${t}/tokens.css`)).toBe(false);
+  expect(readFileSync(`${t}/tokens/light.tokens.json`, "utf8")).toBe(before);
 });

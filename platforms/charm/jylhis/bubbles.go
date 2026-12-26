@@ -96,7 +96,7 @@ func (k KeyMap) FullHelp() [][]key.Binding {
 
 // ListStyles returns list.DefaultStyles themed for Jylhis.
 func ListStyles(t Theme) list.Styles {
-	s := list.DefaultStyles(t.Mode == Field)
+	s := list.DefaultStyles(t.Mode.Dark())
 	p := t.Palette
 	c := lipgloss.Color
 
@@ -108,8 +108,8 @@ func ListStyles(t Theme) list.Styles {
 	s.TitleBar = s.TitleBar.Padding(0, 0, 1, 0)
 
 	s.StatusBar = s.StatusBar.Foreground(c(p.TextMuted))
-	s.StatusEmpty = s.StatusEmpty.Foreground(c(p.TextFaint))
-	s.NoItems = s.NoItems.Foreground(c(p.TextFaint)).Italic(true)
+	s.StatusEmpty = s.StatusEmpty.Foreground(c(p.TextMuted))
+	s.NoItems = s.NoItems.Foreground(c(p.TextMuted)).Italic(true)
 
 	s.Filter.Focused.Prompt = s.Filter.Focused.Prompt.Foreground(c(p.Accent))
 	s.Filter.Blurred.Prompt = s.Filter.Blurred.Prompt.Foreground(c(p.Accent))
@@ -128,7 +128,7 @@ func ListStyles(t Theme) list.Styles {
 // DelegateStyles returns list.DefaultDelegate styles themed for Jylhis.
 // Selected items get the accent bar + accent title treatment.
 func DelegateStyles(t Theme) list.DefaultItemStyles {
-	d := list.NewDefaultItemStyles(t.Mode == Field)
+	d := list.NewDefaultItemStyles(t.Mode.Dark())
 	p := t.Palette
 	c := lipgloss.Color
 
@@ -149,8 +149,8 @@ func DelegateStyles(t Theme) list.DefaultItemStyles {
 		BorderLeft(true).
 		Padding(0, 0, 0, 1)
 
-	d.DimmedTitle = d.DimmedTitle.Foreground(c(p.TextFaint))
-	d.DimmedDesc = d.DimmedDesc.Foreground(c(p.TextFaint))
+	d.DimmedTitle = d.DimmedTitle.Foreground(c(p.TextMuted))
+	d.DimmedDesc = d.DimmedDesc.Foreground(c(p.TextMuted))
 
 	d.FilterMatch = d.FilterMatch.Foreground(c(p.Accent)).Underline(true)
 	return d
@@ -164,12 +164,12 @@ func TextInput(t Theme, placeholder string) textinput.Model {
 	c := lipgloss.Color
 
 	ti.Prompt = "» "
-	styles := textinput.DefaultStyles(t.Mode == Field)
+	styles := textinput.DefaultStyles(t.Mode.Dark())
 	styles.Focused.Prompt = lipgloss.NewStyle().Foreground(c(p.Accent)).Bold(true)
 	styles.Blurred.Prompt = styles.Focused.Prompt
 	styles.Focused.Text = lipgloss.NewStyle().Foreground(c(p.Text))
 	styles.Blurred.Text = styles.Focused.Text
-	styles.Focused.Placeholder = lipgloss.NewStyle().Foreground(c(p.TextFaint))
+	styles.Focused.Placeholder = lipgloss.NewStyle().Foreground(c(p.TextMuted))
 	styles.Blurred.Placeholder = styles.Focused.Placeholder
 	styles.Cursor.Color = c(p.Accent)
 	ti.SetStyles(styles)
@@ -196,6 +196,6 @@ func Help(t Theme) help.Model {
 	h.Styles.FullKey = h.Styles.ShortKey
 	h.Styles.FullDesc = h.Styles.ShortDesc
 	h.Styles.FullSeparator = h.Styles.ShortSeparator
-	h.Styles.Ellipsis = lipgloss.NewStyle().Foreground(c(p.TextFaint))
+	h.Styles.Ellipsis = lipgloss.NewStyle().Foreground(c(p.TextMuted))
 	return h
 }

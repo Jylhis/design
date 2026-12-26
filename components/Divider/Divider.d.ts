@@ -1,6 +1,7 @@
 import * as React from "react";
 
-export interface DividerProps {
+export interface DividerProps
+  extends React.HTMLAttributes<HTMLElement> {
   /** Lowercase mono label set between two hairlines — e.g. "experience", "skills" */
   label?: React.ReactNode;
   children?: React.ReactNode;
@@ -9,5 +10,5 @@ export interface DividerProps {
   headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
-/** Labeled section divider — mono caps between two hairlines (.ds-divider-label). */
+/** Labeled section divider — a lowercase mono label between two hairlines (.ds-divider-label). */
 export declare function Divider(props: DividerProps): React.JSX.Element;

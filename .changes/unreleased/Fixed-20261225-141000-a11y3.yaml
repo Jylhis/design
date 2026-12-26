@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `tokens.css`, `platforms/shadcn/tokens.css`: with more contrast, a nested Amber scope prints in the Paper contrast palette. It printed in base Paper before.
+time: 2026-12-25T14:10:00.000000002Z

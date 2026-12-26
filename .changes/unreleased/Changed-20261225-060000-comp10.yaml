@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  On a phone the actions of a `Modal` follow the document order, with Cancel on top.
+time: 2026-12-25T06:00:10.000000000Z

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Icon` with a CSS length as its `size`, such as `"16px"`, keeps the 1.5px stroke that a numeric size already had.
+time: 2026-12-25T14:00:00.000000000Z

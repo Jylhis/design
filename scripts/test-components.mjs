@@ -4,24 +4,17 @@
 // `bun test` does not auto-install, so this script is its own small runner.
 // Usage: bun scripts/test-components.mjs [<filter>] [-h | --help] [--version]
 //   <filter>   run only tests whose name contains this text
-import { version } from "./lib/source.mjs";
+import { cli } from "./lib/cli.mjs";
 import { readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "test-components.mjs: component behaviour tests in happy-dom.\n" +
-      "Usage: bun scripts/test-components.mjs [<filter>] [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
-const filter = args.find((a) => !a.startsWith("-")) ?? "";
+const [filter = ""] = cli({
+  script: "test-components.mjs",
+  summary: "component behaviour tests in happy-dom.",
+  usage: "[<filter>]",
+  operands: [0, 1],
+}).operands;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const { GlobalRegistrator } = await import("@happy-dom/global-registrator");
@@ -45,7 +38,9 @@ Bun.plugin({
       loader: "js",
       contents: `const R = globalThis.React;
 const el = (t, p, k) => R.createElement(t, k === undefined ? p : { ...p, key: k });
-export const jsx = el, jsxs = el, jsxDEV = el;
+const els = (t, { children, ...p }, k) =>
+  R.createElement(t, k === undefined ? p : { ...p, key: k }, ...children);
+export const jsx = el, jsxs = els, jsxDEV = (t, p, k, many) => (many ? els : el)(t, p, k);
 export const Fragment = R.Fragment;
 export default R;`,
     }));

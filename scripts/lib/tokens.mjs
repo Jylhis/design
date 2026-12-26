@@ -218,9 +218,6 @@ const buildCore = (base, version) => {
       ...(fluid ? { fluidSize: `clamp(${dim(fontSize)}, ${fluid.preferred}, ${fluid.max})` } : {}),
     };
   }
-  // Deprecated --type-scale-N: index N names the style it aliases.
-  typography.scaleAliases = T.scaleAliases;
-  typography.scale = T.scaleAliases.map((n) => parseFloat(typography.styles[n].fontSize));
   typography.scaling = {
     ...T.scaling,
     readableFloor: dim(base.type["readable-min"].$value),
@@ -267,6 +264,11 @@ const buildCore = (base, version) => {
     breakpoints: { ...dims(base.breakpoint), ...notes(base.breakpoint) },
     zIndex: { ...num(base.z), ...notes(base.z) },
     borderWidth: { ...dims(base.border), ...notes(base.border) },
+    parts: {
+      ...Object.fromEntries(tokensOf(base.part).map(([k, t]) =>
+        [k, typeof t.$value === "number" ? t.$value : dim(t.$value)])),
+      ...notes(base.part),
+    },
     focus: { ...dims(base.focus), ...notes(base.focus) },
     density,
     desktop,

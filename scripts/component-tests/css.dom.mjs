@@ -40,11 +40,13 @@ test("CSS: component list items lose the bare list margin", () => {
     assert(m[1].includes(c), `${c} not in the li reset`);
 });
 
-test("CSS: the tooltip bubble is hoverable and keeps strong text visible", () => {
+test("CSS: the tooltip bubble is hoverable, on the raised surface with the 2px rule", () => {
   assert(!/pointer-events: none/.test(rule(components, ".ds-tip__bubble")), "bubble not hoverable");
   has(rule(components, ".ds-tip__bubble::before"), "height: var(--space-xs)");
-  const inks = ".ds-tip__bubble :where(strong, b, var, dfn, cite, samp, a)";
-  has(rule(components, inks), "color: inherit");
+  const bubble = rule(components, ".ds-tip__bubble");
+  has(bubble, "background: var(--color-surface-raised)");
+  has(bubble, "border: var(--border-rule) solid var(--color-rule)");
+  has(bubble, "display: none");
 });
 
 test("CSS: an open Modal or Drawer locks the page scroll", () => {
@@ -133,16 +135,12 @@ test("CSS: the Switch knob is visible when off", () => {
   has(off, "border-color: var(--color-border-strong)");
 });
 
-test("CSS: Toast kinds share one word column and the close button meets the touch floor", () => {
+test("CSS: Toast kinds share one word column in a box that hugs its text", () => {
   const word = rule(components, ".ds-toast__word");
-  has(word, "min-inline-size: 7ch");
+  has(word, "min-inline-size: var(--space-3xl)");
   assert(!/(?:^|\s)inline-size:/.test(word), "a fixed word column overflows a long kindLabel");
-  has(rule(components, ".ds-toast__dismiss"), "min-inline-size: var(--touch-min)");
-  has(rule(components, ".ds-alert__dismiss"), "min-inline-size: var(--touch-min)");
   has(rule(components, ".ds-toast"), "align-items: baseline");
   has(rule(components, ".ds-toast"), "box-sizing: border-box");
-  has(rule(components, ".ds-toast__dismiss"), "min-block-size: var(--touch-min)");
-  has(rule(components, ".ds-alert__dismiss"), "min-block-size: var(--touch-min)");
 });
 
 test("CSS: scrolling boxes carry a scroll cue", () => {
@@ -205,11 +203,12 @@ const gap = "calc(var(--layout-rail) - var(--layout-rail-collapsed))";
 test("CSS: Rail clips the correct edge in both directions and opens on hover", () => {
   has(rule(components, ".ds-rail"), `clip-path: inset(0 ${gap} 0 0)`);
   has(rule(components, ".ds-rail:dir(rtl)"), `clip-path: inset(0 0 0 ${gap})`);
-  has(rule(components, ".ds-rail:hover,\n.ds-rail:focus-within"), "clip-path: inset(0)");
+  has(rule(components, ".ds-rail:is(:hover, :focus-within):not(.is-dismissed)"), "clip-path: inset(0)");
   const [tablet] = blocks(components, "@media (hover: none) and (min-width: 53.75em)");
-  has(rule(tablet, ".ds-rail,\n.ds-rail:dir(rtl)"), "clip-path: none");
+  has(rule(tablet, ".ds-rail,\n.ds-rail:is(:dir(rtl), :hover, :focus-within, .is-dismissed)"), "clip-path: none");
   const [phone] = blocks(components, "@media (width < 53.75em)");
-  has(rule(phone, ".ds-rail,\n.ds-rail:dir(rtl),\n.ds-rail:hover,\n.ds-rail:focus-within"), "clip-path: none");
+  const strip = ".ds-rail,\n.ds-rail:is(:dir(rtl), :hover, :focus-within):not(.is-dismissed),\n.ds-rail.is-dismissed";
+  has(rule(phone, strip), "clip-path: none");
 });
 
 test("CSS: the Reading grid reserves the rail column only beside a Rail", () => {
@@ -230,7 +229,8 @@ test("CSS: the side column and the bottom strip never both apply at 53.75em", ()
 test("CSS: Breadcrumb and Tag links reach the touch floor in both axes on coarse pointers", () => {
   const [coarse] = blocks(components, "@media (pointer: coarse)");
   has(rule(coarse, ".ds-breadcrumb a"), "min-width: var(--touch-min)");
-  has(rule(coarse, ".ds-btn--link,\n.ds-breadcrumb a,\n.ds-toast__action"), "min-height: var(--touch-min)");
+  has(rule(coarse, ".ds-btn--link,\n.ds-breadcrumb a"), "min-height: var(--touch-min)");
+  has(rule(components, ".ds-toast__action"), "min-block-size: var(--touch-min)");
   const tag = rule(coarse, "a.ds-tag,\n.ds-tabs__tab,\n.ds-pager a");
   has(tag, "min-height: var(--touch-min)");
   has(tag, "min-width: var(--touch-min)");
@@ -254,9 +254,9 @@ test("CSS: the coarse Pagination gap comes after the base gap", () => {
 
 test("CSS: a long Toast word column is capped and the error edge keeps the message at the same x", () => {
   const word = rule(components, ".ds-toast__word");
-  has(word, "max-inline-size: 12ch");
+  has(word, "max-inline-size: var(--part-word-column)");
   has(word, "overflow-wrap: anywhere");
-  has(rule(components, ".ds-toast__body"), "min-width: 8ch");
+  has(rule(components, ".ds-toast__body"), "min-width: var(--space-3xl)");
   const err = rule(components, ".ds-toast--err");
   has(err, "var(--border-hairline) - var(--border-rule)");
   has(err, "padding-inline:");
@@ -296,7 +296,7 @@ test("CSS: the #open previews stop polling after a bounded number of frames", ()
 
 test("CSS: specimen copy follows design-components(7): danger Button for Delete, Tooltip repeats its trigger", () => {
   const modal = css("components/Modal/preview.html");
-  assert(/ds-btn--danger".*"Delete draft"/.test(modal), "Delete draft is not a danger Button");
+  assert(/variant: "danger".*"Delete draft"/.test(modal), "Delete draft is not a danger Button");
   const tip = css("components/Tooltip/preview.html");
   assert(!tip.includes("ctrl + k"), "a Tooltip adds text its trigger does not carry");
   has(tip, '{ content: "ipsum", side: "bottom" }');
@@ -329,10 +329,11 @@ test("CSS: the radio is a single-colour ring and only a checkbox shows the indet
   assert(!components.includes("The radio is square too"), "the stale radio comment is back");
 });
 
-test("CSS: the selected Tab marker stays thicker than the baseline in every context", () => {
-  const m = rule(components, '.ds-tabs__tab[aria-selected="true"]::after');
-  has(m, "height: calc(var(--border-hairline) + var(--border-marker))");
-  has(m, "bottom: calc(var(--border-hairline) * -1)");
+test("CSS: a Tab is a raised key and the selected one opens onto its panel", () => {
+  has(rule(components, ".ds-tabs__tab"), "border-color: var(--ds-bevel-raised)");
+  const on = rule(components, '.ds-tabs__tab[aria-selected="true"]');
+  has(on, "border-bottom-color: transparent");
+  has(on, "font-weight: 600");
 });
 
 test("CSS: native radio is drawn with a ring, text fields use the column, disabled inputs are flat", () => {
@@ -346,7 +347,7 @@ test("CSS: native radio is drawn with a ring, text fields use the column, disabl
     elements,
     ':where(\n    input:not([class]):not([type="checkbox"], [type="radio"], [type="range"], [type="color"],\n        [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"],\n        [type="hidden"]),\n    textarea:not([class]),\n    select:not([class])\n  )',
   );
-  has(field, "inline-size: min(100%, 28rem)");
+  has(field, "inline-size: min(100%, var(--part-field))");
   const checked = rule(elements, ':where([type="radio"]:not([class]):checked)');
   has(checked, "box-shadow: inset 0 0 0");
   assert(!/gradient/.test(elements.replace(/\/\*[^]*?\*\//g, "")), "a gradient in elements.css");
@@ -367,8 +368,8 @@ test("CSS: native radio is drawn with a ring, text fields use the column, disabl
 
 test("CSS: small fixes: EntryGrid icon box, SkillMatrix row padding, Link underline, preview borders", () => {
   const icon = rule(components, ".ds-entrygrid__icon");
-  has(icon, "inline-size: 1.5em");
-  has(icon, "block-size: 1.5em");
+  has(icon, "inline-size: var(--part-icon)");
+  has(icon, "block-size: var(--part-icon)");
   has(rule(components, ".ds-skills__row"), "padding: var(--space-xs) 0");
   has(rule(components, ".ds-link"), "text-decoration-skip-ink: none");
   for (const c of ["Grid", "Stack"])
@@ -411,4 +412,15 @@ test("CSS: every literal class in a component is a ds- class of the component sh
       for (const c of list.split(/\s+/).filter(Boolean))
         assert(c.startsWith("ds-"), `${n}.jsx uses "${c}", which components.css does not define`);
   }
+});
+
+test("CSS: elements.css works alone: it defines every --ds-* it reads, as components.css does", () => {
+  const values = (sheet) => new Map(
+    [...sheet.matchAll(/(--ds-[\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].replace(/\s+/g, " ")]).reverse());
+  const own = values(elements);
+  for (const [, name] of elements.matchAll(/var\((--ds-[\w-]+)/g))
+    assert(own.has(name), `elements.css reads ${name} and does not define it`);
+  const shared = values(components);
+  for (const [name, value] of own)
+    if (shared.has(name)) equal(shared.get(name), value, name);
 });

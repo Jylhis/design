@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  Keyboard focus: a dialog hands focus to its first field or safe action, dismissing an alert or a toast passes focus on, a loading button keeps it, and no container cuts a focus ring.
+time: 2026-12-25T06:00:01.000000000Z

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `tokens-import` writes a colour when other roles follow the edited role or share its primitive, keeps the claims and description of a contrast token, imports the overlay inks, breakpoints, focus ring and font stacks, reports every edit it does not write, gives the same result in any token order, and rejects a type value that is not a number.
+time: 2026-12-25T05:10:09.000000000Z

@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  A bare `<details>` draws its mark as a key in place of the native marker; `summary::before { content: none }` removes it.
+time: 2026-12-25T07:00:24.000000000Z

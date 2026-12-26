@@ -2,6 +2,23 @@ package jylhis
 
 import "charm.land/lipgloss/v2"
 
+// Dark reports whether the mode is a dark one, Field or FieldContrast.
+func (m Mode) Dark() bool { return m == Field || m == FieldContrast }
+
+// WithDark returns the light or the dark mode with the contrast of m.
+func (m Mode) WithDark(dark bool) Mode {
+	contrast := m == SheetContrast || m == FieldContrast
+	switch {
+	case dark && contrast:
+		return FieldContrast
+	case dark:
+		return Field
+	case contrast:
+		return SheetContrast
+	}
+	return Sheet
+}
+
 // Theme is the resolved, ready-to-use set of lipgloss styles for one mode.
 // Build one with NewTheme(mode) and pass it down through your model.
 type Theme struct {
@@ -68,7 +85,7 @@ func NewTheme(m Mode) Theme {
 		Bold(true).
 		PaddingLeft(1).
 		PaddingRight(1)
-	t.Subtle = lipgloss.NewStyle().Foreground(col(p.TextMuted)).Faint(true)
+	t.Subtle = lipgloss.NewStyle().Foreground(col(p.TextMuted))
 
 	// Accent
 	t.Accent = lipgloss.NewStyle().Foreground(col(p.Accent))

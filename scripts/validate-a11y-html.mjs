@@ -1,22 +1,16 @@
 // validate-a11y-html.mjs — static accessibility checks for the component
 // previews: img alt, labelled inputs, status-with-glyph; lang on full documents.
 // Usage: bun scripts/validate-a11y-html.mjs [-h | --help] [--version]
-import { elementProblems, statusColourWithoutGlyph, unlabelledButtons } from "./lib/a11y-scan.mjs";
-import { at, version } from "./lib/source.mjs";
+import { cli } from "./lib/cli.mjs";
+import { elementProblems, statusColourWithoutGlyph, stripUntilStable, unlabelledButtons } from "./lib/a11y-scan.mjs";
+import { at } from "./lib/source.mjs";
 const { readFileSync, readdirSync, statSync } = globalThis.process.getBuiltinModule("node:fs");
 const { join } = globalThis.process.getBuiltinModule("node:path");
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "validate-a11y-html.mjs — a11y checks on components/ HTML.\nUsage: bun scripts/validate-a11y-html.mjs [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
+cli({
+  script: "validate-a11y-html.mjs",
+  summary: "a11y checks on components/ HTML.",
+});
 
 const files = [];
 const collect = (dir) => {
@@ -44,8 +38,7 @@ for (const f of files) {
   // text is labelled by the host language (no for=/aria-* needed).
   const labelWraps = [...t.matchAll(/<label\b[^>]*>([\s\S]*?)<\/label>/g)].filter((m) => {
     const inner = m[1];
-    const text = inner
-      .replace(/<[^>]+>/g, "")
+    const text = stripUntilStable(inner, /<[^>]+>/g)
       .replace(/&[^;]+;/g, " ")
       .trim();
     return /<input\b/.test(inner) && text.length > 0;

@@ -10,6 +10,7 @@
 @define-color accent_bg_color       #163c6a;
 @define-color accent_fg_color       #f4efe4;
 @define-color accent_hover          #0f0e0c;
+@define-color focus_ring_color      #22201c;
 
 @define-color destructive_color     #22201c;
 @define-color destructive_bg_color  #22201c;
@@ -64,13 +65,30 @@
    Focus — design-components(7) Keyboard
    ──────────────────────────────────── */
 
-button:focus-visible,
-switch:focus-visible,
-checkbutton:focus-visible,
-radiobutton:focus-visible,
-textview:focus-visible {
-    outline: 2px solid @accent_color;
+button:focus,
+switch:focus,
+checkbutton:focus,
+radiobutton:focus,
+textview:focus {
+    outline: 2px solid @focus_ring_color;
     outline-offset: 2px;
+}
+
+/* Inside the row, so the focused row differs from a selected one */
+row:focus {
+    outline: 2px solid @focus_ring_color;
+    outline-offset: -2px;
+}
+
+/* GTK 4 only: a pointer press moves the focus without a ring. GTK 3 draws an outline for
+ * keyboard focus only. It drops this rule and logs one parser warning. */
+button:focus:not(:focus-visible),
+switch:focus:not(:focus-visible),
+checkbutton:focus:not(:focus-visible),
+radiobutton:focus:not(:focus-visible),
+textview:focus:not(:focus-visible),
+row:focus:not(:focus-visible) {
+    outline: none;
 }
 
 /* ────────────────────────────────────
@@ -87,17 +105,11 @@ list > row:selected,
     border-radius: 0;
 }
 
-row:selected:focus {
-    outline: none;
-    box-shadow: inset 3px 0 0 @accent_color;
-}
-
 /* ────────────────────────────────────
    Buttons — flatten, warm
    ──────────────────────────────────── */
 
 button {
-    border-radius: 4px;
     transition: background 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -115,6 +127,7 @@ button.suggested-action:hover {
 button.destructive-action {
     background: @destructive_color;
     color: @destructive_fg_color;
+    border: 1px solid transparent;
 }
 
 /* ────────────────────────────────────
@@ -130,13 +143,15 @@ entry {
    ──────────────────────────────────── */
 
 *:link,
-button.link {
+button.link,
+button:link > label {
     color: @accent_color;
-    text-decoration-color: alpha(@accent_color, 0.4);
+    text-decoration-color: @accent_color;
 }
 
 *:link:hover,
-button.link:hover {
+button.link:hover,
+button:link:hover > label {
     color: shade(@accent_color, 0.85);
 }
 
@@ -159,14 +174,13 @@ radio:checked {
    ──────────────────────────────────── */
 
 scrollbar slider {
-    background: alpha(@window_fg_color, 0.25);
-    border-radius: 3px;
+    background: @borders;
     min-width: 8px;
     min-height: 8px;
 }
 
 scrollbar slider:hover {
-    background: alpha(@window_fg_color, 0.45);
+    background: @window_fg_color;
 }
 
 /* ────────────────────────────────────
@@ -175,4 +189,14 @@ scrollbar slider:hover {
 
 .nautilus-pathbar {
     background-color: @sidebar_bg_color;
+}
+
+/* More contrast */
+button:focus,
+switch:focus,
+checkbutton:focus,
+radiobutton:focus,
+textview:focus,
+row:focus {
+    outline-width: 3px;
 }

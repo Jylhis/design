@@ -8,33 +8,29 @@ const blocks = [...components.matchAll(/(?:^|\n)([^{}\n][^{}]*)\{([^}]*)\}/g)].m
   sel: m[1].trim(),
   body: m[2],
 }));
-const em = (body) => {
-  const m = /inline-size:\s*([\d.]+)em/.exec(body);
-  return m ? +m[1] : null;
-};
+const size = (body) => /(?:^|\s)inline-size:\s*(1em|var\(--part-icon\));/.exec(body)?.[1];
 const sizing = new Map(
   blocks
-    .filter((b) => em(b.body) !== null && /ds-(icon|link__icon)\b/.test(b.sel))
-    .flatMap((b) => b.sel.split(",").map((x) => [x.trim(), em(b.body)])),
+    .filter((b) => size(b.body) && /ds-(icon|link__icon|mark__chevron)\b/.test(b.sel))
+    .flatMap((b) => b.sel.split(",").map((x) => [x.trim(), size(b.body)])),
 );
-const strokeRules = blocks.filter((b) => b.body.includes("vector-effect: non-scaling-stroke"));
+// .ds-icon--sized takes its size from the component, not from a rule of the stylesheet.
+const strokeRules = blocks.filter(
+  (b) => b.body.includes("vector-effect: non-scaling-stroke") && b.sel !== ".ds-icon--sized > *",
+);
 
-test("CSS: icons sized by CSS draw max(1.5px, size ratio) non-scaling strokes", () => {
+test("CSS: icons sized by CSS draw a non-scaling stroke in the ratio of their size, 1.5px at least", () => {
   assert(strokeRules.length, "no non-scaling-stroke rule for CSS-sized icons");
   const covered = new Set();
   for (const r of strokeRules) {
-    const w = /stroke-width:\s*max\(1\.5px,\s*([\d.]+)em\)/.exec(r.body);
-    assert(w, `${r.sel}: stroke-width is not max(1.5px, N em)`);
     for (const sel of r.sel.split(",").map((x) => x.trim())) {
       assert(sel.endsWith(":not([style]) > *"), `${sel} must target the shapes of an unsized icon`);
       const root = sel.replace(/:not\(\[style\]\) > \*$/, "");
       assert(sizing.has(root), `${root} has no rule in the stylesheet that sizes the icon`);
-      const want = (sizing.get(root) * 1.75) / 24;
-      assert(Math.abs(+w[1] - want) < 0.0005, `${root}: want ${want.toFixed(4)}em, got ${w[1]}em`);
+      const want = `max(var(--part-icon-stroke-min), ${sizing.get(root)} * var(--part-icon-stroke))`;
+      assert(r.body.includes(`stroke-width: ${want};`), `${sel}: stroke-width is not ${want}`);
       covered.add(root);
     }
   }
-  for (const [root, size] of sizing)
-    if (size <= 1.125 && root !== ".ds-icon")
-      assert(covered.has(root), `${root} sizes an icon below 21px but has no stroke rule`);
+  for (const root of sizing.keys()) assert(covered.has(root), `${root} sizes an icon but has no stroke rule`);
 });

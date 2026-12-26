@@ -1,5 +1,5 @@
 .\" Assisted-by: Claude Code:claude-sonnet-5-5
-.Dd December 12, 2026
+.Dd December 25, 2026
 .Dt DESIGN-VOICE 7
 .Os
 .Sh NAME
@@ -32,8 +32,9 @@ are not used.
 A
 .Ql Modal
 confirm button repeats the verb of its question.
-.Ql OK
-stays only for a single button message or when no verb fits.
+A message with a single button says
+.Ql Close
+or names its action.
 Menu items are sentence case commands led by a verb and kept to a few words, for example
 .Ql Copy link
 and
@@ -43,13 +44,17 @@ A button reads Stop when interrupting leaves a partial result or side effects, a
 the earlier state is restored.
 A download that keeps a half file says Stop, a closed form dialog says Cancel.
 .It
-.No Errors are errno style: Ql E404: no such page, see index(1) .
-The code line is the
-.Ql E404: ...
-line itself and takes no period.
+An error line has one form on every surface: a page, a field, a command and a notification.
+It is the glyph, the lowercase word
+.Ql error ,
+an optional errno style code, a colon and the message:
+.Ql ✗ error E404: no such page, see index(1) .
+Without a code it reads
+.Ql ✗ error: enter a date after 2026-01-01 .
+The error line takes no period.
 Sentences after it are plain words that state the problem, its likely cause and what the reader
-can do, and each takes its period, for example the code line
-.Ql E404: no such page
+can do, and each takes its period, for example the error line
+.Ql ✗ error E404: no such page
 followed on the next line by
 .Ql The link may be old. Try the index.
 .It
@@ -69,9 +74,18 @@ A complete sentence takes one: an empty state, help text or an alert body.
 Titles and button labels take no ending punctuation.
 .It
 Empty states are plain sentences, for example
-.Ql No drafts yet.
+.Ql \&No drafts yet.
 .It
-Labels and data headings are lowercase.
+Labels are lowercase.
+Use lowercase for navigation, breadcrumbs, tags, labels and subpage titles.
+Write the text itself in lowercase: the styles never change the case of a navigation label, so a proper noun can keep its own.
+.No The site name of a Ql Navbar
+.No is a brand and not a label: the style sets it in capitals.
+Use sentence case for headings and buttons.
+Keep the canonical case of proper nouns (NixOS, Emacs).
+A man-page label is lowercase too, with its section
+.Pq Ql notes(7) .
+Data headings are lowercase too.
 .It
 No exclamation marks, no marketing adjectives, keep it short.
 .It

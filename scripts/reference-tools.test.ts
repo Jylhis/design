@@ -7,12 +7,12 @@ import { markedPages } from "./lib/reference.mjs";
 
 const B = ".\\\" BEGIN GENERATED ";
 const E = ".\\\" END GENERATED ";
-const copy = ["design.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
+const copy = ["design.7", "design-maintenance.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
 
 test("a page with a generated block is a tracked page", () => {
   const tree = makeTree({ "other.7": `${B}z-scale\n${E}z-scale\n`, "plain.7": ".Dd x\n" }, copy);
   try {
-    expect(markedPages(tree)).toEqual(["design-terminal.7", "design.7", "other.7"]);
+    expect(markedPages(tree)).toEqual(["design-maintenance.7", "design-terminal.7", "design.7", "other.7"]);
   } finally {
     drop(tree);
   }

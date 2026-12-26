@@ -1,48 +1,35 @@
-# Jylhis Mako — GENERATED from tokens.json. Do not edit by hand.
+# Jylhis Light for Mako. GENERATED from the design tokens. Do not edit by hand.
 # ~/.config/mako/config
-# Notifications with the command-palette language: accent left-border,
-# monospace meta, sheet/field bg. Dismiss hint always visible.
+# The toast card of design-desktop(7) Notifications: a flat raised ground, a rule on four
+# sides, the app name as a mono label and the body in Fira Sans.
 
-font=IBM Plex Mono 11
-width=380
-height=120
+font=Fira Sans 11
+width=384
+height=160
 margin=12
 padding=14,16
-border-size=1
-border-radius=4
+border-size=2
+border-radius=2
+max-visible=5
 max-icon-size=32
 icon-path=/usr/share/icons/Adwaita
 
-# Default — sheet
-background-color=#f8f4ec
+background-color=#ffffff
 text-color=#22201c
-border-color=#5e574c
-progress-color=over #1a1814
+border-color=#22201c
+# The meter sits behind the text, so it takes the selection ground.
+progress-color=over #f0dfb8
 
-# Layout / animation
 layer=overlay
 anchor=top-right
 default-timeout=6000
 ignore-timeout=0
 
-format=<b>%s</b>\n%b\n<span foreground='#847c6e' font='IBM Plex Mono 9'>esc to dismiss · meta+n to focus</span>
+format=<span foreground='#8a5300' font='IBM Plex Mono 13px'>%a</span>\n<span weight='600'>%s</span>\n%b\n<span foreground='#5e574c' font='IBM Plex Mono 13px'>esc to dismiss · meta+n to focus</span>
 
-# Urgency levels — map to semantic family
-[urgency=low]
-border-color=#847c6e
-
-[urgency=normal]
-border-color=#5e574c
-
+# A critical notification names its state in a word, so the red border is not the only cue.
+# It stays until the user dismisses it.
 [urgency=critical]
-background-color=#ffffff
-text-color=#b80000
 border-color=#b80000
 default-timeout=0
-
-# Specific app rules
-[app-name=Emacs]
-border-color=#900076
-
-[category=mpd]
-border-color=#2d6d3d
+format=<span foreground='#b80000' font='IBM Plex Mono 13px'>critical</span> <span foreground='#8a5300' font='IBM Plex Mono 13px'>%a</span>\n<span weight='600'>%s</span>\n%b\n<span foreground='#5e574c' font='IBM Plex Mono 13px'>esc to dismiss · meta+n to focus</span>

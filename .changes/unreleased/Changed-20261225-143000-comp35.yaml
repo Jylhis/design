@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  Every size and ratio in `elements.css`, `colors_and_type.css` and `motion.css` comes from a token. Bare elements take the sizes of their component: a checked radio has a larger dot, a `kbd` is a little narrower, a `textarea` has the body line height, and a list indents by `--space-lg`.
+time: 2026-12-25T14:30:35.000000000Z

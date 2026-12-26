@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  `check-tokens` covers every custom-property family the system defines (type, z, radius, shadow, border, layout, transition, focus ring, halftone, syntax, density and breakpoints besides colour, font and space) and reports a `.ds-*` class that nothing defines. Prose no longer counts as a definition, `VAR()` counts as a use, a sheet imported from `@jylhis/design` counts as a source, and `--type-scale-*` always fails.
+time: 2026-12-25T05:10:08.000000000Z

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Popover` closes when focus leaves it, `Tooltip` is a manual popover that no dialog clips, and `Escape` closes only the top layer.
+time: 2026-12-25T06:00:04.000000000Z

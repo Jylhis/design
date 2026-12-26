@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  `just validate` checks the control heights of each density, the coarse-pointer target, the type floors, the focus ring width against `border.focus`, and that a surface leaves faster than it enters.
+time: 2026-12-25T05:10:04.000000000Z
