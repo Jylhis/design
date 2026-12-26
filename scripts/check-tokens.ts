@@ -185,7 +185,7 @@ function packaged(ref: string): string {
     if (name === path) return join(DESIGN, target);
     const stem = name.endsWith("*") ? name.slice(0, -1) : undefined;
     if (stem && path.startsWith(stem))
-      return join(DESIGN, target.replace("*", path.slice(stem.length)));
+      return join(DESIGN, target.replaceAll("*", () => path.slice(stem.length)));
   }
   return join(DESIGN, path);
 }

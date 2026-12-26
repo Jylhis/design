@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `check-tokens` fills every `*` of a package export target, and takes a `$` in the path as it is.
+time: 2026-12-26T04:00:00.000000000Z
