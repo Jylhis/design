@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  Everything that can be pressed is raised or underlined: close and dismiss buttons, `IndexButton`, the `Rail` strip button and disclosure marks are keys, and the links of `Navbar`, `Card`, `Cell`, `EntryGrid`, `Rows`, `IndexPanel`, `Rail` and `Menu` are underlined at rest.
+time: 2026-12-25T07:00:21.000000000Z

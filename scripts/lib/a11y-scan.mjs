@@ -1,10 +1,15 @@
 // a11y-scan.mjs — static readers for validate-a11y-html: icon-only buttons and
 // status colours that carry meaning without a glyph or word.
 
-const GLYPH = /[✓✗✕△▪⑂◦!]|\b(error|warning|ok|info|fail|success)\b/i;
+const GLYPH = /[✓✗✕!]|\b(error|warning|ok|info|fail|success)\b/i;
+// Strip until nothing changes: one pass of a tag regex can leave a tag that the
+// removal itself assembles (`<scr<a>ipt>`).
+export const stripUntilStable = (text, re, by = "") => {
+  for (let prev; prev !== text; ) [prev, text] = [text, text.replace(re, by)];
+  return text;
+};
 const visibleText = (html) =>
-  html
-    .replace(/<[^>]+>/g, "")
+  stripUntilStable(html, /<[^>]+>/g)
     .replace(/&[^;\s]+;/g, " ")
     .trim();
 
@@ -74,7 +79,7 @@ const blankComments = (code) => {
 };
 
 const withoutScriptComments = (text) =>
-  text.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (_, a, code, b) =>
+  text.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script\b[^>]*>)/gi, (_, a, code, b) =>
     a + blankComments(code) + b,
   );
 
@@ -177,7 +182,7 @@ const markupCue = (element) => hasCue(visibleText(element));
 const callCue = (call) => hasCue(call.children.join(" "));
 // A data object inside the props (a legend item) may carry its glyph beside the colour; a word
 // in a prop value is not a cue.
-const GLYPH_CHAR = /[✓✗✕△▪⑂◦]/;
+const GLYPH_CHAR = /[✓✗✕]/;
 
 export const statusColourWithoutGlyph = (text) => {
   const styleBlocks = [...text.matchAll(/<style\b[\s\S]*?<\/style>/gi)].map((m) => [
@@ -228,7 +233,7 @@ export const statusColourWithoutGlyph = (text) => {
     if (!scope || !hasCue(scope)) bad.push(text.slice(Math.max(0, m.index - 20), m.index + 40));
   }
   // A colour defined in a <style> block names no element: the whole file must carry a glyph.
-  if (inStyle && !markupCue(text.replace(/<style\b[\s\S]*?<\/style>/gi, "")))
+  if (inStyle && !markupCue(stripUntilStable(text, /<style\b[\s\S]*?<\/style\b[^>]*>/gi)))
     bad.push("<style> block");
   return bad;
 };

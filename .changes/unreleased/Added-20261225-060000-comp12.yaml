@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  Every component passes `className` and other attributes to its own element, and every word that a component writes is a prop, with `kindLabel`, `requiredLabel`, `regionLabel` and the labels of `BarChart` and `CvEntry` new.
+time: 2026-12-25T06:00:12.000000000Z

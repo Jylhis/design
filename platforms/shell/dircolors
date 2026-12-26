@@ -1,36 +1,39 @@
 # Jylhis LS_COLORS
-# Maps filetypes to ANSI 16-color slots, so the terminal theme sets the colours.
-# Generate with: dircolors -b platforms/shell/dircolors > ~/.dir_colors
-# Then in bash/zsh:  eval "$(dircolors -b ~/.dir_colors)"
+# Maps file types to the 16 ANSI slots, so the terminal theme sets the colours.
+# Install:  cp dircolors ~/.dir_colors
+# Then in bash or zsh:  eval "$(dircolors -b ~/.dir_colors)"
+#
+# No entry sets one slot on another: the slots keep their contrast against the terminal
+# background only. An entry that needs a ground uses reverse video (07), which puts the
+# background colour on the slot.
 
-# Term entries — apply to any 256-color or truecolor terminal.
+# Any terminal
 TERM *
 
-# Reset
 RESET 0
 
-# File types — ANSI slot numbers map to themes/jylhis.json (ansi array)
+# File types
 NORMAL 00
 FILE 00
-DIR 01;34           # Modus blue — tag / info
-LINK 00;36          # Modus cyan-cooler — type
+DIR 01;34
+LINK 00;36
 MULTIHARDLINK 00
-FIFO 40;33          # amber on bg-subtle
-SOCK 01;35          # plum
+FIFO 00;33
+SOCK 01;35
 DOOR 01;35
-BLK 40;33;01
-CHR 40;33;01
-ORPHAN 40;31;01     # broken link = error red
+BLK 01;33
+CHR 01;33
+ORPHAN 01;31        # broken link
 MISSING 00
-SETUID 37;41
-SETGID 30;43
-CAPABILITY 30;41
-STICKY_OTHER_WRITABLE 30;42
-OTHER_WRITABLE 34;42
-STICKY 37;44
-EXEC 01;32          # bold olive
+SETUID 07;31
+SETGID 07;33
+CAPABILITY 07;31
+STICKY_OTHER_WRITABLE 07;32
+OTHER_WRITABLE 04;32
+STICKY 07;34
+EXEC 01;32
 
-# Archives — plum family
+# Archives
 .tar    00;35
 .tgz    00;35
 .zip    00;35
@@ -41,7 +44,7 @@ EXEC 01;32          # bold olive
 .7z     00;35
 .rar    00;35
 
-# Images — muted teal
+# Images
 .jpg    00;36
 .jpeg   00;36
 .png    00;36
@@ -50,7 +53,7 @@ EXEC 01;32          # bold olive
 .svg    00;36
 .avif   00;36
 
-# Media — muted teal
+# Media
 .mp3    00;36
 .flac   00;36
 .wav    00;36
@@ -58,14 +61,14 @@ EXEC 01;32          # bold olive
 .webm   00;36
 .mkv    00;36
 
-# Docs — body (no color, just bold)
+# Documents: no colour, bold for markup
 .md     01
 .rst    01
 .txt    00
 .pdf    00;33
 .org    01
 
-# Code — keyword tone (ANSI 9 bright red ≈ bronze when brand-mapped)
+# Code
 .rs     00;33
 .go     00;33
 .c      00;33
@@ -89,16 +92,18 @@ EXEC 01;32          # bold olive
 .sh     00;32
 .bash   00;32
 .zsh    00;32
-.nix    00;34          # slate for config
+.nix    00;34
 
 # Build / lock / hidden
-.lock   00;90
-*cache  00;90
-.log    00;90
+.lock   00;37
+*cache  00;37
+.log    00;37
 
-# Emphasize by name
-*README*      01;33
-*LICENSE*     00;36
-*Makefile*    00;33
-*flake.nix*   01;34
-*flake.lock*  00;90
+# By name. dircolors matches the end of the name and has no other wildcard.
+*README       01;33
+*README.md    01;33
+*LICENSE      00;36
+*LICENSE.md   00;36
+*Makefile     00;33
+*flake.nix    01;34
+*flake.lock   00;37

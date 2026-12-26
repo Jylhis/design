@@ -6,7 +6,7 @@ import { markdownTable, renderBlocks } from "./lib/reference.mjs";
 import { load } from "./lib/source.mjs";
 
 const page = readFileSync(join(project, "design.7"), "utf8");
-const copy = ["design.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
+const copy = ["design.7", "design-maintenance.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
 const staleZ = page.replace(".It Ql --z-modal Ta 50", ".It Ql --z-modal Ta 51");
 
 test("markdownTable turns a column list into a table", () => {

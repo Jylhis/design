@@ -1,0 +1,4 @@
+kind: Removed
+body: |-
+  `typography.scale` and `typography.scaleAliases` from `tokens-data.js`: they indexed the removed `--type-scale-*` variables.
+time: 2026-12-25T05:10:15.000000000Z

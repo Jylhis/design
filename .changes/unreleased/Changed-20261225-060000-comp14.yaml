@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  Breaking: a submit button without a class is a plain key, not a primary one. Add `class="ds-btn ds-btn--primary"` to the one primary action of a page.
+time: 2026-12-25T06:00:14.000000000Z

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `BarChart` draws negative values left of zero, stretches for a value above `max`, names missing values and outlines every bar in ink.
+time: 2026-12-25T06:00:05.000000000Z

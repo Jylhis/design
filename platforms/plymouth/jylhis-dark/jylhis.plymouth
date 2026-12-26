@@ -1,9 +1,0 @@
-# Jylhis Dark. GENERATED from tokens/*.tokens.json. Do not edit by hand.
-[Plymouth Theme]
-Name=Jylhis Dark
-Description=Jylhis design system, dark mode. Text + spinner, no images.
-ModuleName=script
-
-[script]
-ImageDir=.
-ScriptFile=jylhis.script

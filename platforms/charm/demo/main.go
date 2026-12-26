@@ -98,11 +98,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case msg.String() == "ctrl+c" || msg.String() == "q":
 			return m, tea.Quit
 		case msg.String() == "ctrl+shift+l":
-			if m.theme.Mode == jylhis.Sheet {
-				m.theme = jylhis.NewTheme(jylhis.Field)
-			} else {
-				m.theme = jylhis.NewTheme(jylhis.Sheet)
-			}
+			m.theme = jylhis.NewTheme(m.theme.Mode.WithDark(!m.theme.Mode.Dark()))
 			m.list.Styles = jylhis.ListStyles(m.theme)
 			d := list.NewDefaultDelegate()
 			d.Styles = jylhis.DelegateStyles(m.theme)

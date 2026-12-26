@@ -1,4 +1,4 @@
-/** Colour mode helper. Writes `data-mode` and `style.colorScheme` on <html>; follows prefers-color-scheme until a choice is made. A page-set `data-mode` is kept until set() or toggle() is called. */
+/** Colour mode helper. Writes `data-mode` on <html>; follows prefers-color-scheme until a choice is made. A page-set `data-mode` is kept until set() or toggle() is called. */
 export declare const mode: {
   /** The mode in effect: "light" or "dark" */
   get(): "light" | "dark";

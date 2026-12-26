@@ -91,7 +91,7 @@ in
     gtk.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Add the Jylhis CSS for the chosen mode and contrast to the GTK 3 and GTK 4 user CSS.";
+      description = "Turn on the Home Manager `gtk` module and add the Jylhis CSS for the chosen mode and contrast to the GTK 3 and GTK 4 user CSS.";
     };
 
     starship.enable = lib.mkOption {
@@ -156,7 +156,9 @@ in
     # polarity is chosen by installing the matching generated file, not by
     # a runtime .dark block. Read from the themes derivation (generated
     # outputs are untracked).
+    # Home Manager writes the extra CSS only while its own gtk module is on.
     gtk = lib.mkIf cfg.gtk.enable {
+      enable = lib.mkDefault true;
       gtk3.extraCss = builtins.readFile "${themes}/share/jylhis/gtk/jylhis-${variant}.css";
       gtk4.extraCss = builtins.readFile "${themes}/share/jylhis/gtk/jylhis-${variant}.css";
     };

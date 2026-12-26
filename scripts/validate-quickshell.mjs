@@ -3,22 +3,42 @@
 // role and value per mode, no extra role, no hex literal outside the mode maps, and
 // the desktop, motion and density values (density aliases resolved per tier).
 import { readFileSync } from "node:fs";
+import { cli } from "./lib/cli.mjs";
 import { at, load } from "./lib/source.mjs";
-import { MODES } from "./lib/tokens.mjs";
-import { camel, colorMap, halftone, roleNames } from "./lib/quickshell.mjs";
+import { MODES, baseMode } from "./lib/tokens.mjs";
 
-if (process.argv.includes("--help") || process.argv.includes("-h")) {
-  console.log("validate-quickshell.mjs — check the values of platforms/quickshell/Tokens.qml.\nUsage: bun scripts/validate-quickshell.mjs [-h | --help] [--version]");
-  process.exit(0);
-}
-if (process.argv.includes("--version")) {
-  console.log(load().core.meta.version);
-  process.exit(0);
-}
+cli({
+  script: "validate-quickshell.mjs",
+  summary: "check the values of platforms/quickshell/Tokens.qml.",
+});
 
-const { theme } = load();
+const camel = (k) => k.replace(/-(\w)/g, (_, c) => c.toUpperCase());
+
+// The colours are read from the token files here, not through the emitter's model: a wrong value
+// in the emitter must not be compared with itself.
+const files = Object.fromEntries(
+  ["base", ...MODES].map((f) => [f, JSON.parse(readFileSync(at(`tokens/${f}.tokens.json`), "utf8"))]),
+);
+const PREFIX = { color: "", syntax: "syn-", status: "status-", chart: "chart-" };
+const valueOf = (mode, path) => {
+  for (const file of [mode, baseMode(mode), "base"]) {
+    const value = path.split(".").reduce((n, k) => n?.[k], files[file])?.$value;
+    if (value === undefined) continue;
+    const alias = typeof value === "string" ? /^\{(.+)\}$/.exec(value) : null;
+    return alias ? valueOf(mode, alias[1]) : value;
+  }
+  throw new Error(`validate-quickshell: ${path} has no value in ${mode}`);
+};
+const roles = Object.entries(PREFIX).flatMap(([group, prefix]) =>
+  Object.keys(files.light[group])
+    .filter((k) => !k.startsWith("$"))
+    .map((k) => [camel(prefix + k), `${group}.${k}`]),
+);
+const colours = (mode) =>
+  Object.fromEntries(roles.map(([role, path]) => [role, valueOf(mode, path).hex]));
+
 const qml = readFileSync(at("platforms/quickshell/Tokens.qml"), "utf8");
-const expected = roleNames(theme).sort();
+const expected = roles.map(([role]) => role).sort();
 const errors = [];
 
 const mapBody = (mode) => {
@@ -64,7 +84,7 @@ const compare = (label, got, want) => {
 const sorted = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a < b ? -1 : 1)));
 for (const mode of MODES) {
   const got = literal(camel(mode));
-  if (got) compare(`mode "${mode}" colours`, sorted(got), sorted(colorMap(theme, mode)));
+  if (got) compare(`mode "${mode}" colours`, sorted(got), sorted(colours(mode)));
 }
 
 const { core } = load();
@@ -101,9 +121,14 @@ for (const tier of ["default", "comfortable", "compact"]) {
 }
 compare("density", literal("density"), tiers);
 const field = literal("halftone");
-compare("halftone pitch", field?.pitch, num(core.texture.halftonePitch));
-compare("halftone dot radius", field?.dotRadius, num(core.texture.halftoneDotRadius));
-compare("halftone ink", field?.ink, halftone(core, theme).ink);
+const texture = (k) => valueOf("light", `texture.${k}`).value;
+compare("halftone pitch", field?.pitch, texture("halftone-pitch"));
+compare("halftone dot radius", field?.dotRadius, texture("halftone-dot-radius"));
+const ink = (mode) => {
+  const { hex, alpha } = valueOf(mode, "overlay.halftone-dot");
+  return { rgb: [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), alpha };
+};
+compare("halftone ink", field?.ink, Object.fromEntries(MODES.map((m) => [camel(m), ink(m)])));
 
 if (errors.length) {
   for (const e of errors) console.error(`validate-quickshell: ${e}`);

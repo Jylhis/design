@@ -35,6 +35,10 @@ in
   installPhase = ''
     runHook preInstall
     ${lib.concatMapStringsSep "\n" installLine files}
+    for f in $out/share/plymouth/themes/*/*.plymouth; do
+      [ -e "$f" ] || continue
+      substituteInPlace "$f" --replace-fail "=/usr/share/" "=$out/share/"
+    done
     runHook postInstall
   '';
 }

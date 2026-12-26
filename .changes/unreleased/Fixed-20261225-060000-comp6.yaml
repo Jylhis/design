@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Tabs` leaves modified arrow keys to the browser and accepts ids with spaces; `Pagination` reads a page given as text; `IndexPanel` and `Rail` leave modified clicks to the browser.
+time: 2026-12-25T06:00:06.000000000Z

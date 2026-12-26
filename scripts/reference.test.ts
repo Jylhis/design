@@ -12,7 +12,7 @@ import {
 import { load } from "./lib/source.mjs";
 
 const page = readFileSync(join(project, "design.7"), "utf8");
-const copy = ["design.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
+const copy = ["design.7", "design-maintenance.7", "design-terminal.7", "icons", "fonts/manifest.json", "platforms/_reference"];
 const B = ".\\\" BEGIN GENERATED ";
 const E = ".\\\" END GENERATED ";
 const swap = (text: string, from: string, to: string) => {

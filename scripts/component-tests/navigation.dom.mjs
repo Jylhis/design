@@ -53,6 +53,16 @@ const items = [
 const panel = (open, onClose = () => {}) =>
   h(IndexPanel, { open, onClose, items, footer: h("span", null, "foot"), id: "ix" });
 
+// The caller of a controlled panel: onClose sets `open` false.
+function Host({ onClosed, ...props }) {
+  const [open, setOpen] = React.useState(true);
+  const onClose = () => {
+    onClosed();
+    setOpen(false);
+  };
+  return h(IndexPanel, { items, ...props, open, onClose });
+}
+
 test("IndexPanel: closed holds nothing interactive", async () => {
   const { container } = await render(panel(false));
   const dlg = container.querySelector("dialog");
@@ -69,7 +79,7 @@ test("IndexPanel: clicking a row closes the dialog, calls onClose and onNavigate
     seen.push(href + "|" + it.href);
     e.preventDefault();
   };
-  const tree = h(IndexPanel, { open: true, onClose: () => closed++, items, onNavigate });
+  const tree = h(Host, { onClosed: () => closed++, onNavigate });
   const { container } = await render(tree);
   const dlg = container.querySelector("dialog");
   await act(() => dlg.querySelectorAll(".ds-index__row")[2].click());
@@ -90,11 +100,20 @@ test("IndexPanel: open is a modal dialog with rows and a footer", async () => {
 
 test("IndexPanel: Escape calls onClose once", async () => {
   let closed = 0;
-  const { container } = await render(panel(true, () => closed++));
+  const { container } = await render(h(Host, { onClosed: () => closed++ }));
   const dlg = container.querySelector("dialog");
   await key(dlg.querySelector(".ds-index__row"), "Escape");
   equal(closed, 1, "onClose calls");
   assert(!dlg.open, "still open");
+});
+
+test("IndexPanel: a parent that keeps `open` true opens the panel again, as Modal does", async () => {
+  let closed = 0;
+  const { container } = await render(panel(true, () => closed++));
+  const dlg = container.querySelector("dialog");
+  await key(dlg.querySelector(".ds-index__row"), "Escape");
+  equal(closed, 1, "onClose calls");
+  assert(dlg.open, "stays closed while open is true");
 });
 
 test("IndexPanel: arrows, Home and End move focus between rows", async () => {
@@ -201,7 +220,7 @@ test("Rail CSS: without hover the labels show at rest and the grid reserves the 
   const text = css("components/components.css");
   const [block] = blocks(text, "@media (hover: none) and (min-width: 53.75em)");
   has(rule(block, ".ds-rail__label"), "opacity: 1");
-  has(rule(block, ".ds-rail,\n.ds-rail:dir(rtl)"), "clip-path: none");
+  has(rule(block, ".ds-rail,\n.ds-rail:is(:dir(rtl), :hover, :focus-within, .is-dismissed)"), "clip-path: none");
   has(rule(block, ".ds-reading--rail,\n.ds-reading:has(.ds-rail)"), "[full-start] var(--layout-rail)");
 });
 

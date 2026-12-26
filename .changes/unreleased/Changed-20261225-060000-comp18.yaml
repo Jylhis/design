@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  A bare `blockquote` is indented and has no side stripe. Below 53.75em a `Sidenote` has a hairline above it in place of the stripe.
+time: 2026-12-25T06:00:18.000000000Z

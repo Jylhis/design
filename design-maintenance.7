@@ -1,0 +1,385 @@
+.\" Assisted-by: Claude Code
+.Dd December 25, 2026
+.Dt DESIGN-MAINTENANCE 7
+.Os
+.Sh NAME
+.Nm design-maintenance
+.Nd how the Jylhis design system is built, checked and changed
+.Sh DESCRIPTION
+This page is for a person who changes the Jylhis design system.
+It holds the token sources, the alias rule, the font build, the token guard and the steps of a
+token change.
+The contract that a consumer reads is
+.Xr design 7 .
+.Ss Sources
+.No The tokens are DTCG 2025.10 files in Pa tokens/ .
+.Pa jylhis.resolver.json
+.No names one set, Pa base.tokens.json
+.No (type styles, spacing, radius, border widths, layout, component parts, texture, density, motion, z-index,
+foreground pairs), and one modifier,
+.Ql theme ,
+with four contexts:
+.Ql light , dark , light-contrast
+and
+.Ql dark-contrast .
+A contrast context lists its mode file and then a sparse override,
+.Pa light-contrast.tokens.json
+or
+.Pa dark-contrast.tokens.json .
+.Ql resolutionOrder
+reads the set first and the modifier second.
+.Pp
+Each mode file starts with the
+.Ql palette
+group, the primitives: the inks of that mode, named by hue family and OKLCH lightness, for example
+.Ql palette.warm-24 .
+A primitive names an ink and never a role.
+Every colour role, chart colour and ANSI slot is a DTCG alias of a primitive or of another role.
+.Ql scrim
+is the one exception among the colour roles: a translucent literal that the primitive checks skip.
+The overlay inks are translucent literals too, in a group of their own.
+The mode files also hold the syntax, status and chart colours, the ANSI slots, the float shadow
+and the halftone ink.
+The Paper file carries the role descriptions.
+Each mode file carries the contrast claims of its own roles.
+.No Other data is under Ql $extensions["com.jylhis"] .
+.No The token files are written in the Ql JSON.stringify
+form, two-space indent and a final newline, so write
+.Ql 1
+and not
+.Ql 1.0 ;
+.Pa scripts/validate-tokens.mjs
+fails on any other form.
+.Pp
+.Pa scripts/generate.mjs
+.No reads the sources through Pa scripts/lib/tokens.mjs
+.No and writes Pa tokens.css , density.css , tokens-data.js
+and the platform files.
+It also rewrites the blocks between
+.Ql \&.\e" BEGIN GENERATED
+and
+.Ql \&.\e" END GENERATED
+markers in the manual pages: the aliases, the type, space and z
+scales, the icon list, the ANSI table and mapping, and the base16 mapping.
+Never edit between the markers; run
+.Ql just generate .
+Generated files are not committed, except the manual pages that hold generated blocks
+.Pq Pa design.7 , design-maintenance.7 No and Pa design-terminal.7 ,
+.Pa fonts.css ,
+.Pa platforms/charm/jylhis/palette.go ,
+the shadcn sheet, the GTK sheets and their template
+.Pa platforms/gtk/jylhis.css.in ,
+the Plymouth themes,
+.Pa platforms/quickshell/Tokens.qml
+and
+.Pa qmldir ,
+.Pa platforms/mako/config
+and
+.Pa platforms/waybar/style.css ,
+which consumers fetch from git.
+.Pa scripts/validate.mjs
+checks them against fresh output.
+.No The version is in both Pa package.json No and Pa project.nix ;
+.Pa scripts/validate.mjs
+fails when they differ.
+.Ss Aliases and ownership
+.No A token value can be a DTCG alias, for example Ql {color.text} .
+The resolver in
+.Pa scripts/lib/resolve.mjs
+.No and in Pa nix/palette.nix
+follows chains and rejects cycles.
+.Pp
+One hex has one primitive per context.
+A role holds no hex.
+A role that is an ink aliases its primitive, and a role that means the same colour as another role
+aliases that role.
+Two primitives in use in one context never hold one hex, and two that sit closer than OKLab 0.04 are
+a defect.
+The steps of a ramp (the grounds and the body inks) are the exception: they need 0.012 and a
+lightness step of at least 0.01.
+A primitive names its ramp in
+.Ql $extensions["com.jylhis"].ramp .
+This rule keeps the roles linked: a change to the primitive moves every alias.
+.Pp
+Roles that alias another role in one mode or both.
+The target is a role, or a primitive when it is a palette name:
+.\" BEGIN GENERATED aliases
+.Bl -column "xxxxxxxxxxxxxxxxxxxx" "xxxxxxxxxxxxxxxx" "xxxxxxxxxxxxxxx" -offset indent
+.It Sy Role Ta Sy Paper Ta Sy Amber
+.It Ql on-primary Ta Ql palette.gray-100 Ta Ql bg
+.It Ql link-underline-hover Ta Ql label Ta Ql primary-hi
+.It Ql focus-ring Ta Ql palette.warm-24 Ta Ql status-warn
+.It Ql accent Ta Ql link Ta Ql link
+.It Ql accent-hover Ta Ql text-heading Ta Ql text-heading
+.It Ql accent-subtle Ta Ql selection-bg Ta Ql selection-bg
+.It Ql cursor Ta Ql primary Ta Ql primary
+.It Ql border Ta Ql text-faint Ta Ql text-faint
+.It Ql border-strong Ta Ql text-muted Ta Ql palette.warm-60
+.It Ql bevel-face Ta Ql palette.warm-92 Ta Ql surface
+.It Ql bevel-hi Ta Ql surface-raised Ta Ql border
+.It Ql bevel-lo Ta Ql border Ta Ql palette.gray-0
+.It Ql destructive-face Ta Ql destructive Ta Ql bevel-face
+.It Ql syn-comment Ta Ql text-muted Ta Ql text-muted
+.It Ql chart-ink Ta Ql text Ta Ql text
+.El
+.\" END GENERATED aliases
+.Pp
+An ANSI slot follows the same rule: it aliases a role or a primitive.
+.Xr design-terminal 7
+lists the slots.
+Do not copy a hex from one role to another.
+Write an alias.
+.Pa scripts/validate-tokens.mjs
+fails on a broken alias, a role that does not end at a primitive and a duplicate or near-duplicate
+primitive.
+.Ss Font build
+.Pa fonts/jost-latin-500-normal.woff2
+is a static Jost 500 from nixpkgs for renderers that ignore variation axes, such as a
+build-time image renderer; it is not in the manifest and
+.Pa fonts.css
+never declares it.
+.Pa nix/webfonts.nix
+builds and writes
+.Pa fonts/manifest.json
+and the SIL Open Font License texts, with a checksum of each file in
+.Pa fonts/SHA256SUMS .
+.Pa scripts/validate.mjs
+fails when a file in
+.Pa fonts/
+does not match them.
+.Ql just fonts
+rebuilds and copies them.
+.Ql checks.fonts
+fails when
+.Pa fonts/
+differs from the build.
+.Pa fonts.css
+is generated from the manifest and includes every
+.Ql @font-face
+rule.
+The families, their weights and their use are in the Type section of
+.Xr design 7 .
+.Ss Token guard
+A consumer must not use a token the system does not define.
+.Pa scripts/check-tokens.ts
+scans CSS, Astro, HTML and JSX files and fails on each use of a design token that no definition
+provides.
+It covers every family the system defines:
+.Ql --color-* , --font-* , --type-* , --space-* , --radius , --border-* , --shadow-* ,
+.Ql --focus-ring* , --layout-* , --breakpoint-* , --z-* , --transition-* , --halftone-* ,
+.Ql --syntax-* , --density-* , --cell-h , --control-h
+and
+.Ql --touch-min .
+.Ql --type-scale-*
+is removed, so its use always fails.
+It also fails on a
+.Ql .ds-*
+class that no stylesheet of the system or of the scanned directories has and that no component
+renders.
+.Bd -literal -offset indent
+bun path/to/design/scripts/check-tokens.ts [--defs css] [--allow name=reason] dir ...
+.Ed
+.Pp
+A use is defined when one of these is true:
+.Bl -bullet -compact
+.It
+The generated
+.Pa tokens.css
+or
+.Pa density.css
+defines it.
+.It
+A stylesheet that the file imports or links defines it.
+.It
+The same file defines it earlier.
+A definition in a top-level rule or in markup holds to the end of the file.
+A definition in a nested block holds in that block only.
+A use before every definition is a failure.
+.El
+.Pp
+.Fl Fl defs
+adds a stylesheet of app-level aliases to the global set.
+.Fl Fl allow
+accepts one token everywhere and needs a reason.
+A consumer site runs the guard over its source directories as part of its own check.
+.Ql just test
+in this repository runs the guard's own tests.
+.Ss Changing a token
+Edit
+.Pa tokens/
+and nothing else.
+Obey the alias rule: a role holds no hex, so it aliases a primitive, or another role when it
+means the same colour.
+A new ink is a new primitive in the mode file; its name carries its family and lightness, so a
+value that moves lightness renames the primitive and every alias of it.
+Write the token files in the
+.Ql JSON.stringify
+form.
+Generated files are never edited by hand.
+.Bl -enum
+.It
+.No For the whole palette, edit the primitives in Pa tokens/
+.No and run Ql bun scripts/solve-palette.mjs .
+The solver keeps the hue of the roles listed in its claim table and moves the lightness of
+their primitive until the named ink on them reaches the contrast target.
+It keeps the chroma too, unless that lightness is out of the sRGB gamut: then it lowers the
+chroma until the colour fits.
+Amber
+.Ql selection-bg
+is solved this way.
+The solver follows the alias chain to the primitive.
+It refuses a chain with a role-to-role hop.
+A role that follows the solved role moves with it.
+It refuses a change to a primitive that another role holds itself; a primitive that already holds
+the target is not a change, so it passes.
+The primitive takes the name of its new colour, and so do the aliases of it.
+.It
+.No To apply edits from the artifact, run Ql just tokens-import Ar tokens.json
+.No on its Pa project/tokens.json .
+(Add
+.Fl -dry-run
+to
+.Pa scripts/tokens-import.mjs
+to check without writing.)
+The importer accepts the theme ids
+.Ql light,dark
+or
+.Ql paper,amber ,
+each optionally followed by their contrast ids, and token names with or without the
+.Ql color-
+prefix.
+It writes colours, the overlay inks, spacing, radius, border widths, layout, breakpoints, the focus
+ring, the control box, the halftone field, z-index, float shadow, font stacks and type styles.
+It never creates a role.
+A changed colour takes the first case that fits:
+.Bl -bullet -compact
+.It
+A token that holds a literal, such as an overlay ink, takes the new value.
+.It
+A role that aliases another role is reported, never written: change the role it follows.
+.It
+When a primitive of the context already holds the colour, the role is rebound to it.
+.It
+Otherwise the role gets a new primitive, named by its colour, and a primitive that no role holds
+any more is dropped.
+.El
+.Pp
+A role that follows a changed role, or a contrast variant that inherits it, moves along and is
+listed.
+The importer leaves two cases for a hand edit and reports them: a colour within the near-duplicate
+distance of a primitive that other roles still hold, and a name that another colour has.
+The order of the tokens in the file does not change the result.
+A line height that is not a number, a weight outside 100 to 900 or a font name with other
+characters than letters, digits, spaces and hyphens stops the import, and nothing is written.
+Derived tokens (the foregrounds,
+.Ql code-* ,
+.Ql syntax-tag ,
+.Ql scrim
+and the syntax weights) are compared with the tree and reported, never written.
+.Ql --dry-run
+reports the changes and writes nothing.
+.It
+.No The templates in Pa platforms/_reference/
+.No name roles as Ql {{token:role}}
+placeholders with the filters
+.Ql |bare
+(rrggbb) and
+.Ql |gpl
+(decimal RGB).
+One template fills all four contexts.
+.Ql {{base:role}}
+gives the colour of the light or dark mode without its contrast variant,
+.Ql {{dim:border.focus}}
+a length, time or count of
+.Pa tokens/base.tokens.json
+as a plain number, and
+.Ql {{slug}} , {{name}}
+and
+.Ql {{label}}
+the name of the context.
+The GTK template
+.Pa platforms/gtk/jylhis.css.in
+also uses
+.Ql {{shade}} .
+A palette change needs no retune.
+.Pa scripts/validate-tokens.mjs
+fails on a literal hex, an unknown role or a malformed placeholder.
+.Pa scripts/validate-platforms.mjs
+reads the colour pairs back from the filled files and fails on text below 4.5:1 (7:1 in a
+contrast variant) or a border, ring or cursor below 3:1.
+.It
+.No Run Ql just generate .
+.It
+.No Run Ql just validate .
+It fails on a broken contrast claim, a broken alias, a stale tracked target or a
+.Pa fonts/
+that does not match its checksums.
+Fix the value or the claim, knowingly.
+.It
+.No Run Ql just artifact
+and publish the folder it prints.
+The export names the themes Paper and Amber and replaces its own files.
+It writes the usage rules of this page and its companions as
+.Pa project/README.md ,
+the philosophy and the desktop as sections of their own, and
+.Pa project/tokens.css
+in the layout the artifact compiles, which design canvases and slide decks load.
+It keeps
+.Pa project/design-system.json ,
+the index that the artifact owns.
+The artifact keeps pictures as uploads, so the icons go to
+.Pa uploads/Icons/
+beside
+.Pa project/ ;
+upload the new ones and name them in the index.
+.El
+.Pp
+Add a token only when no existing one covers the use, in both modes.
+Say why in the commit.
+.Sh ENVIRONMENT
+.Bl -tag -width Ds
+.It Ev DESIGN_SKIP_MANDOC
+Set to
+.Ql 1
+to let
+.Pa scripts/validate-artifact-export.mjs
+skip the full artifact export and the README heading and table checks when
+.Xr mandoc 1
+is not on
+.Ev PATH .
+The script prints a
+.Ql SKIPPED
+line and exits 0.
+Without the variable a missing mandoc is an error.
+Inside a Nix build
+.Pq Ev NIX_BUILD_TOP No is set
+the variable is ignored and a missing mandoc is always an error.
+.El
+.Sh FILES
+.Bl -tag -width Ds -compact
+.It Pa tokens/
+the DTCG sources; see
+.Sx Sources .
+.It Pa scripts/
+generator, palette solver, importer, artifact exporter, validators, token guard.
+.Ql just previews Op Ar Component ...
+runs
+.Pa scripts/render-previews.sh ,
+which renders
+.Pa components/*/preview.html
+to PNGs cropped to the content height, desktop and phone side by side.
+It needs Bun, Chrome and
+.Xr magick 1 .
+.Fl m
+picks the contexts
+.Pq Ql light , dark , light-contrast , dark-contrast ,
+.Fl O
+the image directory; lowercase
+.Fl o
+is reserved for a format flag.
+.El
+.Sh SEE ALSO
+.Xr design 7 ,
+.Xr design-components 7 ,
+.Xr design-desktop 7 ,
+.Xr design-terminal 7

@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  `CvEntry` writes a range with the word "to" and gives no duration for bare years.
+time: 2026-12-25T06:00:08.000000000Z

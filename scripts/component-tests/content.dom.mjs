@@ -127,3 +127,12 @@ test("Navbar: a press outside closes the open menu, one inside does not", async 
   await settle();
   assert(!menu.open, "menu still open");
 });
+
+test("Table: a row key of 0 is kept, so sorting moves the row and does not reuse another", async () => {
+  const cols = [{ key: "a", label: "A" }];
+  const at = (keys) => h(Table, { columns: cols, rows: keys.map((key) => ({ key, a: `r${key}` })) });
+  const view = await render(at([1, 0]));
+  const zero = view.container.querySelectorAll("tbody tr")[1];
+  await view.rerender(at([0, 1]));
+  equal(view.container.querySelectorAll("tbody tr")[0] === zero, true, "same row element");
+});

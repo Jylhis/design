@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  The npm package exports the mode, contrast and density helper as `@jylhis/design/runtime`, and declares React 18 or later as an optional peer dependency.
+time: 2026-12-25T05:10:13.000000000Z

@@ -7,7 +7,7 @@ let
   project = import ./project.nix;
 
   # Generated outputs excluded: they live in derivations (nix/generated.nix),
-  # and tests.generated asserts none of them are committed.
+  # and scripts/validate.mjs fails when git tracks one that it does not list.
   generatedFiles = import ./nix/generated-files.nix;
 
   src = lib.cleanSourceWith {
@@ -45,6 +45,7 @@ let
         pkgs.git
         pkgs.jq
         pkgs.mandoc
+        pkgs.python3
       ];
       dontBuild = true;
       doCheck = true;
@@ -62,17 +63,13 @@ in
     inherit (webfonts) pins;
 
     tests = {
-      # Determinism gate: two runs from the token sources must agree
-      # byte-for-byte, and no generated output may be committed (generated
-      # files live in derivations now — see nix/generated.nix).
+      # Determinism gate: two runs from the token sources must agree byte-for-byte.
+      # A committed generated file is caught by scripts/validate.mjs, which asks git;
+      # src leaves those files out, so a test on them here could not fail.
       generated = runBun "generated" ''
         bun scripts/generate.mjs --out "$TMP/a" > /dev/null
         bun scripts/generate.mjs --out "$TMP/b" > /dev/null
         diff -r "$TMP/a" "$TMP/b"
-        test ! -e tokens.css && test ! -e platforms/ghostty/jylhis-light || {
-          echo "generated files must not be committed"
-          exit 1
-        }
       '';
       # The whole committed fonts/ directory must equal the build.
       fonts = pkgs.testers.testEqualContents {
@@ -103,6 +100,47 @@ in
           done
           touch $out
         '';
+      # The Go module compiles, and its styles keep the contrast floors in every mode.
+      charm = pkgs.buildGoModule {
+        pname = "${project.meta.name}-charm";
+        inherit ((pkgs.lib.importJSON ./package.json)) version;
+        src = ./platforms/charm;
+        vendorHash = "sha256-g76/mjDSwQG0p9GXnLASNKzaYnlPOLR3rpqsDJFJ3c8=";
+      };
+      # The tools that read the theme files parse them. Each one prints its complaint and
+      # exits 0, so the output has to be empty.
+      parsers =
+        let
+          themes = pkgs.callPackage ./nix/themes.nix { };
+        in
+        pkgs.runCommand "${project.meta.name}-parsers"
+          {
+            nativeBuildInputs = [
+              pkgs.coreutils
+              pkgs.rofi
+              pkgs.starship
+            ];
+          }
+          ''
+            export HOME=$TMPDIR TERM=xterm-256color
+            share=${themes}/share
+            quiet() { if [ -s "$1" ]; then cat "$1"; exit 1; fi; }
+            for v in ${toString (import ./nix/variants.nix)}; do
+              rofi -theme "$share/jylhis/rofi/jylhis-$v.rasi" -dump-theme > "$TMPDIR/theme" 2> "$TMPDIR/err"
+              quiet "$TMPDIR/err"
+              grep -q "640px" "$TMPDIR/theme"
+              plymouth=$share/plymouth/themes/jylhis-$v/jylhis-$v.plymouth
+              test -f "$(sed -n 's/^ScriptFile=//p' "$plymouth")"
+              test -d "$(sed -n 's/^ImageDir=//p' "$plymouth")"
+            done
+            dircolors -b "$share/jylhis/shell/dircolors" > /dev/null 2> "$TMPDIR/err"
+            quiet "$TMPDIR/err"
+            STARSHIP_CONFIG=$share/jylhis/shell/starship.toml \
+              starship prompt --status 1 > "$TMPDIR/prompt" 2> "$TMPDIR/err"
+            quiet "$TMPDIR/err"
+            grep -q "✗ 1" "$TMPDIR/prompt"
+            touch $out
+          '';
       # nix/palette.nix (what Nix consumers read) gives the same hexes as the JS reader.
       palette =
         let

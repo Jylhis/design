@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `validate-quickshell` reads its expected colours from the token files instead of the emitter, `validate-cli-conventions` runs the TypeScript and Python scripts too and probes an unknown option, and the artifact sample is built from the tokens.
+time: 2026-12-25T05:10:12.000000000Z

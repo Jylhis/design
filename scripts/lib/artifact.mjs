@@ -71,8 +71,6 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
     if (fg) return `Text on a ${fg[1]} fill, contrast-guaranteed.`;
     const chart = theme.chart?.[base];
     if (chart) return sentence(chart.notes ?? "");
-    const ramp = /^(.+)-([1-7])$/.exec(base);
-    if (ramp) return `Ramp step ${ramp[2]} of 7 for ${ramp[1]}. Use the semantic role, not the step.`;
     const role = base.replace(/^syntax-/, "syn-");
     const e = theme.palette[role] ?? theme.syntax[role] ?? theme.status[role];
     return sentence(e?.notes ?? e?.modus ?? "");
@@ -107,10 +105,7 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
     if (name.startsWith("color-")) {
       colors.push({ name, value: values(name), usage: roleNote(name) });
     } else if (name.startsWith("shadow-")) {
-      const usage = {
-        "shadow-raised": "Resting depth: cards, plates, alerts, callouts, code and terminal blocks.",
-        "shadow-keycap": "Buttons only: lit top edge, shaded bottom band, raised drop. Pressing removes it.",
-      }[name] ?? "Only for objects that leave the flow: modals, sheets, popovers, toasts.";
+      const usage = "Only for objects that leave the flow: modals, sheets, popovers, toasts.";
       shadow.push({ name, value: values(name), usage });
     } else if (!/^(space|radius|font|transition|cell|control|touch)-/.test(name) && !/var\(/.test(value)) {
       const fam = family(name);
@@ -132,7 +127,7 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
     "3xl": "Page-level separation.",
   };
   const RADIUS = {
-    none: "Rules, table cells, the halftone field.",
+    none: "Only a corner where a surface meets the bar rule.",
     default: "Everything with corners: buttons, fields, panels, tags, bars. The only corner in the system.",
   };
   const radius = Object.keys(RADIUS).map((k) => ({
@@ -157,6 +152,7 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
   const spacing0 = (v) => (parseFloat(v) === 0 ? "0" : v);
   const USAGE = {
     display: "Page title, once per page.",
+    statement: "One opening sentence on a page, set in capitals by .ds-statement. Fluid: the size is the minimum.",
     h1: "Section headings.",
     h2: "Panel and sub-section headings.",
     h3: "Minor headings, one step above h4.",
@@ -169,15 +165,24 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
     data: "Tables, dates, readouts. Dense: line-height 1.3.",
     label: "Table heads and small labels, lowercase. Floor size.",
     code: "Code blocks and inline code.",
+    lede: "Opening paragraph of an article in the reading serif, italic by .ds-lede. Fluid: the size is the minimum.",
+    prose: "Long-form reading in the serif. Fluid: the size is the minimum.",
+    "prose-h1": "h1 inside .ds-prose: the reading serif, light.",
+    "prose-h2": "h2 inside .ds-prose: the reading serif in italic.",
+    "prose-h3": "h3 inside .ds-prose: the reading serif at weight 500.",
   };
+  // The italic the .ds-lede and .ds-prose classes add; the token holds no style.
+  const ITALIC = new Set(["lede", "prose-h2"]);
   const style = (name) => {
     const { fontSize, lineHeight, fontWeight, letterSpacing } = T.styles[name];
     const ls = letterSpacing ? { letterSpacing: spacing0(letterSpacing) } : {};
-    return { name, fontSize, lineHeight, fontWeight, ...ls, usage: USAGE[name] };
+    const it = ITALIC.has(name) ? { fontStyle: "italic" } : {};
+    return { name, fontSize, lineHeight, fontWeight, ...ls, ...it, usage: USAGE[name] };
   };
   const GROUPS = [
-    ["Display", "display", ["display", "h1", "h2", "h3", "h4"]],
+    ["Display", "display", ["display", "statement", "h1", "h2", "h3", "h4"]],
     ["Text", "body", ["lead", "body", "ui", "ui-strong", "small"]],
+    ["Prose", "prose", ["lede", "prose", "prose-h1", "prose-h2", "prose-h3"]],
     ["Data", "mono", ["data", "label", "code"]],
   ];
   const type = {
@@ -188,7 +193,7 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
       style: fontStyle,
       ...(unicodeRange ? { unicodeRange } : {}),
     })),
-    families: Object.fromEntries(["display", "body", "mono", "numeric"].map((k) => [k, light.get(`font-${k}`)])),
+    families: Object.fromEntries(["display", "body", "prose", "mono", "numeric"].map((k) => [k, light.get(`font-${k}`)])),
     groups: GROUPS.map(([name, family, names]) => ({ name, family, styles: names.map(style) })),
   };
   const tokens = {
@@ -204,4 +209,94 @@ export const buildTokens = ({ core, theme, fonts: FONTS, sha, date, base = {} })
     ...Object.fromEntries(Object.entries(other).map(([k, v]) => [k, { tokens: v }])),
   };
   return tokens;
+};
+
+// The artifact's project/tokens.css, laid out as the Design System page compiles it
+// from tokens.json: the page reads it as its own only while line 1 ends with
+// "generated from tokens.json */". Design canvases and slide decks load this file.
+// `base` is the system's generated tokens.css. It goes in whole, in a cascade layer,
+// so consumers of the bundle get what the system's stylesheet gives them: the
+// --type-* properties, data-mode and data-contrast on <html> or a subtree, the OS
+// preferences, the structural contrast rules and Paper in print. The page's own
+// switch, data-theme, sits unlayered on top for screens only, so it wins over any
+// of those and print stays Paper.
+export const artifactTokensCss = (tokens, title, { base = "" } = {}) => {
+  const themes = tokens.color.themes.map((t) => t.id);
+  const css = (v) => String(v).replace(/^\{([^}]+)\}$/, "var(--$1)");
+  const perTheme = (list, id) =>
+    list.flatMap((t) => {
+      const v = typeof t.value === "string" ? (id === themes[0] ? t.value : undefined) : t.value[id];
+      return v === undefined ? [] : [`  --${t.name}: ${css(v)};`];
+    });
+  const themed = [...tokens.color.tokens, ...(tokens.shadow?.tokens ?? [])];
+  const names = new Set(themed.map((t) => `--${t.name}`));
+  const block = (sel, lines) => `${sel} {\n${lines.join("\n")}\n}`;
+  const out = [`/* ${title} — generated from tokens.json */`];
+  const plain = Object.entries(tokens)
+    .filter(([k, v]) => !["color", "shadow", "type", "meta"].includes(k) && Array.isArray(v?.tokens))
+    .flatMap(([, v]) => v.tokens.map((t) => `  --${t.name}: ${t.value};`));
+  const fams = Object.entries(tokens.type.families).map(([k, v]) => `  --font-${k}: ${v};`);
+  out.push(`@layer ds.tokens {\n${block(":root", [...plain, ...fams])}\n\n${base.trim()}\n}`);
+  // More contrast is structure as well as colour: the base's non-colour declarations
+  // and rules for :root[data-contrast="more"] apply to the contrast themes too.
+  const more = base.match(/^:root\[data-contrast="more"\] \{\n([\s\S]*?)\n\}/m)?.[1] ?? "";
+  const structure = more.split("\n").filter((l) => /^\s*--[\w-]+:/.test(l) && !names.has(l.trim().split(":")[0]));
+  const rules = [...base.matchAll(/^:root\[data-contrast="more"\] (\S.*\})$/gm)].map((m) => m[1]);
+  const screen = themes.map((id) =>
+    block(`[data-theme="${id}"]`, [
+      // Native controls and scrollbars follow the palette, as each mode sets them.
+      `  color-scheme: ${/^dark/.test(id) ? "dark" : "light"};`,
+      ...perTheme(themed, id),
+      ...(/-contrast$/.test(id) ? structure : []),
+    ]),
+  );
+  for (const r of rules) screen.push(`[data-theme$="-contrast"] ${r}`);
+  out.push(`@media screen {\n${screen.join("\n\n")}\n}`);
+  for (const g of tokens.type.groups)
+    for (const s of g.styles) {
+      const decl = [
+        `  font-family: var(--font-${s.family ?? g.family});`,
+        `  font-size: ${s.fontSize};`,
+        `  line-height: ${s.lineHeight};`,
+        `  font-weight: ${s.fontWeight};`,
+        ...(s.letterSpacing ? [`  letter-spacing: ${s.letterSpacing};`] : []),
+        ...(s.fontStyle ? [`  font-style: ${s.fontStyle};`] : []),
+      ];
+      out.push(block(`.${s.name}`, decl));
+    }
+  for (const f of tokens.type.fonts)
+    out.push(
+      block("@font-face", [
+        `  font-family: "${f.family}";`,
+        `  src: url("${f.file}") format("woff2");`,
+        `  font-weight: ${f.weight};`,
+        `  font-style: ${f.style};`,
+        "  font-display: swap;",
+        ...(f.unicodeRange ? [`  unicode-range: ${f.unicodeRange};`] : []),
+      ]),
+    );
+  return out.join("\n\n") + "\n";
+};
+
+// A page rendered by mandoc -Tmarkdown, cut to what a consumer of the artifact needs:
+// the DESCRIPTION body under `title` (no title: no heading), without the subsections
+// named in `drop`. The header and footer lines, NAME, ENVIRONMENT, FILES, EXAMPLES and
+// SEE ALSO are maintainer detail; they stay in the manual.
+export const consumerSection = (md, { title, drop = [] } = {}) => {
+  const lines = md.split("\n");
+  const start = lines.indexOf("# DESCRIPTION");
+  if (start === -1) throw new Error(`no DESCRIPTION section${title ? ` in ${title}` : ""}`);
+  let end = lines.findIndex((l, i) => i > start && /^# /.test(l));
+  if (end === -1) end = lines.length;
+  const body = [];
+  let skip = false;
+  for (const l of lines.slice(start + 1, end)) {
+    if (/^## /.test(l)) skip = drop.includes(l.slice(3).trim());
+    if (!skip) body.push(l);
+  }
+  // A page whose first subsection repeats its title ("Voice" in design-voice.7) loses that heading.
+  const first = body.findIndex((l) => /^## /.test(l));
+  if (title && first !== -1 && body[first] === `## ${title}`) body.splice(first, 1);
+  const text = body.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return title ? `# ${title}\n\n${text}` : text;
 };

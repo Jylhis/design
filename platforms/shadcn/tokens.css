@@ -3,7 +3,7 @@
  *
  * The Jylhis theme on the shadcn/ui token names, as bare HSL triplets for
  * Tailwind (hsl(var(--token) / <alpha-value>)). Self-contained: pair it with
- * fonts.css + fonts/. Paper (light) is :root; Black (dark) is .dark and
+ * fonts.css + fonts/. Paper (light) is :root; Amber (dark) is .dark and
  * [data-mode="dark"]. With neither a mode class nor data-mode, the page
  * follows the OS (prefers-color-scheme). Print is always light. See design(7).
  */
@@ -81,7 +81,7 @@
   }
 }
 
-/* Black (dark) */
+/* Amber (dark) */
 .dark,
 [data-mode="dark"] {
   color-scheme: dark;
@@ -101,7 +101,7 @@
   --muted-foreground: 37.1 10.2% 59.8%;
   --accent: 36.9 28.9% 17.6%;
   --accent-foreground: 38.2 40.7% 94.7%;
-  --destructive: 5.8 100% 67.6%;
+  --destructive: 330 100% 71.4%;
   --destructive-foreground: 0 0% 4.3%;
   --border: 35 11.1% 42.4%;
   --input: 36.9 10.4% 49%;
@@ -187,7 +187,7 @@
   --scrim-alpha: 0.42;
 }
 
-/* Black (dark) when the page sets no mode and the OS prefers dark */
+/* Amber (dark) when the page sets no mode and the OS prefers dark */
 @media (prefers-color-scheme: dark) {
   :root:not([data-mode]):not(.light):not(.dark) {
     color-scheme: dark;
@@ -207,7 +207,7 @@
     --muted-foreground: 37.1 10.2% 59.8%;
     --accent: 36.9 28.9% 17.6%;
     --accent-foreground: 38.2 40.7% 94.7%;
-    --destructive: 5.8 100% 67.6%;
+    --destructive: 330 100% 71.4%;
     --destructive-foreground: 0 0% 4.3%;
     --border: 35 11.1% 42.4%;
     --input: 36.9 10.4% 49%;
@@ -320,7 +320,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -370,7 +370,7 @@
   --muted-foreground: 37.9 18.8% 80.2%;
   --accent: 36.9 28.9% 17.6%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
+  --destructive: 329.1 100% 80.6%;
   --destructive-foreground: 0 0% 4.3%;
   --border: 37.1 10.2% 59.8%;
   --input: 37.9 18.8% 80.2%;
@@ -426,7 +426,7 @@
   --muted-foreground: 37.9 18.8% 80.2%;
   --accent: 36.9 28.9% 17.6%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
+  --destructive: 329.1 100% 80.6%;
   --destructive-foreground: 0 0% 4.3%;
   --border: 37.1 10.2% 59.8%;
   --input: 37.9 18.8% 80.2%;
@@ -464,63 +464,7 @@
   --focus-ring-width: 3px;
 }
 }
-@media screen {
-:root[data-contrast="more"] [data-mode="dark"], :root[data-contrast="more"] .dark {
-  /* shadcn semantic */
-  --background: 0 0% 0%;
-  --foreground: 0 0% 100%;
-  --card: 34.3 15.6% 8.8%;
-  --card-foreground: 0 0% 100%;
-  --popover: 34.3 15.6% 8.8%;
-  --popover-foreground: 0 0% 100%;
-  --primary: 215.2 100% 82.9%;
-  --primary-foreground: 0 0% 0%;
-  --primary-hover: 0 0% 100%;
-  --secondary: 30 11.1% 7.1%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 0 0% 4.3%;
-  --muted-foreground: 37.9 18.8% 80.2%;
-  --accent: 36.9 28.9% 17.6%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
-  --destructive-foreground: 0 0% 4.3%;
-  --border: 37.1 10.2% 59.8%;
-  --input: 37.9 18.8% 80.2%;
-  --ring: 50.1 100% 68%;
-  /* Jylhis extensions */
-  --heading: 0 0% 100%;
-  --faint: 37.1 10.2% 59.8%;
-  --border-strong: 37.9 18.8% 80.2%;
-  --scrim: 0 0% 2%;
-  --signal: 33.5 100% 57.8%;
-  --signal-foreground: 0 0% 4.3%;
-  --brand: 215.2 100% 82.9%;
-  --decorator: 37.9 18.8% 80.2%;
-  --contour: 37.9 18.8% 80.2%;
-  /* status */
-  --status-err: 6 100% 74.5%;
-  --status-err-bg: 7.5 34.8% 9%;
-  --status-warn: 50.1 100% 68%;
-  --status-warn-bg: 48 47.6% 8.2%;
-  --status-ok: 128.3 51.2% 75.1%;
-  --status-ok-bg: 127.5 17.4% 9%;
-  --status-info: 170.2 61.2% 68.6%;
-  --status-info-bg: 170 28.6% 8.2%;
-  /* charts */
-  --chart-1: 358.1 75.1% 59%;
-  --chart-2: 219.7 82.2% 64.7%;
-  --chart-3: 45.2 88.2% 56.9%;
-  --chart-4: 120 29.6% 51.6%;
-  --chart-5: 33 45.7% 61%;
-  --scrim-alpha: 0.6;
-  --border-hairline: 2px;
-  --border-rule: 2px;
-  --border-bevel: 2px;
-  --border-focus: 3px;
-  --focus-ring-width: 3px;
-}
-}
-:root[data-contrast="more"] [data-mode="light"], :root[data-contrast="more"] .light {
+:root[data-contrast="more"] [data-mode="dark"], :root[data-contrast="more"] .dark, :root[data-contrast="more"] [data-mode="light"], :root[data-contrast="more"] .light {
   /* shadcn semantic */
   --background: 41.2 42.1% 92.5%;
   --foreground: 40 11.1% 5.3%;
@@ -544,7 +488,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -574,6 +518,62 @@
   --border-focus: 3px;
   --focus-ring-width: 3px;
 }
+@media screen {
+:root[data-contrast="more"] [data-mode="dark"], :root[data-contrast="more"] .dark {
+  /* shadcn semantic */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 34.3 15.6% 8.8%;
+  --card-foreground: 0 0% 100%;
+  --popover: 34.3 15.6% 8.8%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 215.2 100% 82.9%;
+  --primary-foreground: 0 0% 0%;
+  --primary-hover: 0 0% 100%;
+  --secondary: 30 11.1% 7.1%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 4.3%;
+  --muted-foreground: 37.9 18.8% 80.2%;
+  --accent: 36.9 28.9% 17.6%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 329.1 100% 80.6%;
+  --destructive-foreground: 0 0% 4.3%;
+  --border: 37.1 10.2% 59.8%;
+  --input: 37.9 18.8% 80.2%;
+  --ring: 50.1 100% 68%;
+  /* Jylhis extensions */
+  --heading: 0 0% 100%;
+  --faint: 37.1 10.2% 59.8%;
+  --border-strong: 37.9 18.8% 80.2%;
+  --scrim: 0 0% 2%;
+  --signal: 33.5 100% 57.8%;
+  --signal-foreground: 0 0% 4.3%;
+  --brand: 215.2 100% 82.9%;
+  --decorator: 37.9 18.8% 80.2%;
+  --contour: 37.9 18.8% 80.2%;
+  /* status */
+  --status-err: 6 100% 74.5%;
+  --status-err-bg: 7.5 34.8% 9%;
+  --status-warn: 50.1 100% 68%;
+  --status-warn-bg: 48 47.6% 8.2%;
+  --status-ok: 128.3 51.2% 75.1%;
+  --status-ok-bg: 127.5 17.4% 9%;
+  --status-info: 170.2 61.2% 68.6%;
+  --status-info-bg: 170 28.6% 8.2%;
+  /* charts */
+  --chart-1: 358.1 75.1% 59%;
+  --chart-2: 219.7 82.2% 64.7%;
+  --chart-3: 45.2 88.2% 56.9%;
+  --chart-4: 120 29.6% 51.6%;
+  --chart-5: 33 45.7% 61%;
+  --scrim-alpha: 0.6;
+  --border-hairline: 2px;
+  --border-rule: 2px;
+  --border-bevel: 2px;
+  --border-focus: 3px;
+  --focus-ring-width: 3px;
+}
+}
 @media print {
 :root[data-contrast="more"]:not([data-mode]):not(.light):not(.dark) {
   /* shadcn semantic */
@@ -599,7 +599,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -655,7 +655,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -705,7 +705,7 @@
   --muted-foreground: 37.9 18.8% 80.2%;
   --accent: 36.9 28.9% 17.6%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
+  --destructive: 329.1 100% 80.6%;
   --destructive-foreground: 0 0% 4.3%;
   --border: 37.1 10.2% 59.8%;
   --input: 37.9 18.8% 80.2%;
@@ -761,7 +761,7 @@
   --muted-foreground: 37.9 18.8% 80.2%;
   --accent: 36.9 28.9% 17.6%;
   --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
+  --destructive: 329.1 100% 80.6%;
   --destructive-foreground: 0 0% 4.3%;
   --border: 37.1 10.2% 59.8%;
   --input: 37.9 18.8% 80.2%;
@@ -799,63 +799,7 @@
   --focus-ring-width: 3px;
 }
 }
-@media screen {
-:root:not([data-contrast]) [data-mode="dark"], :root:not([data-contrast]) .dark {
-  /* shadcn semantic */
-  --background: 0 0% 0%;
-  --foreground: 0 0% 100%;
-  --card: 34.3 15.6% 8.8%;
-  --card-foreground: 0 0% 100%;
-  --popover: 34.3 15.6% 8.8%;
-  --popover-foreground: 0 0% 100%;
-  --primary: 215.2 100% 82.9%;
-  --primary-foreground: 0 0% 0%;
-  --primary-hover: 0 0% 100%;
-  --secondary: 30 11.1% 7.1%;
-  --secondary-foreground: 0 0% 100%;
-  --muted: 0 0% 4.3%;
-  --muted-foreground: 37.9 18.8% 80.2%;
-  --accent: 36.9 28.9% 17.6%;
-  --accent-foreground: 0 0% 100%;
-  --destructive: 6 100% 74.5%;
-  --destructive-foreground: 0 0% 4.3%;
-  --border: 37.1 10.2% 59.8%;
-  --input: 37.9 18.8% 80.2%;
-  --ring: 50.1 100% 68%;
-  /* Jylhis extensions */
-  --heading: 0 0% 100%;
-  --faint: 37.1 10.2% 59.8%;
-  --border-strong: 37.9 18.8% 80.2%;
-  --scrim: 0 0% 2%;
-  --signal: 33.5 100% 57.8%;
-  --signal-foreground: 0 0% 4.3%;
-  --brand: 215.2 100% 82.9%;
-  --decorator: 37.9 18.8% 80.2%;
-  --contour: 37.9 18.8% 80.2%;
-  /* status */
-  --status-err: 6 100% 74.5%;
-  --status-err-bg: 7.5 34.8% 9%;
-  --status-warn: 50.1 100% 68%;
-  --status-warn-bg: 48 47.6% 8.2%;
-  --status-ok: 128.3 51.2% 75.1%;
-  --status-ok-bg: 127.5 17.4% 9%;
-  --status-info: 170.2 61.2% 68.6%;
-  --status-info-bg: 170 28.6% 8.2%;
-  /* charts */
-  --chart-1: 358.1 75.1% 59%;
-  --chart-2: 219.7 82.2% 64.7%;
-  --chart-3: 45.2 88.2% 56.9%;
-  --chart-4: 120 29.6% 51.6%;
-  --chart-5: 33 45.7% 61%;
-  --scrim-alpha: 0.6;
-  --border-hairline: 2px;
-  --border-rule: 2px;
-  --border-bevel: 2px;
-  --border-focus: 3px;
-  --focus-ring-width: 3px;
-}
-}
-:root:not([data-contrast]) [data-mode="light"], :root:not([data-contrast]) .light {
+:root:not([data-contrast]) [data-mode="dark"], :root:not([data-contrast]) .dark, :root:not([data-contrast]) [data-mode="light"], :root:not([data-contrast]) .light {
   /* shadcn semantic */
   --background: 41.2 42.1% 92.5%;
   --foreground: 40 11.1% 5.3%;
@@ -879,7 +823,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -908,6 +852,62 @@
   --border-bevel: 2px;
   --border-focus: 3px;
   --focus-ring-width: 3px;
+}
+@media screen {
+:root:not([data-contrast]) [data-mode="dark"], :root:not([data-contrast]) .dark {
+  /* shadcn semantic */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 100%;
+  --card: 34.3 15.6% 8.8%;
+  --card-foreground: 0 0% 100%;
+  --popover: 34.3 15.6% 8.8%;
+  --popover-foreground: 0 0% 100%;
+  --primary: 215.2 100% 82.9%;
+  --primary-foreground: 0 0% 0%;
+  --primary-hover: 0 0% 100%;
+  --secondary: 30 11.1% 7.1%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 4.3%;
+  --muted-foreground: 37.9 18.8% 80.2%;
+  --accent: 36.9 28.9% 17.6%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 329.1 100% 80.6%;
+  --destructive-foreground: 0 0% 4.3%;
+  --border: 37.1 10.2% 59.8%;
+  --input: 37.9 18.8% 80.2%;
+  --ring: 50.1 100% 68%;
+  /* Jylhis extensions */
+  --heading: 0 0% 100%;
+  --faint: 37.1 10.2% 59.8%;
+  --border-strong: 37.9 18.8% 80.2%;
+  --scrim: 0 0% 2%;
+  --signal: 33.5 100% 57.8%;
+  --signal-foreground: 0 0% 4.3%;
+  --brand: 215.2 100% 82.9%;
+  --decorator: 37.9 18.8% 80.2%;
+  --contour: 37.9 18.8% 80.2%;
+  /* status */
+  --status-err: 6 100% 74.5%;
+  --status-err-bg: 7.5 34.8% 9%;
+  --status-warn: 50.1 100% 68%;
+  --status-warn-bg: 48 47.6% 8.2%;
+  --status-ok: 128.3 51.2% 75.1%;
+  --status-ok-bg: 127.5 17.4% 9%;
+  --status-info: 170.2 61.2% 68.6%;
+  --status-info-bg: 170 28.6% 8.2%;
+  /* charts */
+  --chart-1: 358.1 75.1% 59%;
+  --chart-2: 219.7 82.2% 64.7%;
+  --chart-3: 45.2 88.2% 56.9%;
+  --chart-4: 120 29.6% 51.6%;
+  --chart-5: 33 45.7% 61%;
+  --scrim-alpha: 0.6;
+  --border-hairline: 2px;
+  --border-rule: 2px;
+  --border-bevel: 2px;
+  --border-focus: 3px;
+  --focus-ring-width: 3px;
+}
 }
 @media print {
 :root:not([data-contrast]):not([data-mode]):not(.light):not(.dark) {
@@ -934,7 +934,7 @@
   --ring: 40 9.7% 12.2%;
   /* Jylhis extensions */
   --heading: 40 11.1% 5.3%;
-  --faint: 36.7 10.6% 33.3%;
+  --faint: 38.8 12.1% 27.6%;
   --border-strong: 38.6 13% 21.2%;
   --scrim: 0 0% 3.9%;
   --signal: 0 100% 36.1%;
@@ -965,4 +965,10 @@
   --focus-ring-width: 3px;
 }
 }
+}
+
+/* The highlighted row of a menu, a select or a command list */
+:where([role^="menuitem"], [role="option"])[data-highlighted],
+[cmdk-item][data-selected="true"] {
+  box-shadow: inset 3px 0 0 hsl(var(--foreground));
 }

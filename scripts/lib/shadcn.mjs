@@ -91,7 +91,7 @@ export const emitShadcn = (core, t, fonts) =>
     " *",
     " * The Jylhis theme on the shadcn/ui token names, as bare HSL triplets for",
     " * Tailwind (hsl(var(--token) / <alpha-value>)). Self-contained: pair it with",
-    " * fonts.css + fonts/. Paper (light) is :root; Black (dark) is .dark and",
+    " * fonts.css + fonts/. Paper (light) is :root; Amber (dark) is .dark and",
     ' * [data-mode="dark"]. With neither a mode class nor data-mode, the page',
     " * follows the OS (prefers-color-scheme). Print is always light. See design(7).",
     " */",
@@ -120,7 +120,7 @@ export const emitShadcn = (core, t, fonts) =>
     "  }",
     "}",
     "",
-    "/* Black (dark) */",
+    "/* Amber (dark) */",
     ".dark,",
     '[data-mode="dark"] {',
     "  color-scheme: dark;",
@@ -134,7 +134,7 @@ export const emitShadcn = (core, t, fonts) =>
     block(t, "light", 0.1),
     "}",
     "",
-    "/* Black (dark) when the page sets no mode and the OS prefers dark */",
+    "/* Amber (dark) when the page sets no mode and the OS prefers dark */",
     "@media (prefers-color-scheme: dark) {",
     "  :root:not([data-mode]):not(.light):not(.dark) {",
     "    color-scheme: dark;",
@@ -152,8 +152,20 @@ export const emitShadcn = (core, t, fonts) =>
     "  }",
     "}",
     emitContrastCss((mode) => block(t, mode, mode.startsWith("light") ? 0.1 : 0.12), true),
+    ...MARKER,
     "",
   ].join("\n");
+
+// Highlighted menu, option and command rows carry the 3px marker of the system: the accent-subtle
+// ground alone is too close to the popover for a state cue.
+const MARKER = [
+  "",
+  "/* The highlighted row of a menu, a select or a command list */",
+  ':where([role^="menuitem"], [role="option"])[data-highlighted],',
+  '[cmdk-item][data-selected="true"] {',
+  "  box-shadow: inset 3px 0 0 hsl(var(--foreground));",
+  "}",
+];
 
 // Standalone per-variant sheets for consumers that select a theme at build time.
 export const emitShadcnVariant = (core, theme, fonts, mode) => [
@@ -163,5 +175,8 @@ export const emitShadcnVariant = (core, theme, fonts, mode) => [
   block(theme, mode, mode.startsWith("light") ? 0.1 : 0.12),
   ...radiusLines(core.radii),
   ...Object.entries(fonts).map(([k, x]) => "  --font-" + k + ": " + x + ";"),
-  "}", "",
+  "  --font-heading: var(--font-display);",
+  "}",
+  ...MARKER,
+  "",
 ].join("\n");

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  Dialogs scroll as a whole in a window 40em high or less, and stay centred; long words wrap in every component at 320px and at 200% text size.
+time: 2026-12-25T06:00:02.000000000Z

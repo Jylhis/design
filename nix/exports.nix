@@ -64,14 +64,22 @@ in
     # overlay (or a pkgs set that already has `jylhis-themes`).
     toBase16Scheme = pkgs: mode: "${pkgs.jylhis-themes}/share/jylhis/base16/jylhis-${mode}.yaml";
 
-    # Reads the token sources + generated base16 YAML and returns the palette
-    # in the shapes downstream Nix configs need: { hex; ansi; ansi16; base16; }.
-    # No pkgs needed.
+    # Reads the token sources and returns the palette in the shapes downstream
+    # Nix configs need: { theme; hex; ansi; ansi16; } (nix/palette.nix). No pkgs needed.
+    # contrast is "standard" or "more"; the base16 schemes come from toBase16Scheme.
     mkPalette =
       {
         mode,
         contrast ? "standard",
       }:
+      assert lib.assertOneOf "mkPalette: mode" mode [
+        "light"
+        "dark"
+      ];
+      assert lib.assertOneOf "mkPalette: contrast" contrast [
+        "standard"
+        "more"
+      ];
       import ./palette.nix {
         inherit lib;
         mode = mode + lib.optionalString (contrast == "more") "-contrast";

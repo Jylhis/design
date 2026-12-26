@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  A `Descriptions` value drops below its term when less than a label column is left for it, in place of a fixed 20rem query.
+time: 2026-12-25T08:00:33.000000000Z

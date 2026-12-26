@@ -3,7 +3,8 @@
 The Jylhis design system: tokens-driven themes for terminals, editors, desktops and the web.
 The contract is the manual page `design.7`: values, constraints, roles and the public
 interface; read it before you change anything. `design-components.7` holds Keyboard, Elements
-and Components, `design-terminal.7` the terminal rules and tools, and `design-voice.7` the voice.
+and Components, `design-terminal.7` the terminal rules and tools, `design-voice.7` the voice
+and `design-maintenance.7` the sources, the token guard and the steps of a token change.
 This file holds only the working mechanics.
 
 ## Layout
@@ -23,15 +24,19 @@ This file holds only the working mechanics.
 
 - `just generate`: tokens to `tokens.css`, `density.css`, `tokens-data.js` and `platforms/*`.
 - `just validate`: determinism gate, tracked-target check and all validators.
-- `just test`: generate-check, check-bundle, validate, guard and component tests.
+- `just test`: generate-check, check-bundle, validate, guard, component and browser
+  tests, palette parity.
+- `just test-browser [FILTER]`: layout, focus and top-layer tests in a real Chrome; happy-dom
+  has no layout. Skipped, with a line that says so, when no Chrome is found.
 - `just tokens-import FILE`: apply edits from the Design System artifact's `tokens.json`.
 - `just artifact` (needs mandoc) builds the artifact folder; `just fonts` rebuilds `fonts/`.
 
 ## Conventions
 
 - Edit values in `tokens/*.tokens.json` only. Generated files are never edited by hand.
-  `fonts.css`, `platforms/charm/jylhis/palette.go` and `platforms/gtk/jylhis*.css*` are
-  generated but tracked; `just validate` fails when they are stale.
+  Some generated files are tracked, because consumers fetch them from git: the
+  `TRACKED_GENERATED` list in `scripts/validate.mjs` and the marked blocks in the manual pages.
+  `just validate` fails when one is stale.
 - Each mode file starts with its `palette` primitives; a role holds no hex. Keep both modes in
   every change.
 - One hex has one primitive per context; roles alias primitives. A role that needs another
@@ -46,16 +51,20 @@ This file holds only the working mechanics.
 
 ## Gotchas
 
-- `primary` is the red signal and is never text. `accent` is an alias of `link` for the
+- `primary` is the signal, red in Paper and amber in Amber. The signal red is never text; error
+  and destructive roles may be. `accent` is an alias of `link` for the
   desktop targets and the shadcn sheet (its `--primary`, `--primary-hover` and `--accent`).
   `tokens.css` has no `--color-accent*` variables.
 - `platforms/_reference/*` and `platforms/gtk/jylhis.css.in` use `{{token:<role>}}`
-  placeholders (filters `|bare`, `|gpl`), never literal hexes. The validator fails on a
-  literal hex or an unknown role.
+  placeholders (filters `|bare`, `|gpl`), never literal colours. The validator fails on a
+  literal hex, colour function or colour name, or an unknown role. The `_reference` templates, one per target for all four
+  contexts, also take `{{base:<role>}}`, `{{dim:<group>.<key>}}`, `{{slug}}`, `{{name}}` and
+  `{{label}}`. A desktop can fill the GTK template itself, so that one takes `{{token:}}` and
+  `{{shade}}` only.
 - Contrast layers follow the mode in `tokens/jylhis.resolver.json`. Modes stay
   `data-mode="light|dark"`. `data-contrast="more"` selects contrast; without it,
-  `prefers-contrast: more` applies. Print keeps Paper polarity. Syntax colours below AAA
-  state their measured floor in the contrast claim on the token. `text-faint` has no AAA claim.
+  `prefers-contrast: more` applies. Print keeps Paper polarity. Every
+  syntax colour claims 7:1 there. `text-faint` claims it in Paper contrast only.
 - `tokens-import` accepts `paper,amber,paper-contrast,amber-contrast` or
   `light,dark,light-contrast,dark-contrast` theme lists, with bare or `color-*` names. It
   never creates a role, and it reports an aliased value without writing it.

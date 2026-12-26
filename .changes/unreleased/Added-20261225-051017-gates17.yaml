@@ -1,0 +1,4 @@
+kind: Added
+body: |-
+  `just validate` keeps two chart series at least 0.02 apart (OKLab) under simulated deuteranopia and protanopia.
+time: 2026-12-25T05:10:17.000000000Z

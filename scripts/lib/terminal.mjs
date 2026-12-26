@@ -105,7 +105,7 @@ export const emitFzf = (t, mode) => {
   const colors = {
     fg: r.text,
     bg: r.bg,
-    // Links are ink, so a match is marked by weight and underline, not hue.
+    // Links are blue, so a match is marked by weight and underline, not hue.
     hl: `${r.text}:underline:bold`,
     "fg+": r["text-heading"],
     "bg+": r["selection-bg"],
@@ -219,10 +219,10 @@ import (
 type Mode int
 
 const (
-\tSheet Mode = iota // light — Paper
-\tField             // dark, Amber
-\tSheetContrast     // light, more contrast
-\tFieldContrast     // dark, more contrast
+\tSheet         Mode = iota // light — Paper
+\tField                     // dark, Amber
+\tSheetContrast             // light, more contrast
+\tFieldContrast             // dark, more contrast
 )
 
 // Palette is the raw Jylhis palette for one mode.

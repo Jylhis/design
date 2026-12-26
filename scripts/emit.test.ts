@@ -27,10 +27,15 @@ test("class modes get nested scopes too", () => {
   expect(css).toContain(`${root} [data-mode="light"], ${root} .light {`);
 });
 
-test("a nested dark scope is a screen rule, so print stays on Paper", () => {
+test("a nested dark scope is a screen rule, and prints in the Paper contrast palette", () => {
   const css = emitContrastCss(block);
-  const at = css.indexOf(':root[data-contrast="more"] [data-mode="dark"]');
-  expect(css.slice(css.lastIndexOf("@media", at), at)).toStartWith("@media screen {");
+  const dark = ':root[data-contrast="more"] [data-mode="dark"]';
+  const screen = css.indexOf(`${dark} {`);
+  expect(css.slice(css.lastIndexOf("@media", screen), screen)).toStartWith("@media screen {");
+  const both = css.indexOf(`${dark}, :root[data-contrast="more"] [data-mode="light"] {`);
+  expect(both).toBeGreaterThan(-1);
+  expect(both).toBeLessThan(screen);
+  expect(css.slice(both, css.indexOf("}", both))).toContain("--palette: light-contrast;");
 });
 
 test("every density scope states every remapped spacing step", () => {
@@ -40,4 +45,16 @@ test("every density scope states every remapped spacing step", () => {
     for (const step of ["2xs", "xs", "sm", "md"]) expect(body).toContain(`--space-${step}:`);
   }
   expect(rule(css, '[data-density="compact"]')).toContain("--space-2xs: 0.125rem;");
+});
+
+test("a coarse pointer never lowers the comfortable tier set on <html>", () => {
+  const { core } = load();
+  const css = emitDensityCss(core);
+  const coarse = css.slice(css.indexOf("@media (pointer: coarse)"));
+  const selectors = coarse.slice(coarse.indexOf("{") + 1, coarse.indexOf("{", coarse.indexOf("{") + 1));
+  expect(selectors.split(",").map((s) => s.trim())).toEqual([
+    ':root:not([data-density="comfortable"])',
+    '[data-density="default"]',
+    '[data-density="compact"]',
+  ]);
 });

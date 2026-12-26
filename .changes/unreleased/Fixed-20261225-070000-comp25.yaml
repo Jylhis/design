@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  The ring of a focused `Tabs` tab is no longer cut, and the tab list no longer scrolls vertically.
+time: 2026-12-25T07:00:25.000000000Z

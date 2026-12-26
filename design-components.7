@@ -1,6 +1,7 @@
 .\" Assisted-by: Claude Code:claude-sonnet-5-5
 .\" Assisted-by: Claude Code:claude-opus-5-5
-.Dd December 20, 2026
+.\" Assisted-by: Claude Code:claude-opus-5-6
+.Dd December 25, 2026
 .Dt DESIGN-COMPONENTS 7
 .Os
 .Sh NAME
@@ -25,14 +26,20 @@ Never remove an outline without a replacement.
 left edge in ink, nothing else.
 A TUI uses inverse video for both.
 .No Wrap named shortcuts in Ql <kbd> .
-An open overlay shows
-.Ql esc
-top right, traps focus and returns it to the trigger on close.
+An open overlay closes on Escape and returns focus to its trigger.
+.Ql Modal , Drawer
+and
+.Ql IndexPanel
+are modal and trap focus while open.
+.Ql Popover
+and
+.Ql Menu
+are not modal and never trap it.
 The skip link is the first focusable element.
 .Bl -column "toggle mode" "Ctrl Shift L" "M-x jylhis-toggle-theme" -offset indent
 .It Sy action Ta Sy web Ta Sy Emacs Ta Sy Hyprland
 .It palette Ta Ctrl K Ta M-x Ta Super d
-.It search Ta / Ta C-s Ta \(em
+.It search Ta / or Ctrl / Ta C-s Ta \(em
 .It cancel Ta Esc Ta C-g Ta Esc
 .It next, previous Ta \(da \(ua Ta C-n, C-p Ta Tab
 .It toggle mode Ta Ctrl Shift L Ta M-x jylhis-toggle-theme Ta none
@@ -40,7 +47,8 @@ The skip link is the first focusable element.
 .Pp
 A page or component never binds a key that the browser, the OS or the compositor owns: copy,
 paste, undo, select all, find, reload, Ctrl W, Ctrl T, Ctrl L, F5 and Super combinations.
-The table holds to that list, and an action keeps the same key on every surface.
+The table holds to that list, and an action keeps the same key on every page.
+Emacs and Hyprland keep their own idiom, as the table shows.
 Some browsers use Ctrl K for search, so the palette handles it only while focus is inside the
 page.
 A single-character web shortcut such as
@@ -124,8 +132,11 @@ On a coarse pointer, a label that wraps a checkbox or radio gets the touch heigh
 .No except Ql hidden="until-found" ,
 which the browser keeps searchable.
 .No Text inputs and selects are recessed like Ql Field ,
-.No buttons have the bevel of the ghost Ql Button ,
-submit buttons the primary one.
+.No and every button has the bevel of the ghost Ql Button ,
+a submit button too.
+The author of a page marks its one primary action with the
+.Ql ds-btn ds-btn--primary
+classes.
 Table cells keep the body face.
 Headers and captions take the mono label voice.
 .No A classed Ql pre
@@ -189,13 +200,16 @@ and
 join a caller's
 .Ql aria-describedby
 with the id of their help, error or tip line.
+.Ql RequiredWord
+is the word "required" after the label of a required control, in the label voice.
+It is hidden from assistive technology, which reads the
+.Ql required
+attribute.
 .Ql FieldHelp
-is the help and error line of a form control, exported from
+is the help and error line of a form control.
+Both are exported from
 .Pa Field/Field.jsx
-and shared by
-.Ql Field , Select , Checkbox , RadioGroup
-and
-.Ql Slider .
+and shared by the form controls.
 An error replaces the help, leads with the glyph and the word
 .Ql errorLabel ,
 and is the text that
@@ -204,12 +218,41 @@ points at.
 .Ql RadioGroup
 keeps the help of each option visible beside the error of the group.
 .Pp
+Every control that a person can press is raised or underlined, and a browser test measures it.
+A close or dismiss button, an
+.Ql IndexButton
+and the mark of an
+.Ql Accordion
+or a bare
+.Ql <details>
+are raised keys, and the key of an open one is held down.
+.Ql Tabs
+are folder tabs: raised keys on a 2px rule, and the selected one has no face and joins its panel.
+A link that is a whole row, cell, tile or menu item underlines the words that name it.
+.Pp
 .Ql Button variant="primary"
 .No appears once per page; Ql ghost
 is the default.
 .No A button has the hybrid bevel and 2px corners.
 .Ql variant="icon"
 .No is a square button for one icon and needs an Ql aria-label .
+.Ql variant="danger"
+draws the warning icon itself, and so does a danger item of a
+.Ql Menu .
+With
+.Ql loading
+a button keeps its focus and its label, sets
+.Ql aria-disabled
+and
+.Ql aria-busy ,
+and ignores a press.
+Text beside an icon in hand-written
+.Ql ds-btn
+or
+.Ql ds-tag
+markup goes in a
+.Ql <span class="ds-box-text"> ,
+so a long word can break.
 .Ql Empty
 is recessed.
 The selected option of a
@@ -224,7 +267,7 @@ with
 is the same key with heavier ink, for the canonical shortcut of a page.
 .Ql Alert
 .No takes optional actions and an Ql onDismiss
-that shows a close icon.
+that shows a close key.
 Each kind has its status colour on the edge and as a 10% tint of the ground.
 .Ql CodeBlock
 colours code with one class per syntax role
@@ -234,6 +277,9 @@ It scrolls sideways, so its block takes focus and a name: the
 prop, else the
 .Ql filename ,
 else "code".
+Its role is
+.Ql group ,
+so it adds no landmark.
 .Ql Modal
 .No asks for a decision and Ql Toast
 .No reports.
@@ -282,12 +328,13 @@ is missing, the stack is not promoted.
 A
 .Ql --z-*
 value does not order the top layer.
+A stack taller than the window scrolls.
 A modal dialog makes the page behind it inert, so a toast in a stack outside the dialog is
 readable, and its Undo is not clickable until the dialog closes.
 A stack inside the dialog stays interactive.
 .No A Ql Modal
-stays a gutter narrower than the viewport, and on a phone its actions stack full width, confirm
-on top.
+stays a gutter narrower than the viewport, and on a phone its actions stack full width in
+document order, Cancel on top.
 .No Escape or the close button closes it; Ql closeOnBackdrop
 .No adds light dismiss (native Ql closedby="any"
 with a fallback that needs the press and the click on the backdrop).
@@ -314,6 +361,7 @@ keep Enter.
 A caller never names the destructive button in
 .Ql initialFocus .
 .No A body that scrolls leaves the title and the actions fixed.
+In a window 40em high or less, the whole dialog scrolls instead, so the body keeps room to read.
 .No Use a Ql Modal
 .No only for a decision that must be made before work continues or that prevents data loss.
 .No A report goes in a Ql Toast
@@ -329,7 +377,9 @@ page, or in a
 when the task is a side task.
 .No A Ql Modal
 .No opens only as the answer to a user action, never on its own, on page load or on a timer.
-The one exception is a session that has expired and needs an answer.
+A session that has expired shows an
+.Ql Alert
+with a sign-in action, not a Modal.
 .No System events use a Ql Toast
 .No or an Ql Alert .
 .No Overlays do not stack.
@@ -371,7 +421,19 @@ and the breadcrumb landmark name, is a prop with an English default:
 .Ql dismissLabel
 .Pq Ql Alert , Toast ,
 .Ql kindLabel
-.Pq Ql Toast ,
+.Pq Ql Alert , Toast , Result ,
+.Ql requiredLabel
+.Pq Ql Field , Select , Checkbox , RadioGroup ,
+.Ql regionLabel
+.Pq Ql Table ,
+.Ql emptyLabel , labelHeader
+and
+.Ql valueHeader
+.Pq Ql BarChart ,
+.Ql toLabel , presentLabel , monthNames
+and
+.Ql formatDuration
+.Pq Ql CvEntry ,
 .Ql menuLabel
 .Pq Ql Navbar ,
 .Ql externalLabel
@@ -383,9 +445,6 @@ and the breadcrumb landmark name, is a prop with an English default:
 and
 .Ql errorLabel
 .Pq Ql Field , Select , Checkbox , RadioGroup , Slider .
-The one exception is the status word of a
-.Ql Result ,
-which is fixed English.
 .No A Ql Pagination
 .No with a Ql pageCount
 of 1 or less draws no pager.
@@ -450,8 +509,8 @@ with its own next and back buttons.
 with
 .Ql variant="columns"
 is a numbered header.
-It has the brand, then numbered columns with an uppercase display label, split by hairlines.
-The current column is underlined.
+It has the brand, then numbered columns with a display label, split by hairlines.
+The current column has a 2px rule at its foot.
 Each
 .Ql NavbarLink
 takes a
@@ -473,11 +532,15 @@ and keep plain links in its footer.
 is a ruled full-width overlay under the header, opened by
 .Ql IndexButton .
 It sits on a native dialog, so the browser traps focus and holds the page inert.
-Each row has a mono numeral, a large uppercase title and right-aligned mono meta.
+Each row has a mono numeral, a large title and right-aligned mono meta.
 The
 .Ql footer
 holds the theme Segmented and a key hint.
 Escape closes the panel, and so do the close button, a backdrop click and a click on a row.
+A modified click on a row belongs to the browser and leaves the panel open.
+A parent that keeps
+.Ql open
+true opens the panel again.
 The optional
 .Ql onNavigate
 prop is called as
@@ -501,7 +564,8 @@ prop changes the key or hides it.
 binds the bare
 .Ql i
 key to open the panel.
-It ignores a key typed in a field, a held key, an IME composition and a modifier, and its
+It ignores a key typed in a field, a held key, an IME composition, a modifier and any key while
+another overlay is open, and its
 .Ql enabled
 option turns it off.
 .Ql isTypingTarget
@@ -515,6 +579,8 @@ On a wide screen it stays fixed beside the text and widens on hover or focus wit
 Below 53.75em it becomes a strip at the bottom of the screen, with the current section and a
 progress line.
 The strip opens the list as a sheet.
+Escape, a press outside and focus leaving the rail close the sheet or the widened list.
+The page gets padding at the bottom, so the strip covers neither its last line nor a focused link.
 Without script the list stays visible, and each link goes to its
 .Ql #id .
 .Ql onNavigate(id, item, event)
@@ -536,13 +602,21 @@ The hook measures again when the size of the page changes.
 Left out on purpose: spinner and skeleton (they move without saying anything; use Progress or a mono readout), carousel (hides content), avatar (no people grid on a personal site), rich-text editor, tree view and video.
 .Pp
 .Ql Halftone
-is the one dot-screen area per page, and the only place a gradient is allowed.
+is the one dot-screen area per page.
+The only other gradient is the scroll edge of a table or code block.
 Put text on its plain panel, never on the dots.
 .Ql BarChart
 is a
 .Ql <figure> .
 It prints every value, uses no gridlines and no legend, and has a hidden table for assistive technology.
 Bars start at zero and the axis is never truncated.
+A negative value runs to the left of zero, and a value above
+.Ql max
+stretches the scale.
+A value that is not a finite number shows
+.Ql emptyLabel
+in place of a bar.
+Every bar has an ink outline, so its length does not depend on its fill colour.
 .Ql Figure
 holds an image or chart with an optional sidenote.
 The
@@ -567,11 +641,12 @@ Below 53.75em the reading grid is one column, and every width takes it.
 A site script sets the
 .Ql .has-ref
 class on a figure that a sidenote cites.
-Every element with a
+The shapes and images of every element with a
 .Ql data-part
 attribute and no
 .Ql .is-ref
-class then dims to 0.28 opacity.
+class then dim to 0.28 opacity.
+Its text stays at full contrast, also inside a group.
 .Pp
 .Ql Reading
 is the page grid for long text.
@@ -585,6 +660,10 @@ which enables it with or without a
 .Ql Rail .
 .Ql ReadingMargin
 places a block in the margin track beside the text.
+Put running text with sidenotes in one element inside the
+.Ql Reading ,
+not each paragraph on its own.
+A paragraph that is a direct child is a grid row, so it grows to the height of its longest note.
 Below 53.75em the grid is one column with mobile gutters, and a margin block sits inline.
 .Pp
 .Ql Sidenote
@@ -601,7 +680,7 @@ is set.
 The
 .Ql as
 prop changes the element, and the span default is valid inside a paragraph.
-Below 53.75em a sidenote is an inline block with a rule on its left edge.
+Below 53.75em a sidenote is a block in the text column, under a hairline.
 .Pp
 .Ql SectionHead
 is a numbered section heading.
@@ -653,6 +732,8 @@ which defaults to the current date and takes a
 .Ql Date ,
 a number or a string.
 A date-only string is a local calendar date.
+The range uses the word "to", as in "May 2025 to present".
+A bare year on either side gives no duration, because its months are unknown.
 An unreadable
 .Ql now
 gives no duration.
@@ -685,6 +766,9 @@ or
 attribute that takes focus, or to the first focusable element inside a marked wrapper.
 The markers are tried in document order, and the focusable descendants of a marker before the
 next marker.
+A
+.Ql Popover
+is not modal: Tab leaves it, and it closes when the focus does.
 A disabled element is skipped, React's
 .Ql autoFocus
 prop sets no attribute and is not read, and focus already inside the panel stays.
@@ -767,6 +851,8 @@ block with a change link on each row and one primary confirm
 .Ql Button .
 .No A Ql Tooltip
 only repeats its trigger, because touch has no hover.
+Its bubble is a manual popover in the top layer, so a dialog or a scrolling panel does not clip it.
+It is a raised surface with a 2px edge.
 It holds plain text only, with no link or button, because its bubble takes no focus.
 An icon-only
 .Ql Button

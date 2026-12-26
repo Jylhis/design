@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  A long word no longer makes a 320px page scroll sideways in `Button`, `Tag`, `StatusBadge`, `Segmented`, `Navbar`, `BarChart`, a stacked `Table` or the action of a `Toast`. The options of a `Segmented` that do not fit go to the next line, and the hidden table of a `BarChart` adds no empty space to the page.
+time: 2026-12-25T12:00:00.000000000Z

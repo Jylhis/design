@@ -38,7 +38,7 @@ export type IconName =
   | "warning"
   | "wifi";
 
-export interface IconProps {
+export interface IconProps extends Omit<React.SVGAttributes<SVGSVGElement>, "name"> {
   /** Which icon to draw */
   name: IconName;
   /** Square size in px or any CSS length; defaults to 1.25em through .ds-icon */
@@ -49,5 +49,5 @@ export interface IconProps {
   className?: string;
 }
 
-/** Stroked icon: 24px grid, 1.75 stroke, square caps, takes the text colour. A numeric size below 21 widens the stroke so it renders at 1.5px at least. */
+/** Stroked icon: 24px grid, 1.75 stroke, square caps, takes the text colour. A small icon widens the stroke so it renders at 1.5px at least, with a number or a CSS length as its size. */
 export declare function Icon(props: IconProps): React.JSX.Element | null;

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  Forced colours keep the selected state, the marks, the chart bars and the field edges; print drops the rail and the toasts.
+time: 2026-12-25T06:00:03.000000000Z

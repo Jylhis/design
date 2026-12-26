@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `just validate` measures every colour role against a contrast floor stated outside the token files, on every ground and in all four modes. A deleted, lowered or misspelt claim no longer hides a regression, and a contrast claim can only raise the floor of a foreground pair.
+time: 2026-12-25T05:10:03.000000000Z

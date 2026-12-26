@@ -29,9 +29,10 @@ lib.fileset.difference (lib.fileset.unions [
   ../fonts
   ../components
   ../icons
-  # Hand-maintained shadcn/ui token theme (single file, single theme) for
-  # Tailwind consumers.
+  # The shadcn/ui token theme (generated and tracked) and the Tailwind preset.
   ../platforms/shadcn
   # Starlight theme and head script for docs sites.
   ../platforms/starlight
+  # The mode, contrast and density helper.
+  ../runtime
 ]) generated

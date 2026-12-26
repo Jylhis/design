@@ -1,4 +1,4 @@
-import { MODES } from "./tokens.mjs";
+import { MODES, baseMode } from "./tokens.mjs";
 // emit.mjs — pure generation logic for the Jylhis theming framework.
 // No IO, no node deps: usable from bun (scripts/generate.mjs) and the browser.
 // Inputs: the { core, theme } model from tokens.mjs.
@@ -200,6 +200,9 @@ export const emitTokensCss = (core, def) => {
   out.push("  /* Border widths */");
   for (const [k, v] of Object.entries(core.borderWidth))
     if (k !== "notes") out.push(`  --border-${k}: ${v};`);
+  out.push("  /* Drawn parts of components */");
+  for (const [k, v] of Object.entries(core.parts))
+    if (k !== "notes") out.push(`  --part-${k}: ${v};${typeof v === "number" ? " /* @kind other */" : ""}`);
   out.push("  /* Z-index layers */");
   for (const [k, v] of Object.entries(core.zIndex))
     if (k !== "notes") out.push(`  --z-${k}: ${v}; /* @kind other */`);
@@ -357,6 +360,7 @@ export const emitTokensData = (core, theme) => {
     breakpoints: core.breakpoints,
     zIndex: core.zIndex,
     borderWidth: core.borderWidth,
+    parts: core.parts,
     focus: core.focus,
     density: core.density,
     motion: core.motion,
@@ -419,7 +423,7 @@ export const emitDensityCss = (core) => {
     "/* Coarse pointers get the touch floor at default and compact density,",
     "   whatever the attribute says; comfortable is already above it. */",
     "@media (pointer: coarse) {",
-    '  :root,',
+    '  :root:not([data-density="comfortable"]),',
     '  [data-density="default"],',
     '  [data-density="compact"] {',
     `    --cell-h: ${d.coarsePointerFloor};`,
@@ -440,7 +444,8 @@ export const emitDensityCss = (core) => {
 // mode "template" emits the same sheet with {{token:<role>}} and {{shade}}
 // placeholders (platforms/gtk/jylhis.css.in): filling it with a mode's hexes
 // gives that mode's sheet byte for byte, which is how a desktop's runtime theme
-// layer recolours GTK without mapping hexes back to roles.
+// layer recolours GTK without mapping hexes back to roles. A contrast sheet is the
+// same fill with gtkContrastTail after it.
 export const emitGtkCss = (t, mode) => {
   const tpl = mode === "template";
   const v = (r) => (tpl ? `{{token:${r}}}` : roleMap(t)[r][mode]);
@@ -466,6 +471,7 @@ export const emitGtkCss = (t, mode) => {
     "@define-color accent_bg_color       " + v("accent") + ";",
     "@define-color accent_fg_color       " + on("accent") + ";",
     "@define-color accent_hover          " + v("accent-hover") + ";",
+    "@define-color focus_ring_color      " + v("focus-ring") + ";",
     "",
   );
   // Irreversible actions take `destructive`, never status red (constraint 7);
@@ -533,8 +539,26 @@ export const emitGtkCss = (t, mode) => {
   // GTK_WIDGET_RULES ends with its own newline; strip it here so the final
   // '+ \n' leaves exactly one EOF newline (the repo's end-of-file-fixer
   // contract — a trailing blank line made every generate run dirty).
-  return L.join("\n").replace(/\n$/, "") + "\n";
+  return L.join("\n").replace(/\n$/, "") + "\n" + (tpl ? "" : gtkContrastTail(t, mode));
 };
+
+// What a contrast sheet changes beyond the colour values: the wider focus ring, and a fill
+// label that the mode pairs with another role. Empty for the base modes. GTK takes the last
+// @define-color of a name.
+export const gtkContrastTail = (t, mode) => {
+  if (baseMode(mode) === mode) return "";
+  const label = (r) => t.pairs[r].modeFg?.[mode];
+  const defines = [["accent", "accent_fg_color"], ["destructive", "destructive_fg_color"]]
+    .filter(([r]) => label(r))
+    .map(([r, name]) => `@define-color ${name} ${roleMap(t)[label(r)][mode]};`);
+  return ["", "/* More contrast */", ...defines,
+    `${GTK_FOCUS.map((w) => `${w}:focus`).join(",\n")},\nrow:focus {`,
+    `    outline-width: ${CONTRAST_WIDTHS.focus};`, "}", ""].join("\n");
+};
+
+// The widgets that take the ring outside their box. The ring rule names :focus, because GTK 3
+// has no :focus-visible and drops a rule that uses it.
+const GTK_FOCUS = ["button", "switch", "checkbutton", "radiobutton", "textview"];
 
 // Polarity-free widget rules: every colour goes through @define-color or a
 // GTK color function (shade/alpha), so the same text serves light and dark.
@@ -546,13 +570,21 @@ const GTK_WIDGET_RULES = `/* ─────────────────
    Focus — design-components(7) Keyboard
    ──────────────────────────────────── */
 
-button:focus-visible,
-switch:focus-visible,
-checkbutton:focus-visible,
-radiobutton:focus-visible,
-textview:focus-visible {
-    outline: 2px solid @accent_color;
+${GTK_FOCUS.map((w) => `${w}:focus`).join(",\n")} {
+    outline: 2px solid @focus_ring_color;
     outline-offset: 2px;
+}
+
+/* Inside the row, so the focused row differs from a selected one */
+row:focus {
+    outline: 2px solid @focus_ring_color;
+    outline-offset: -2px;
+}
+
+/* GTK 4 only: a pointer press moves the focus without a ring. GTK 3 draws an outline for
+ * keyboard focus only. It drops this rule and logs one parser warning. */
+${[...GTK_FOCUS, "row"].map((w) => `${w}:focus:not(:focus-visible)`).join(",\n")} {
+    outline: none;
 }
 
 /* ────────────────────────────────────
@@ -569,17 +601,11 @@ list > row:selected,
     border-radius: 0;
 }
 
-row:selected:focus {
-    outline: none;
-    box-shadow: inset 3px 0 0 @accent_color;
-}
-
 /* ────────────────────────────────────
    Buttons — flatten, warm
    ──────────────────────────────────── */
 
 button {
-    border-radius: 4px;
     transition: background 150ms cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -597,6 +623,7 @@ button.suggested-action:hover {
 button.destructive-action {
     background: @destructive_color;
     color: @destructive_fg_color;
+    border: 1px solid transparent;
 }
 
 /* ────────────────────────────────────
@@ -612,13 +639,15 @@ entry {
    ──────────────────────────────────── */
 
 *:link,
-button.link {
+button.link,
+button:link > label {
     color: @accent_color;
-    text-decoration-color: alpha(@accent_color, 0.4);
+    text-decoration-color: @accent_color;
 }
 
 *:link:hover,
-button.link:hover {
+button.link:hover,
+button:link:hover > label {
     color: shade(@accent_color, 0.85);
 }
 
@@ -641,14 +670,13 @@ radio:checked {
    ──────────────────────────────────── */
 
 scrollbar slider {
-    background: alpha(@window_fg_color, 0.25);
-    border-radius: 3px;
+    background: @borders;
     min-width: 8px;
     min-height: 8px;
 }
 
 scrollbar slider:hover {
-    background: alpha(@window_fg_color, 0.45);
+    background: @window_fg_color;
 }
 
 /* ────────────────────────────────────
@@ -660,96 +688,121 @@ scrollbar slider:hover {
 }
 `;
 
+// "jylhis-light-contrast", "JylhisLightContrast" and "Jylhis Light Contrast".
+const capitals = (mode) => mode.split("-").map((x) => x[0].toUpperCase() + x.slice(1));
+const modeNames = (t, mode) => ({
+  slug: `jylhis-${mode}`,
+  name: `Jylhis${capitals(mode).join("")}`,
+  label: `${t.meta.name} ${capitals(mode).join(" ")}`,
+});
+
+// The contrast variants also draw wider lines (design(7) More contrast). Border steps and the
+// focus ring that this list leaves out keep their base width.
+export const CONTRAST_WIDTHS = { hairline: "2px", rule: "2px", bevel: "2px", focus: "3px" };
+
 // ── Plymouth ────────────────────────────────────────────────────────────────
-// A script theme per mode: bg fill, a text-heading wordmark and an accent
-// spinner. Plymouth's script API takes colours as 0-1 floats, so the values
-// come from the tokens here and a palette change cannot leave them behind.
+// A script theme per mode, drawn as text with no image files: the mark on bg, the passphrase
+// prompt and the boot messages. Plymouth's script API takes colours as 0-1 floats, so the
+// values come from the tokens here and a palette change cannot leave them behind.
+// Plymouth finds a theme as <name>/<name>.plymouth and needs absolute paths in it.
 export const plymouthRgb = (hex) =>
   hexToRgb(hex)
     .map((c) => (c / 255).toFixed(3))
     .join(", ");
 export const emitPlymouthTheme = (t, mode) => {
-  const label = `${t.meta.name} ${mode.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}`;
+  const { slug, label } = modeNames(t, mode);
+  const dir = `/usr/share/plymouth/themes/${slug}`;
   return [
     `# ${label}. GENERATED from tokens/*.tokens.json. Do not edit by hand.`,
     "[Plymouth Theme]",
     `Name=${label}`,
-    `Description=Jylhis design system, ${mode} mode. Text + spinner, no images.`,
+    `Description=Jylhis design system, ${mode} mode. Text only, no images.`,
     "ModuleName=script",
     "",
     "[script]",
-    "ImageDir=.",
-    "ScriptFile=jylhis.script",
+    `ImageDir=${dir}`,
+    `ScriptFile=${dir}/${slug}.script`,
     "",
   ].join("\n");
 };
 export const emitPlymouthScript = (t, mode) => {
-  const hex = (r) => t.palette[r][mode];
-  const [bg, ink, dot] = ["bg", "text-heading", "accent"].map((r) => plymouthRgb(hex(r)));
-  const label = `${t.meta.name} ${mode.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}`;
-  return `# ${label}. GENERATED from tokens/*.tokens.json. Do not edit by hand.
+  const rgb = (r) => plymouthRgb(t.palette[r][mode]);
+  return `# ${modeNames(t, mode).label}. GENERATED from tokens/*.tokens.json. Do not edit by hand.
 #
-# Text + spinner Plymouth theme with no image assets: every colour is a token.
-# Background bg ${hex("bg")}, wordmark text-heading ${hex("text-heading")},
-# spinner accent ${hex("accent")}.
+# The mark on bg, with no image assets: every colour is a token. The fonts are names that
+# Plymouth resolves in the initrd. Without IBM Plex Mono there it uses the boot font.
 
-# Solid-colour background fill.
-Window.SetBackgroundTopColor(${bg});
-Window.SetBackgroundBottomColor(${bg});
+Window.SetBackgroundTopColor(${rgb("bg")});
+Window.SetBackgroundBottomColor(${rgb("bg")});
 
-# Wordmark: Plymouth's default font; IBM Plex Mono is not shipped here.
-title_image = Image.Text("JYLHIS", ${ink}, 1.0);
-title = Sprite(title_image);
-title.SetX(Window.GetWidth() / 2 - title_image.GetWidth() / 2);
-title.SetY(Window.GetHeight() / 2 - title_image.GetHeight() / 2 - 32);
+# The mark: jy in text-heading, the chevron in primary. 42pt is 56px at 96 dpi.
+jy.image = Image.Text("jy ", ${rgb("text-heading")}, 1, "IBM Plex Mono 42");
+chevron.image = Image.Text("❯", ${rgb("primary")}, 1, "IBM Plex Mono 42");
+jy.sprite = Sprite(jy.image);
+chevron.sprite = Sprite(chevron.image);
+mark.x = Window.GetWidth() / 2 - (jy.image.GetWidth() + chevron.image.GetWidth()) / 2;
+mark.y = Window.GetHeight() / 2 - jy.image.GetHeight();
+jy.sprite.SetPosition(mark.x, mark.y, 1);
+chevron.sprite.SetPosition(mark.x + jy.image.GetWidth(),
+                           mark.y + (jy.image.GetHeight() - chevron.image.GetHeight()) / 2, 1);
 
-# Spinner: 8 dots on a circle, one highlighted at a time.
-NUM_DOTS = 8;
-RADIUS   = 28;
-PI       = 3.14159265;
-cx       = Window.GetWidth()  / 2;
-cy       = Window.GetHeight() / 2 + 24;
+# One line of centered text under the mark.
+prompt.sprite = Sprite();
+answer.sprite = Sprite();
+message.sprite = Sprite();
 
-for (i = 0; i < NUM_DOTS; i++) {
-  dot_image[i] = Image.Text("●", ${dot}, 1.0);
-  dot[i] = Sprite(dot_image[i]);
-  angle = i * 2 * PI / NUM_DOTS;
-  dot[i].SetX(cx + Math.Cos(angle) * RADIUS - dot_image[i].GetWidth()  / 2);
-  dot[i].SetY(cy + Math.Sin(angle) * RADIUS - dot_image[i].GetHeight() / 2);
-  dot[i].SetOpacity(0.20);
+fun show_line(sprite, text, y, red, green, blue) {
+  image = Image.Text(text, red, green, blue, 1, "IBM Plex Mono 12");
+  sprite.SetImage(image);
+  sprite.SetPosition(Window.GetWidth() / 2 - image.GetWidth() / 2, y, 1);
+  sprite.SetOpacity(1);
 }
+prompt.y = Window.GetHeight() / 2 + 48;
+answer.y = prompt.y + 32;
+message.y = Window.GetHeight() - 64;
 
-# Rotate the brightest dot around the ring at about 3 revolutions per second.
-phase = 0;
-fun refresh() {
-  for (i = 0; i < NUM_DOTS; i++) {
-    d = (i - Math.Int(phase) + NUM_DOTS) % NUM_DOTS;
-    if (d == 0)      dot[i].SetOpacity(1.00);
-    else if (d == 1) dot[i].SetOpacity(0.60);
-    else if (d == 2) dot[i].SetOpacity(0.35);
-    else             dot[i].SetOpacity(0.18);
-  }
-  phase = phase + 0.05;
-  if (phase >= NUM_DOTS) phase = 0;
+# The passphrase: the prompt of the system in text-muted, one bullet per character in text.
+fun display_password(text, bullets) {
+  show_line(prompt.sprite, text, prompt.y, ${rgb("text-muted")});
+  line = "›";
+  for (i = 0; i < bullets; i++) line = line + "•";
+  show_line(answer.sprite, line, answer.y, ${rgb("text")});
 }
-Plymouth.SetRefreshFunction(refresh);
+Plymouth.SetDisplayPasswordFunction(display_password);
 
-# Hide on quit (the system has booted).
-fun quit() {
-  title.SetOpacity(0);
-  for (i = 0; i < NUM_DOTS; i++) dot[i].SetOpacity(0);
+fun display_question(text, entry) {
+  show_line(prompt.sprite, text, prompt.y, ${rgb("text-muted")});
+  show_line(answer.sprite, "› " + entry, answer.y, ${rgb("text")});
 }
-Plymouth.SetQuitFunction(quit);
+Plymouth.SetDisplayQuestionFunction(display_question);
+
+fun display_normal() {
+  prompt.sprite.SetOpacity(0);
+  answer.sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal);
+
+fun display_message(text) {
+  show_line(message.sprite, text, message.y, ${rgb("text")});
+}
+Plymouth.SetDisplayMessageFunction(display_message);
+
+fun hide_message(text) {
+  message.sprite.SetOpacity(0);
+}
+Plymouth.SetHideMessageFunction(hide_message);
 `;
 };
 
 // ── platform templates ──────────────────────────────────────────────────────
-// A platform target is a committed template in platforms/_reference/ with
-// {{token:<role>}} placeholders (the matugen syntax),
-// filled per mode, plus slug renaming. Roles are the generator's keys (bg,
-// syn-keyword, status-err, chart-1) and ansi-<slot>. A filter
-// picks the form: none → #rrggbb, |bare → rrggbb, |gpl → "RRR GGG BBB".
-const PLACEHOLDER = /\{\{token:([a-z0-9-]+)(?:\|([a-z]+))?\}\}/g;
+// A platform target is one committed template in platforms/_reference/, filled per mode:
+//   {{token:<role>}}      the role's colour in the mode (the matugen syntax)
+//   {{base:<role>}}       its colour in the base mode, light or dark
+//   {{dim:<group>.<key>}} a number of tokens/base.tokens.json: px, ms or a count, no unit
+//   {{slug}} {{name}} {{label}}   jylhis-light, JylhisLight, Jylhis Light
+// Roles are the generator's keys (bg, syn-keyword, status-err, chart-1) and ansi-<slot>. A
+// colour filter picks the form: none → #rrggbb, |bare → rrggbb, |gpl → "RRR GGG BBB".
+const PLACEHOLDER = /\{\{(?:(token|base):([a-z0-9-]+)(?:\|([a-z]+))?|dim:([a-zA-Z.-]+)|(slug|name|label))\}\}/g;
 export const templateRoles = (theme, mode) => {
   const out = {};
   for (const [role, e] of Object.entries(roleMap(theme))) out[role] = e[mode];
@@ -761,86 +814,67 @@ const FILTERS = {
   bare: (h) => h.slice(1),
   gpl: (h) => hexToRgb(h).map((c) => String(c).padStart(3)).join(" "),
 };
+// Lengths as px numbers at a 16px root, times as ms, counts as they are.
+const plainNumber = (v) => {
+  if (typeof v === "number") return v;
+  const m = /^(\d*\.?\d+)(px|rem|ms)$/.exec(v ?? "");
+  return m ? Number(m[1]) * (m[2] === "rem" ? 16 : 1) : undefined;
+};
+const templateDims = (core, mode) => {
+  const contrast = baseMode(mode) === mode ? {} : CONTRAST_WIDTHS;
+  const groups = {
+    border: { ...core.borderWidth, ...contrast },
+    desktop: core.desktop,
+    radius: core.radii,
+    type: Object.fromEntries(Object.entries(core.typography.styles).map(([k, s]) => [k, s.fontSize])),
+  };
+  return Object.fromEntries(Object.entries(groups).flatMap(([g, values]) =>
+    Object.entries(values).flatMap(([k, v]) => {
+      const n = plainNumber(v);
+      return n === undefined ? [] : [[`${g}.${k}`, n]];
+    })));
+};
 // Every {{…}} in a template, checked: [text, problem] for each malformed one
-// (bad role syntax, unknown filter); `roles` adds an unknown-role check.
-export const templateProblems = (text, roles) =>
-  [...text.matchAll(/\{\{[^{}]*(\}\})?/g)].flatMap(([raw, closed]) => {
+// (bad syntax, unknown filter, role or dimension).
+export const templateProblems = (text, core, theme, mode) => {
+  const roles = templateRoles(theme, mode);
+  const dims = templateDims(core, mode);
+  return [...text.matchAll(/\{\{[^{}]*(\}\})?/g)].flatMap(([raw, closed]) => {
     if (!closed) return [[raw, "is an unterminated placeholder"]];
-    const m = /^\{\{token:([a-z0-9-]+)(?:\|([a-z]+))?\}\}$/.exec(raw);
-    if (!m) return [[raw, "is not {{token:<role>}} or {{token:<role>|<filter>}}"]];
-    if (m[2] && !FILTERS[m[2]]) return [[raw, `names unknown filter |${m[2]}`]];
-    if (roles && !(m[1] in roles)) return [[raw, "names an unknown role"]];
+    const m = new RegExp(`^${PLACEHOLDER.source}$`).exec(raw);
+    if (!m) return [[raw, "is not a placeholder of scripts/lib/emit.mjs"]];
+    const [, , role, filter, dim] = m;
+    if (filter && !FILTERS[filter]) return [[raw, `names unknown filter |${filter}`]];
+    if (role && !(role in roles)) return [[raw, "names an unknown role"]];
+    if (dim && !(dim in dims)) return [[raw, "names an unknown dimension"]];
     return [];
   });
-export const fillTemplate = (text, theme, mode) => {
-  const roles = templateRoles(theme, mode);
-  const [bad] = templateProblems(text, roles);
+};
+export const fillTemplate = (text, core, theme, mode) => {
+  const [bad] = templateProblems(text, core, theme, mode);
   if (bad) throw new Error(`template placeholder ${bad[0]} ${bad[1]}`);
-  return text.replace(PLACEHOLDER, (_, role, filter = "hex") =>
-    FILTERS[filter](roles[role].toLowerCase()),
+  const roles = { token: templateRoles(theme, mode), base: templateRoles(theme, baseMode(mode)) };
+  const dims = templateDims(core, mode);
+  const names = modeNames(theme, mode);
+  return text.replace(PLACEHOLDER, (_, set, role, filter = "hex", dim, name) =>
+    set ? FILTERS[filter](roles[set][role].toLowerCase()) : dim ? String(dims[dim]) : names[name],
   );
 };
-export const renameSlugs = (text, toTheme, mode) => {
-  const label = `${toTheme.meta.name} ${mode.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join(" ")}`;
-  return text
-    .replaceAll("jylhis-sheet", `jylhis-${mode}`)
-    .replaceAll("jylhis-field", `jylhis-${mode}`)
-    .replaceAll("JylhisSheet", outPath("{P}", mode))
-    .replaceAll("JylhisField", outPath("{P}", mode))
-    .replaceAll("Jylhis Sheet", label)
-    .replaceAll("Jylhis Field", label)
-    .replaceAll("Jylhis Mono Dark", label);
-};
 
-// Template registry: [templateLight, templateDark, outPattern]
-// Ref paths keep their hand-tuned `sheet`/`field` names; output patterns are
-// {m} = light|dark and {P} = JylhisLight|JylhisDark (single theme, no {t}).
+// Template registry: [template, outPattern]. In a pattern {m} is the mode and {P} the
+// PascalCase name (JylhisLight).
 export const TARGETS = [
-  [
-    "platforms/_reference/rofi/jylhis-sheet.rasi",
-    "platforms/_reference/rofi/jylhis-field.rasi",
-    "platforms/rofi/jylhis-{m}.rasi",
-  ],
-  [
-    "platforms/_reference/hyprland/jylhis-sheet.lua",
-    "platforms/_reference/hyprland/jylhis-field.lua",
-    "platforms/hyprland/jylhis-{m}.lua",
-  ],
-  [
-    "platforms/_reference/gimp/jylhis-sheet.gpl",
-    "platforms/_reference/gimp/jylhis-field.gpl",
-    "platforms/gimp/jylhis-{m}.gpl",
-  ],
-  [
-    "platforms/_reference/kvantum/JylhisSheet.kvconfig",
-    "platforms/_reference/kvantum/JylhisField.kvconfig",
-    "platforms/kvantum/{P}/{P}.kvconfig",
-  ],
-  [
-    "platforms/_reference/mako/config-sheet",
-    "platforms/_reference/mako/config",
-    "platforms/mako/config-{m}",
-  ],
-  [
-    "platforms/_reference/waybar/style-sheet.css",
-    "platforms/_reference/waybar/style.css",
-    "platforms/waybar/style-{m}.css",
-  ],
-  [
-    "platforms/_reference/bat/jylhis-sheet.tmTheme",
-    "platforms/_reference/bat/jylhis-field.tmTheme",
-    "platforms/bat/jylhis-{m}.tmTheme",
-  ],
-  [
-    "platforms/_reference/emacs/jylhis-sheet-theme.el",
-    "platforms/_reference/emacs/jylhis-field-theme.el",
-    "platforms/emacs/jylhis-{m}-theme.el",
-  ],
+  ["platforms/_reference/rofi/jylhis.rasi", "platforms/rofi/jylhis-{m}.rasi"],
+  ["platforms/_reference/hyprland/jylhis.lua", "platforms/hyprland/jylhis-{m}.lua"],
+  ["platforms/_reference/gimp/jylhis.gpl", "platforms/gimp/jylhis-{m}.gpl"],
+  ["platforms/_reference/kvantum/Jylhis.kvconfig", "platforms/kvantum/{P}/{P}.kvconfig"],
+  ["platforms/_reference/mako/config", "platforms/mako/config-{m}"],
+  ["platforms/_reference/waybar/style.css", "platforms/waybar/style-{m}.css"],
+  ["platforms/_reference/bat/jylhis.tmTheme", "platforms/bat/jylhis-{m}.tmTheme"],
+  ["platforms/_reference/emacs/jylhis-theme.el", "platforms/emacs/jylhis-{m}-theme.el"],
 ];
-export const outPath = (pattern, mode) => {
-  const P = "Jylhis" + mode.split("-").map((x) => x[0].toUpperCase() + x.slice(1)).join("");
-  return pattern.replaceAll("{m}", mode).replaceAll("{P}", P);
-};
+export const outPath = (pattern, mode) =>
+  pattern.replaceAll("{m}", mode).replaceAll("{P}", `Jylhis${capitals(mode).join("")}`);
 
 // The metric-matched fallback @font-face rules of a manifest, as lines.
 export const emitFontFallbackFaces = (manifest) =>
@@ -904,8 +938,8 @@ export const emitFontsCss = (manifest) => {
 export const emitContrastCss = (block, classModes = false) => {
   const out = [];
   const emit = (selector, mode) => out.push(selector + " {", block(mode),
-    "  --border-hairline: 2px;", "  --border-rule: 2px;", "  --border-bevel: 2px;",
-    "  --border-focus: 3px;", "  --focus-ring-width: 3px;", "}");
+    ...Object.entries(CONTRAST_WIDTHS).map(([k, w]) => `  --border-${k}: ${w};`),
+    `  --focus-ring-width: ${CONTRAST_WIDTHS.focus};`, "}");
   const palettes = (root) => {
     emit(root, "light-contrast");
     out.push(root + " :where(a) { text-decoration-thickness: 3px; }",
@@ -918,10 +952,12 @@ export const emitContrastCss = (block, classModes = false) => {
     // A scope inside the page picks its own mode, so it needs its own contrast palette.
     const scope = (mode) =>
       `${root} [data-mode="${mode}"]` + (classModes ? `, ${root} .${mode}` : "");
+    // Print is Paper in every scope, so the Paper block names both and the Amber one, later and
+    // as specific, wins on screen only.
+    emit(`${scope("dark")}, ${scope("light")}`, "light-contrast");
     out.push("@media screen {");
     emit(scope("dark"), "dark-contrast");
     out.push("}");
-    emit(scope("light"), "light-contrast");
     if (classModes) {
       out.push("@media print {");
       emit(root + ":not([data-mode]):not(.light):not(.dark)", "light-contrast");

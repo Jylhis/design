@@ -15,7 +15,7 @@
 # platforms/waybar/style.css (the light files under the tools' default
 # names), platforms/quickshell/{Tokens.qml,qmldir} (a Quickshell desktop reads
 # them at eval time), platforms/charm/jylhis/palette.go, platforms/shadcn/tokens.css and
-# platforms/plymouth/jylhis-{light,dark}/jylhis.{plymouth,script} and
+# platforms/plymouth/jylhis-<mode>/jylhis-<mode>.{plymouth,script} and
 # fonts.css (from fonts/manifest.json).
 # Also absent: _ds_bundle.js (emitted by scripts/make-bundle.mjs, consumed
 # only via the whole ${generated} tree).

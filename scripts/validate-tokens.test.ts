@@ -6,7 +6,7 @@ import { drop, makeTree, project, run } from "./test-support.ts";
 const trees: string[] = [];
 afterEach(() => trees.splice(0).forEach(drop));
 
-const REF = "platforms/_reference/rofi/jylhis-sheet.rasi";
+const REF = "platforms/_reference/rofi/jylhis.rasi";
 const read = (p: string) => readFileSync(`${project}/${p}`, "utf8");
 
 // A copy of the project with the generated CSS in place, then `files` written over it.
@@ -30,6 +30,45 @@ test("template colour literals of every CSS form are rejected", () => {
     expect(r.status).toBe(1);
     expect(r.err).toContain(`literal ${lit.split("(")[0]}`);
   }
+});
+
+test("the colour literals of Hyprland, Qt and CSS Color 4 are rejected", () => {
+  const forms = ["rgba(ff0000ee)", "rgb(ff0000)", "0xff123456", "oklch(0.7 0.1 20)", "color(srgb 1 0 0)"];
+  const r = validate(tree({ [REF]: `${read(REF)}\n${forms.join("\n")}\n` }));
+  expect(r.status).toBe(1);
+  for (const lit of ["rgba(ff0000ee)", "rgb(ff0000)", "0xff123456", "oklch(0", "color(srgb"])
+    expect(r.err).toContain(`literal ${lit}`);
+});
+
+test("a colour name is a literal, in a value and not in a comment", () => {
+  const forms: [string, string, string][] = [
+    [REF, "* { text-color: red; }", "red"],
+    ["platforms/_reference/waybar/style.css", ".q { background: RebeccaPurple; }", "RebeccaPurple"],
+    ["platforms/_reference/hyprland/jylhis.lua", 'local x = "tomato"', "tomato"],
+    ["platforms/_reference/emacs/jylhis-theme.el", '(x "gold")', "gold"],
+    ["platforms/_reference/mako/config", "text-color=navy", "navy"],
+    ["platforms/_reference/gimp/jylhis.gpl", "255   0   0\tx", "255   0   0"],
+  ];
+  const r = validate(tree(Object.fromEntries(forms.map(([p, line]) => [p, `${read(p)}\n${line}\n`]))));
+  expect(r.status).toBe(1);
+  for (const [p, , lit] of forms) expect(r.err).toContain(`${p}: literal ${lit};`);
+  const words = validate(tree({ [REF]: `${read(REF)}\n/* red */\n// gold\n* { border-red-x: 1px; }\n` }));
+  expect(words.status).toBe(0);
+});
+
+test("a colour literal in the GTK rules of emit.mjs is rejected", () => {
+  const src = read("scripts/lib/emit.mjs");
+  const at = "background: @destructive_color;";
+  expect(src).toContain(at);
+  const r = validate(tree({ "scripts/lib/emit.mjs": src.replace(at, "background: #ff0000;") }));
+  expect(r.status).toBe(1);
+  expect(r.err).toContain("gtk rules in scripts/lib/emit.mjs: literal #ff0000");
+});
+
+test("destructive stays apart from the error red", () => {
+  const r = validate(tree(edit("dark", (d) => (d.color.destructive.$value = "{status.err}"))));
+  expect(r.status).toBe(1);
+  expect(r.err).toContain("destructive and status-err too close in dark");
 });
 
 test("an unterminated {{token: placeholder is rejected", () => {

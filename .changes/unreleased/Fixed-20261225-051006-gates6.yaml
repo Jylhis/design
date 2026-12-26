@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `just validate` finds colour literals in the GTK rules of `emit.mjs`, and the `rgba(rrggbbaa)`, `0xaarrggbb`, `oklch()` and `color()` forms in a platform template.
+time: 2026-12-25T05:10:06.000000000Z

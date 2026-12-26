@@ -24,7 +24,8 @@ type ThemeMsg struct {
 func Detect() tea.Msg { return tea.RequestBackgroundColor() }
 
 // ApplyBackground checks a tea.Msg for a BackgroundColorMsg and, if present,
-// returns the appropriate Theme. Returns ok=false for unrelated messages.
+// returns the Theme of the base contrast for it. For more contrast, build
+// NewTheme(SheetContrast.WithDark(t.Mode.Dark())) from the result. Returns ok=false for unrelated messages.
 func ApplyBackground(msg tea.Msg) (Theme, bool) {
 	bg, ok := msg.(tea.BackgroundColorMsg)
 	if !ok {

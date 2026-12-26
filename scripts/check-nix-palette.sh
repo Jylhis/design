@@ -5,6 +5,12 @@
 # Example: bash scripts/check-nix-palette.sh
 set -euo pipefail
 
+usage='Usage: scripts/check-nix-palette.sh [--nix-json <file>] [-h | --help] [--version]'
+fail_usage() {
+  printf 'check-nix-palette.sh: %s\n%s\n' "$1" "$usage" >&2
+  exit 2
+}
+
 nix_json=""
 case "${1:-}" in
 -h | --help)
@@ -16,14 +22,16 @@ case "${1:-}" in
   exit 0
   ;;
 --nix-json)
-  nix_json=${2:?check-nix-palette.sh: --nix-json needs a file}
+  [ -n "${2:-}" ] || fail_usage "--nix-json needs a file"
+  nix_json=$2
+  shift
   ;;
 "") ;;
 *)
-  echo "check-nix-palette.sh: unknown argument: $1" >&2
-  exit 2
+  fail_usage "unknown argument $1"
   ;;
 esac
+[ $# -le 1 ] || fail_usage "unexpected argument $2"
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)

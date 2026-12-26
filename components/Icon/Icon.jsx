@@ -107,12 +107,15 @@ const SHAPES = {
   ),
 };
 
-export function Icon({ name, size, label, className }) {
+export function Icon({ name, size, label, className, style: own, ...rest }) {
   const shapes = SHAPES[name];
   if (!shapes) return null;
-  const cls = "ds-icon" + (className ? " " + className : "");
+  // A CSS length has no number to divide by, so the stylesheet sets the stroke from --ds-icon-size.
+  const sized = typeof size === "string" && own?.strokeWidth === undefined;
+  const cls = "ds-icon" + (sized ? " ds-icon--sized" : "") + (className ? " " + className : "");
   const a11y = label ? { role: "img", "aria-label": label } : { "aria-hidden": "true" };
   const box = size === undefined ? undefined : { inlineSize: size, blockSize: size };
+  if (sized) box["--ds-icon-size"] = size;
   // Hold a 1.5px rendered stroke: 1.5 * 24 / size user units below 21px.
   const style =
     typeof size === "number" && size < 21 ? { ...box, strokeWidth: +(36 / size).toFixed(2) } : box;
@@ -120,9 +123,10 @@ export function Icon({ name, size, label, className }) {
     <svg
       className={cls}
       viewBox="0 0 24 24"
-      style={style}
+      style={own ? { ...style, ...own } : style}
       focusable="false"
       {...a11y}
+      {...rest}
     >
       {shapes}
     </svg>

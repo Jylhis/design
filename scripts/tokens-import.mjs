@@ -5,20 +5,22 @@
 //   --dry-run               report the changes, write nothing.
 // Theme ids are light,dark or paper,amber, optionally followed by their contrast ids.
 // Names may or may not carry "color-".
-// Imports seeds only: colours (colour roles, syntax, status, chart, ramp steps and the
+// Imports seeds only: colours (colour roles, syntax, status, chart, ANSI slots and the
 // overlay inks), spacing, radius (radius, radius-none), borderWidth, layout,
-// the control box (control-h, touch-min) and halftone field, zIndex,
-// shadow-float and type.style. A name whose DTCG target does not exist is
+// the control box (control-h, touch-min) and halftone field, breakpoint, focus ring, zIndex,
+// shadow-float, type.families and type.style. A name whose DTCG target does not exist is
 // reported as unknown: structure changes are code changes, so roles are
 // never created. Derived tokens (foregrounds, code-*, syntax-tag, scrim) and
 // aliased values are compared with the repo and reported, never written.
 // Run the generator and the validators after.
 const { readFileSync, writeFileSync } = globalThis.process.getBuiltinModule("node:fs");
 const { join } = globalThis.process.getBuiltinModule("node:path");
-import { load, root, version } from "./lib/source.mjs";
+import { cli } from "./lib/cli.mjs";
+import { load, root } from "./lib/source.mjs";
 import { MODES, baseMode } from "./lib/tokens.mjs";
 import { aliasChain, aliasPath, mergeDocs, resolveValue } from "./lib/resolve.mjs";
-import { primitiveName } from "./lib/color.mjs";
+import { oklabFromHex, primitiveName } from "./lib/color.mjs";
+import { NEAR, RAMP_NEAR } from "./lib/palette-checks.mjs";
 import { cssVars } from "./lib/artifact.mjs";
 import {
   THEME_ID_SETS,
@@ -27,33 +29,23 @@ import {
   parseColor,
   parseDim,
   parseShadow,
+  parseStack,
   sameDim,
   shadowKey,
   showDim,
 } from "./lib/artifact-import.mjs";
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "tokens-import.mjs — apply Design System artifact token edits to tokens/*.tokens.json.\n" +
-      "Usage: bun scripts/tokens-import.mjs <artifact tokens.json> [--dry-run] [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
-const input = args.find((a) => !a.startsWith("--"));
-if (!input) {
-  console.error(
-    "tokens-import.mjs: missing <artifact tokens.json>\n" +
-      "Usage: bun scripts/tokens-import.mjs <artifact tokens.json> [--dry-run]\n" +
-      "Example: bun scripts/tokens-import.mjs ~/Downloads/tokens.json --dry-run",
-  );
-  process.exit(2);
-}
-const dry = args.includes("--dry-run");
+const {
+  "dry-run": dry,
+  operands: [input],
+} = cli({
+  script: "tokens-import.mjs",
+  summary: "apply Design System artifact token edits to tokens/*.tokens.json.",
+  usage: "<artifact tokens.json> [--dry-run]",
+  options: { "--dry-run": "flag" },
+  operands: [1, 1],
+  details: "Example: bun scripts/tokens-import.mjs ~/Downloads/tokens.json --dry-run",
+});
 const fail = (msg) => {
   console.error(`tokens-import.mjs: ${msg}`);
   process.exit(1);
@@ -76,20 +68,26 @@ const tokenAt = (doc, path) => {
   return node && "$value" in node ? node : undefined;
 };
 // The literal colour a token holds in a mode, following aliases.
-const modeDoc = (mode) => mode.endsWith("-contrast")
-  ? mergeDocs(src[baseMode(mode)], src[mode]) : src[mode];
+const merged = new Map();
+const modeDoc = (mode) => {
+  if (!mode.endsWith("-contrast")) return src[mode];
+  if (!merged.has(mode)) merged.set(mode, mergeDocs(src[baseMode(mode)], src[mode]));
+  return merged.get(mode);
+};
 const modeToken = (mode, path) => tokenAt(modeDoc(mode), path);
 const colorOf = (mode, value) => resolveValue(value, [modeDoc(mode), src.base]);
 const showColor = ({ hex, alpha }) => (alpha === undefined ? hex : `${hex}/${alpha}`);
 // A role holds no colour of its own: it aliases a primitive (the `palette` group) or, by
 // meaning, another role. An incoming colour that differs from a role's value in a context is
 // applied by the role's chain:
-//   a role-to-role hop             reported, nothing written (the role follows its target);
-//   a colour a visible primitive holds   the role is rebound to that primitive;
-//   a role alone on its primitive  the primitive takes the new colour (a rename may follow);
-//   a shared primitive             reported, nothing written.
-// Colours are queued and roles that hold a primitive directly go first, so a role that follows
-// another is compared with its target's incoming value whatever order the artifact lists them in.
+//   a role that follows another    reported, nothing written: change the role it follows;
+//   a colour a primitive holds     the role is rebound to that primitive;
+//   any other colour               the role gets a primitive named by the naming rule, and a
+//                                  primitive no role ends at any more is dropped.
+// A new primitive that would be a near twin of the shared one it leaves, or whose name another
+// colour holds, is reported instead: those need a decision by hand.
+// The order is the repo's, not the artifact's: base modes before the contrast layers that
+// inherit from them, a role before the roles that follow it, then by name.
 const pending = [];
 const refused = [];
 const setColor = (path, mode, next) => pending.push({ path, mode, next });
@@ -97,60 +95,105 @@ const PRIMITIVE = "palette.";
 const ROLE_GROUPS = ["color", "syntax", "status", "chart", "ansi"];
 const chainOf = (mode, path) =>
   aliasChain(modeToken(mode, path).$value, [modeDoc(mode), src.base]).hops;
+const rolesOf = (mode) =>
+  ROLE_GROUPS.flatMap((g) =>
+    Object.entries(modeDoc(mode)[g] ?? {})
+      .filter(([k, v]) => !k.startsWith("$") && v?.$value !== undefined)
+      .map(([k]) => [g, k]),
+  );
 // The visible primitives of a context as name → colour.
 const primitives = (mode) =>
   Object.entries(modeDoc(mode).palette ?? {}).filter(([k, v]) => !k.startsWith("$") && v.$value);
-// Every role path whose chain ends at primitive `name`, per context that sees it.
-const endingAt = (mode, name) =>
+// The roles that alias primitive `name` themselves, per context that sees it. A role that
+// reaches it through another role follows that role and is not listed.
+const holders = (mode, name) =>
   MODES.filter((m) => baseMode(m) === baseMode(mode) && modeDoc(m).palette?.[name]).flatMap((m) =>
-    ROLE_GROUPS.flatMap((g) =>
-      Object.entries(modeDoc(m)[g] ?? {})
-        .filter(([k, v]) => !k.startsWith("$") && v?.$value !== undefined)
-        .map(([k]) => [m, `${g}.${k}`]),
-    ).filter(([m2, p]) => chainOf(m2, p.split(".")).at(-1) === `${PRIMITIVE}${name}`),
+    rolesOf(m)
+      .filter((p) => chainOf(m, p)[0] === `${PRIMITIVE}${name}`)
+      .map((p) => ({ mode: m, path: p })),
   );
 const sameHex = (a, b) => a.hex.toLowerCase() === b.hex.toLowerCase();
 const setToken = (mode, path, patch) => {
   const group = path.slice(0, -1).reduce((doc, key) => (doc[key] ??= {}), src[mode]);
-  // A contrast file is a sparse override: keep only what it already states, never the inherited
-  // claims and metadata that modeDoc merged in.
-  group[path.at(-1)] = { ...tokenAt(src[mode], path), ...patch };
+  // A contrast file is a sparse override: keep what it already states (claims and a description
+  // too, when it states no value), never the inherited metadata that modeDoc merged in.
+  group[path.at(-1)] = { ...patch, ...at(src[mode], path), ...patch };
+  merged.clear();
 };
+const dropUnheld = (mode) => {
+  for (const file of [baseMode(mode), `${baseMode(mode)}-contrast`])
+    for (const [name] of Object.entries(src[file].palette ?? {})) {
+      if (name.startsWith("$") || holders(file, name).length) continue;
+      delete src[file].palette[name];
+      merged.clear();
+      changes.push(`palette.${name} (${file}): dropped, no role holds it`);
+    }
+};
+const near = (a, b, ramp) => {
+  const [x, y] = [oklabFromHex(a), oklabFromHex(b)];
+  return Math.hypot(x.L - y.L, x.a - y.a, x.b - y.b) < (ramp ? RAMP_NEAR : NEAR);
+};
+const roleColor = (mode, path) => colorOf(mode, modeToken(mode, path).$value);
+const roleKey = (mode, path) => `${path.join(".")} (${mode})`;
+const written = new Set();
 const applyColor = ({ path, mode, next }) => {
   const node = modeToken(mode, path);
-  const was = colorOf(mode, node.$value);
+  const was = roleColor(mode, path);
   if (was.hex === next.hex && (was.alpha ?? 1) === (next.alpha ?? 1)) return;
-  const label = `${path.join(".")} (${mode})`;
+  const label = roleKey(mode, path);
   const move = `${showColor(was)} → ${showColor(next)}`;
   const hops = chainOf(mode, path);
   if (!hops.length) {
     changes.push(`${label}: ${move}`);
+    written.add(label);
     return setToken(mode, path, { $value: colorValue(next) });
   }
-  if (hops.length > 1 || !hops[0].startsWith(PRIMITIVE))
+  if (!hops[0].startsWith(PRIMITIVE)) {
+    // The artifact states every role, so a follower the person did not touch still holds the
+    // colour its target had: it moves along.
+    if (sameHex(next, before.get(label))) return;
     return refused.push(`${label}: ${move}; it follows {${hops[0]}}, change that role`);
-  const name = hops[0].slice(PRIMITIVE.length);
-  const held = primitives(mode).find(([, v]) => sameHex(v.$value, next));
-  if (held) {
-    changes.push(`${label}: ${move}, now palette.${held[0]}`);
-    return setToken(mode, path, { $value: `{${PRIMITIVE}${held[0]}}` });
   }
+  const bind = (name) => {
+    changes.push(`${label}: ${move}, now palette.${name}`);
+    written.add(label);
+    setToken(mode, path, { $value: `{${PRIMITIVE}${name}}` });
+  };
+  const held = primitives(mode).find(([, v]) => sameHex(v.$value, next));
+  if (held) return bind(held[0]);
+  const old = hops[0].slice(PRIMITIVE.length);
   const own = path.join(".");
-  // A role that reaches the primitive through this role (an alias of it) is shared too.
-  const shared = endingAt(mode, name).filter(([, p]) => p !== own);
-  // The same role in a sibling context moves with the primitive, so it must be importing the
-  // same colour.
-  const sibling = endingAt(mode, name).filter(([m, p]) => p === own && m !== mode);
-  const agrees = ([m]) =>
-    pending.some((c) => c.mode === m && c.path.join(".") === own && sameHex(c.next, next));
-  if (shared.length || !sibling.every(agrees))
-    return refused.push(`${label}: ${move}; shared primitive palette.${name}: change it by hand`);
-  const file = src[baseMode(mode)].palette?.[name] ? baseMode(mode) : mode;
-  const renamed = primitiveName(next.hex);
-  const rename = renamed === name ? "" : `; rename palette.${name} to palette.${renamed} by hand`;
-  changes.push(`${label}: ${move}, written to palette.${name}${rename}`);
-  setToken(file, ["palette", name], { $value: colorValue(next) });
+  // Another role on the old primitive, or this role in a context that states another colour,
+  // keeps the old primitive in use.
+  const stays = holders(mode, old).filter((h) => {
+    if (h.path.join(".") !== own) return true;
+    const wants = pending.find((c) => c.mode === h.mode && c.path.join(".") === own);
+    return h.mode !== mode && wants !== undefined && !sameHex(wants.next, next);
+  });
+  const source = modeDoc(mode).palette[old];
+  const ramp = source.$extensions?.["com.jylhis"]?.ramp;
+  if (stays.some((h) => h.mode === mode) && near(source.$value.hex, next.hex, ramp))
+    return refused.push(
+      `${label}: ${move}; too close to palette.${old}, which ${stays.length} other ` +
+        "roles hold: change the primitive by hand",
+    );
+  const name = primitiveName(next.hex);
+  const taken = modeDoc(mode).palette[name];
+  // A contrast layer may not redefine a primitive of its base mode (validate-tokens), and
+  // changing it there would change the base mode too.
+  if (taken && (name !== old || stays.length || !src[mode].palette?.[old]))
+    return refused.push(
+      `${label}: ${move}; the name palette.${name} belongs to ${taken.$value.hex}: change it by hand`,
+    );
+  const meta = ramp ? { $extensions: { "com.jylhis": { ramp } } } : {};
+  setToken(mode, ["palette", name], { $value: colorValue(next), ...meta });
+  bind(name);
 };
+const before = new Map(
+  MODES.flatMap((m) =>
+    rolesOf(m).map((p) => [roleKey(m, p), roleColor(m, p)]),
+  ),
+);
 
 const art = JSON.parse(readFileSync(input, "utf8"));
 const ids = (art.color?.themes ?? []).map((t) => t.id);
@@ -209,8 +252,18 @@ for (const t of art.color?.tokens ?? []) {
     setColor(target.path, m, color);
   }
 }
-const order = pending.map((c) => [chainOf(c.mode, c.path).length, c]).sort((a, b) => a[0] - b[0]);
+const rank = ({ mode, path }) => [MODES.indexOf(mode), chainOf(mode, path).length, path.join(".")];
+const order = pending
+  .map((c) => [rank(c), c])
+  .sort(([a], [b]) => a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : 1));
 for (const [, c] of order) applyColor(c);
+if (written.size) for (const m of modes.filter((m) => baseMode(m) === m)) dropUnheld(m);
+const along = MODES.flatMap((m) =>
+  rolesOf(m).filter((p) => {
+    const key = roleKey(m, p);
+    return !written.has(key) && !sameHex(roleColor(m, p), before.get(key));
+  }).map((p) => `${roleKey(m, p)}: ${showColor(before.get(roleKey(m, p)))} → ${showColor(roleColor(m, p))}`),
+);
 
 // Dimension families: artifact section → [source group, name prefix].
 const DIMS = {
@@ -218,6 +271,9 @@ const DIMS = {
   radius: ["radius", "radius-"],
   borderWidth: ["border", "border-"],
   layout: ["layout", "layout-"],
+  breakpoint: ["breakpoint", "breakpoint-"],
+  focus: ["focus", "focus-ring-"],
+  part: ["part", "part-"],
 };
 const importDim = (path, name, text) => {
   const node = tokenAt(src.base, path);
@@ -256,7 +312,7 @@ for (const t of art.zIndex?.tokens ?? []) {
   }
 }
 
-// Only the float shadow is a seed; the raised and keycap shadows are structure.
+// The float shadow is the one shadow of the system.
 for (const t of art.shadow?.tokens ?? []) {
   if (t.name !== "shadow-float") {
     unknown.push(t.name);
@@ -266,12 +322,33 @@ for (const t of art.shadow?.tokens ?? []) {
     const text = pick(t.value, m);
     if (text === undefined) continue;
     const layers = parseShadow(text);
+    const current = modeToken(m, ["shadow", "float"]).$value;
     if (!layers) fail(`${t.name} (${m}) is not a list of "x y blur [spread] color" layers: ${text}`);
-    if (shadowKey(parseShadow(repo[m].get("shadow-float"))) === shadowKey(layers)) continue;
+    if (shadowKey(current) === shadowKey(layers)) continue;
     changes.push(`shadow.float (${m}): ${repo[m].get("shadow-float")} → ${text}`);
-    src[m].shadow ??= {};
-    src[m].shadow.float = { ...tokenAt(src[m], ["shadow", "float"]), $value: layers };
+    setToken(m, ["shadow", "float"], { $value: layers });
   }
+}
+
+// type.families.<name> is a font stack.
+for (const [name, text] of Object.entries(art.type?.families ?? {})) {
+  const node = tokenAt(src.base, ["font", name]);
+  const next = parseStack(text);
+  if (!node) {
+    unknown.push(`type.families.${name}`);
+    continue;
+  }
+  if (!next) fail(`type.families.${name} is not a list of font names: ${text}`);
+  const was = resolveValue(node.$value, [src.base]);
+  if (was.join() === next.join()) continue;
+  const move = `font.${name}: ${was.join(", ")} → ${next.join(", ")}`;
+  if (aliasPath(node.$value)) {
+    if (next.join() !== resolveValue(node.$value, [JSON.parse(original.base)]).join())
+      refused.push(`${move}; it follows ${node.$value}`);
+    continue;
+  }
+  changes.push(move);
+  node.$value = next;
 }
 
 // type.style.<name> is a typography token; the group exists once the sources define it.
@@ -282,17 +359,31 @@ const styleParts = (s) => ({
   ...(s.fontWeight === undefined ? {} : { fontWeight: s.fontWeight }),
   ...(s.letterSpacing === undefined ? {} : { letterSpacing: parseDim(s.letterSpacing) }),
 });
+// A number goes into the generated CSS as it stands, so anything else stops the import.
+const checkNumbers = (s) => {
+  if (s.lineHeight !== undefined && !(Number.isFinite(s.lineHeight) && s.lineHeight > 0))
+    fail(`type.style.${s.name}: lineHeight is not a positive number: ${s.lineHeight}`);
+  if (s.fontWeight !== undefined &&
+      !(Number.isInteger(s.fontWeight) && s.fontWeight >= 100 && s.fontWeight <= 900))
+    fail(`type.style.${s.name}: fontWeight is not an integer from 100 to 900: ${s.fontWeight}`);
+};
 const zero = { value: 0, unit: "px" };
 const showStyle = (v, ls) => `${showDim(v.fontSize)}/${v.lineHeight}/${v.fontWeight}${ls}`;
 for (const g of art.type?.groups ?? [])
   for (const s of g.styles ?? []) {
     const node = tokenAt(src.base, ["type", "style", s.name]);
+    checkNumbers(s);
     const next = styleParts(s);
     // An unparsable size or tracking is reported, never written as null.
     if (!node || next.fontSize === null || next.letterSpacing === null) {
       unknown.push(`type.style.${s.name}`);
       continue;
     }
+    const family = s.family ?? g.family;
+    if (family !== undefined && node.$value.fontFamily !== `{font.${family}}`)
+      refused.push(
+        `type.style.${s.name}: family ${node.$value.fontFamily} → {font.${family}}; change it by hand`,
+      );
     const was = node.$value;
     const wasLs = was.letterSpacing ?? zero;
     const same =
@@ -309,7 +400,20 @@ for (const g of art.type?.groups ?? [])
     node.$value = { ...was, ...next };
   }
 
+// A section this script does not write is compared with the repo, so an edit there is not lost
+// without a word.
+const HANDLED = new Set([...Object.keys(DIMS), "color", "type", "shadow", "zIndex"]);
+for (const [family, section] of Object.entries(art))
+  if (!HANDLED.has(family))
+    for (const t of Array.isArray(section?.tokens) ? section.tokens : []) {
+      const mine = repo.light.get(t.name);
+      if (mine === undefined) unknown.push(t.name);
+      else if (norm(mine) !== norm(pick(t.value, "light")))
+        derived.push(`${t.name}: artifact ${pick(t.value, "light")}, repo ${mine}`);
+    }
+
 for (const c of changes) console.log(c);
+for (const a of along) console.log(`moves along: ${a}`);
 for (const d of derived) console.log(`derived, not written: ${d}`);
 for (const r of refused) console.log(`not written: ${r}`);
 if (unknown.length) console.log(`unknown, not imported: ${unknown.join(", ")}`);

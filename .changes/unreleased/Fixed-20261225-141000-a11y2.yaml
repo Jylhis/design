@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Figure`: when a sidenote cites a part, only the shapes of the other parts dim. Text inside a `data-part` group stays at full contrast.
+time: 2026-12-25T14:10:00.000000001Z

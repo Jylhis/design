@@ -1,5 +1,0 @@
-kind: Changed
-body: |-
-  `tailwind.preset.cjs` moved to `platforms/shadcn/tailwind-preset.js` (ES module); the
-    `@jylhis/design/tailwind-preset` export keeps its name.
-time: 2026-11-08T12:03:45.000000000Z

@@ -1,6 +1,7 @@
 import * as React from "react";
 
-export interface ProjectCardProps {
+export interface ProjectCardProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   title: string;
   description?: string;
   /** Topic chips, lowercase: ["nix", "flakes"] */
@@ -16,5 +17,5 @@ export interface ProjectCardProps {
   headingLevel?: 2 | 3 | 4 | 5 | 6;
 }
 
-/** Flat project card — 1px border, no shadow, mono title, serif description. */
+/** Flat project card — 1px border, no shadow, mono title, Fira Sans description. */
 export declare function ProjectCard(props: ProjectCardProps): React.JSX.Element;

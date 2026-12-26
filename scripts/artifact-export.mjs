@@ -1,39 +1,38 @@
 // artifact-export.mjs — build the Design System artifact's files from the tree.
 // Usage: bun scripts/artifact-export.mjs [--out <dir>] [-h | --help] [--version]
 //   --out  write the files under <dir>/project/ (default: .artifact/).
-// Writes tokens.json (list-shaped, values exactly as tokens.css declares them),
-// README.md (design.7 and its companion pages through mandoc -Tmarkdown), the fonts, components/bundle.js,
-// bundle.css, index.d.ts and one README.md + preview.html per component. The
+// Writes tokens.json (list-shaped, values exactly as tokens.css declares them), the
+// page's tokens.css compiled from it, README.md (the usage rules of design.7 and its
+// companion pages through mandoc -Tmarkdown), philosophy.md, desktop.md, the fonts,
+// components/bundle.js, bundle.css, index.d.ts, one README.md + preview.html per
+// component and assets/Icons/README.md. The icons go to <dir>/uploads/Icons/: the page
+// keeps pictures as uploads, so they are uploaded, not sent as files. The
 // artifact's own index (project/design-system.json) is neither written nor
 // removed: it belongs to the artifact, so an export into an existing artifact
 // folder keeps it (scripts/lib/artifact.mjs). scripts/tokens-import.mjs is the way back.
-const { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, existsSync, rmSync } =
+const { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, cpSync, existsSync, mkdtempSync, rmSync } =
   globalThis.process.getBuiltinModule("node:fs");
 const { join, dirname } = globalThis.process.getBuiltinModule("node:path");
 const { spawnSync } = globalThis.process.getBuiltinModule("node:child_process");
-import { load, root, version } from "./lib/source.mjs";
-import { emitDensityCss, emitFontFallbackFaces } from "./lib/emit.mjs";
+import { cli } from "./lib/cli.mjs";
+import { load, root } from "./lib/source.mjs";
+import { emitDensityCss, emitFontFallbackFaces, emitTokensCss } from "./lib/emit.mjs";
 import { planPages, withTablePlaceholders } from "./lib/reference.mjs";
-import { buildTokens, clearProject, cssVars, fontFiles } from "./lib/artifact.mjs";
+import {
+  artifactTokensCss,
+  buildTokens,
+  clearProject,
+  consumerSection,
+  cssVars,
+  fontFiles,
+} from "./lib/artifact.mjs";
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.includes("-h")) {
-  console.log(
-    "artifact-export.mjs — build the Design System artifact files.\n" +
-      "Usage: bun scripts/artifact-export.mjs [--out <dir>] [-h | --help] [--version]",
-  );
-  process.exit(0);
-}
-if (args.includes("--version")) {
-  console.log(version());
-  process.exit(0);
-}
-const outIdx = args.indexOf("--out");
-const out = outIdx === -1 ? join(root, ".artifact") : args[outIdx + 1];
-if (!out) {
-  console.error("artifact-export.mjs: --out requires a directory");
-  process.exit(2);
-}
+const { out: target = join(root, ".artifact") } = cli({
+  script: "artifact-export.mjs",
+  summary: "build the Design System artifact files.",
+  usage: "[--out <dir>]",
+  options: { "--out": "value" },
+});
 const run = (cmd, argv, opts = {}) => {
   const r = spawnSync(cmd, argv, { cwd: root, encoding: "utf8", ...opts });
   if (r.error || r.status !== 0) {
@@ -43,8 +42,11 @@ const run = (cmd, argv, opts = {}) => {
   return r.stdout;
 };
 
+// Everything is built in a staging folder and copied at the end, so a failed export (no mandoc,
+// a stale block, a broken bundle) leaves the target as it was.
+const out = mkdtempSync(join(globalThis.process.getBuiltinModule("node:os").tmpdir(), "artifact-export-"));
+globalThis.process.on("exit", () => rmSync(out, { recursive: true, force: true }));
 const project = join(out, "project");
-clearProject(project);
 const put = (p, body) => {
   mkdirSync(dirname(join(project, p)), { recursive: true });
   writeFileSync(join(project, p), body);
@@ -75,9 +77,7 @@ if (reference.problems.length || stale.length) {
   console.error(`artifact-export.mjs: ${[...reference.problems, ...stale].join("; ")}; run just generate`);
   process.exit(1);
 }
-const PAGES = ["design.7", "design-components.7", "design-terminal.7", "design-voice.7"];
-mkdirSync(out, { recursive: true });
-const renderPage = (name, companion) => {
+const renderPage = (name) => {
   const plan = reference.plans.find((p) => p.page === name);
   const { source, tables } = plan
     ? withTablePlaceholders(plan.next, name, reference.known)
@@ -86,15 +86,55 @@ const renderPage = (name, companion) => {
   writeFileSync(mdocFile, source);
   let md = run("mandoc", ["-Tmarkdown", mdocFile]).replace(/'`([^`\n]*)`'/g, "`$1`");
   rmSync(mdocFile);
-  if (companion) {
-    const [, ...rest] = md.split("\n");
-    md = [`# ${name.replace(/\.7$/, "(7)")}`, ...rest.map((l) => (l.startsWith("#") ? `#${l}` : l))].join("\n");
-  }
   for (const [key, table] of Object.entries(tables))
     md = md.replace(new RegExp(`^\\t*${key}$`, "m"), `\n${table}\n`);
-  return md.trimEnd();
+  return md;
 };
-put("README.md", PAGES.map((p, i) => renderPage(p, i > 0)).join("\n\n") + "\n");
+// The README holds the usage rules only: design.7, then the companion pages. The maintainer
+// text is in design-maintenance.7, which is not exported. The philosophy and the desktop are
+// sections of their own.
+const README = [
+  consumerSection(renderPage("design.7")),
+  consumerSection(renderPage("design-components.7"), { title: "Components" }),
+  consumerSection(renderPage("design-terminal.7"), { title: "Terminal" }),
+  consumerSection(renderPage("design-voice.7"), { title: "Voice" }),
+];
+const CONSUMING = [
+  "---",
+  "## Consuming this system (generated — do not edit)",
+  "- Tokens: `project/tokens.json` is the source the page edits; `project/tokens.css` declares " +
+    "every token as a `--name` custom property per theme (`data-theme` on the root) and " +
+    "carries the `@font-face` rules for `project/fonts/`.",
+  "- Components: load `project/tokens.css`, then `project/components/bundle.css`, React 18, and " +
+    "`project/components/bundle.js`, which assigns `window.Jylhis`. Props are in " +
+    "`project/components/index.d.ts`; each component's guide is `project/components/<Name>/README.md`.",
+  "- Fonts: Jost (display), Fira Sans (body), Newsreader (prose) and IBM Plex Mono (mono, numeric), " +
+    "all under `project/fonts/`.",
+];
+put("README.md", [...README, CONSUMING.join("\n\n")].join("\n\n") + "\n");
+put("philosophy.md", consumerSection(renderPage("design-philosophy.7"), { title: "Philosophy" }) + "\n");
+put("desktop.md", consumerSection(renderPage("design-desktop.7"), { title: "Desktop" }) + "\n");
+// The system's tokens.css is generated (and git-ignored), so it is built here from the
+// loaded tokens rather than read: a clean checkout and the Nix check have none.
+put("tokens.css", artifactTokensCss(tokens, "Jylhis", { base: emitTokensCss(core, theme) }));
+
+// ── icons ───────────────────────────────────────────────────────────────────
+// The page shows assets as images, so the icons are uploads, not files: they go to
+// <out>/uploads/Icons/ for the person who syncs to upload. Their README is a file.
+const ICONS = readdirSync(join(root, "icons")).filter((f) => f.endsWith(".svg")).sort();
+mkdirSync(join(out, "uploads", "Icons"), { recursive: true });
+for (const f of ICONS) copyFileSync(join(root, "icons", f), join(out, "uploads", "Icons", f));
+put(
+  "assets/Icons/README.md",
+  "# Icons\n\n" +
+    "Stroked SVG set for Jylhis: 24px grid, 1.75px stroke, square caps, mitred joins, no fills. " +
+    "The files stroke with `currentColor`, which an image cannot inherit, so the tiles here draw " +
+    "in black. In UI, use the `Icon` component: it inlines the markup, so each icon takes the " +
+    "colour of its text in both modes.\n\n" +
+    `Set (${ICONS.length}): ${ICONS.map((f) => f.replace(/\.svg$/, "")).join(", ")}. ` +
+    "Status icons always pair with a word. Add new icons on the same grid and stroke; " +
+    "no filled or duotone variants.\n",
+);
 
 // ── components ──────────────────────────────────────────────────────────────
 const bundleOut = join(out, "_ds_bundle.js");
@@ -159,4 +199,10 @@ put(
     "`styles.css` and this bundle include it; a site on `colors_and_type.css` alone imports " +
     "`elements.css` next to it.\n",
 );
-console.log(`wrote ${project} (${comps.length} components, ${tokens.color.tokens.length} colours)`);
+
+// ── the target ──────────────────────────────────────────────────────────────
+clearProject(join(target, "project"));
+// Only the set this export writes: other uploads in an existing folder stay.
+rmSync(join(target, "uploads", "Icons"), { recursive: true, force: true });
+cpSync(out, target, { recursive: true });
+console.log(`wrote ${join(target, "project")} (${comps.length} components, ${tokens.color.tokens.length} colours)`);

@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `elements.css` imported without `components.css` draws the two-ink field edges.
+time: 2026-12-25T06:00:19.000000000Z

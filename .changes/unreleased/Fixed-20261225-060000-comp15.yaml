@@ -1,0 +1,4 @@
+kind: Fixed
+body: |-
+  `Reading`: the manual, the types and the preview show running text in one element, so a long `Sidenote` leaves no gap under its paragraph.
+time: 2026-12-25T06:00:15.000000000Z

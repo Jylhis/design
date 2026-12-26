@@ -30,7 +30,7 @@ coverage/
 # demand in dev shells. Sources of truth: tokens/*.tokens.json (DTCG).
 # The registry nix/generated-files.nix mirrors this list for Nix routing.
 # The root outputs are anchored (/) — a bare "tokens.css" would also ignore
-# the tracked, hand-maintained platforms/shadcn/tokens.css, silently
+# the tracked, generated platforms/shadcn/tokens.css, silently
 # dropping it from publish snapshots (fresh `git init` + `git add -A`).
 /tokens.css
 /tokens-data.js

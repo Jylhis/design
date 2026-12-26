@@ -12,18 +12,17 @@
  */
 
 /* ── Bevel ──────────────────────────────────────────────── */
-/* Border-colour shorthands for the pressable bevel; components.css restates
-   them so either sheet works alone. */
+/* Border-colour shorthands for the pressable bevel and the recessed field edge; components.css
+   restates them so either sheet works alone. */
 :root,
 [data-mode] {
   --ds-bevel-raised: var(--color-bevel-hi) var(--color-bevel-lo) var(--color-bevel-edge)
     var(--color-bevel-hi);
   --ds-bevel-pressed: var(--color-bevel-lo) var(--color-bevel-hi) var(--color-bevel-hi)
     var(--color-bevel-lo);
-  --ds-bevel-primary: var(--color-primary-hi) var(--color-primary-lo) var(--color-primary-edge)
-    var(--color-primary-hi);
-  --ds-bevel-primary-pressed: var(--color-primary-lo) var(--color-primary-hi)
-    var(--color-primary-hi) var(--color-primary-lo);
+  --ds-edge-hi: light-dark(var(--color-border-strong), var(--color-border));
+  --ds-edge-lo: light-dark(var(--color-border), var(--color-border-strong));
+  --ds-edge-field: var(--ds-edge-hi) var(--ds-edge-lo) var(--ds-edge-lo) var(--ds-edge-hi);
 }
 
 /* ── Box and page ───────────────────────────────────────── */
@@ -76,7 +75,7 @@
   color: var(--color-text-muted);
 }
 :where(small) {
-  font-size: max(0.85em, var(--type-floor));
+  font-size: max(var(--part-inline), var(--type-floor));
 }
 :where(strong, b) {
   font-weight: 600;
@@ -97,13 +96,13 @@
 :where(abbr[title]) {
   text-decoration: underline dotted;
   text-decoration-color: var(--color-text-muted);
-  text-underline-offset: 0.15em;
+  text-underline-offset: var(--part-underline-offset);
   cursor: help;
 }
 :where(mark) {
   color: var(--color-text-heading);
   background-color: var(--color-bg-subtle);
-  padding: 0 0.15em;
+  padding: 0 var(--space-2xs);
   border-radius: var(--radius);
 }
 :where(del, s) {
@@ -113,19 +112,19 @@
 :where(ins) {
   text-decoration: underline;
   text-decoration-color: var(--color-status-ok);
-  text-underline-offset: 0.15em;
+  text-underline-offset: var(--part-underline-offset);
 }
 :where(sub, sup) {
-  font-size: max(0.75em, var(--type-floor));
+  font-size: max(var(--part-script), var(--type-floor));
   line-height: 0;
   position: relative;
   vertical-align: baseline;
 }
 :where(sup) {
-  top: -0.5em;
+  top: calc(1em / -2);
 }
 :where(sub) {
-  bottom: -0.25em;
+  bottom: calc(1em / -4);
 }
 :where(time, data) {
   font-variant-numeric: tabular-nums;
@@ -136,7 +135,7 @@
 
 /* ── Lists ──────────────────────────────────────────────── */
 :where(ul, ol) {
-  padding-inline-start: 1.5em;
+  padding-inline-start: var(--space-lg);
 }
 /* Component lists (Navbar, Tag, Steps, EntryGrid) reset this margin in
    components.css; a classed Markdown list (a task list) keeps it. */
@@ -171,8 +170,7 @@
 /* ── Quotes, rules, figures ─────────────────────────────── */
 :where(blockquote) {
   margin-inline: 0;
-  padding-inline-start: var(--space-md);
-  border-inline-start: var(--border-focus) solid var(--color-border-strong);
+  padding-inline-start: var(--space-xl);
   color: var(--color-text);
 }
 :where(blockquote) :where(cite, footer) {
@@ -203,7 +201,7 @@
 :where(pre) {
   font-family: var(--font-mono);
   font-size: var(--type-code-size);
-  line-height: 1.55;
+  line-height: var(--type-code-line-height);
   color: var(--color-code-text);
   background-color: var(--color-code-bg);
   border: var(--border-hairline) solid var(--color-code-border);
@@ -221,9 +219,9 @@
 }
 :where(kbd) {
   font-family: var(--font-mono);
-  font-size: max(0.75em, var(--type-floor));
+  font-size: var(--type-label-size);
   font-weight: 500;
-  padding: 0 0.375rem;
+  padding: 0 var(--space-xs);
   border: var(--border-hairline) solid;
   border-color: var(--ds-bevel-raised);
   border-bottom-width: var(--border-bevel);
@@ -238,7 +236,7 @@
 }
 :where(samp) {
   font-family: var(--font-mono);
-  font-size: max(0.85em, var(--type-floor));
+  font-size: max(var(--part-inline), var(--type-floor));
   color: var(--color-syntax-string);
 }
 :where(var) {
@@ -301,7 +299,8 @@
   font-size: var(--type-ui-size);
   color: var(--color-text);
 }
-/* Text-like inputs, textarea:not([class]) and select:not([class]): the Field input. */
+/* Text-like inputs, textarea:not([class]) and select:not([class]): the Field input. The ui style is
+   16px: below that, iOS Safari zooms the page on focus. */
 :where(
     input:not([class]):not([type="checkbox"], [type="radio"], [type="range"], [type="color"],
         [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"],
@@ -314,7 +313,7 @@
   color: var(--color-text);
   background-color: var(--color-surface-raised);
   border: var(--border-bevel) solid;
-  border-color: var(--ds-bevel-pressed);
+  border-color: var(--ds-edge-field);
   border-radius: var(--radius);
   padding: 0 var(--space-sm);
   min-height: var(--control-h);
@@ -331,12 +330,12 @@
     textarea:not([class]),
     select:not([class])
   ) {
-  inline-size: min(100%, 28rem);
+  inline-size: min(100%, var(--part-field));
 }
 :where(textarea:not([class])) {
-  min-height: 6rem;
+  min-height: calc(2 * var(--space-2xl));
   padding: var(--space-sm);
-  line-height: 1.5;
+  line-height: var(--type-body-line-height);
   resize: vertical;
 }
 :where(select:not([class]):not([multiple], [size])) {
@@ -371,9 +370,9 @@
   accent-color: var(--color-rule);
 }
 :where([type="checkbox"]:not([class]), [type="radio"]:not([class])) {
-  width: 1.125rem;
-  height: 1.125rem;
-  vertical-align: -0.2em;
+  width: var(--part-check);
+  height: var(--part-check);
+  vertical-align: calc(var(--part-check) / -5); /* centres on the text */
   cursor: pointer;
 }
 /* A native radio draws no ring in the contrast contexts, so it is drawn without a gradient: one
@@ -390,7 +389,7 @@
 }
 :where([type="radio"]:not([class]):checked) {
   background-color: var(--color-rule);
-  box-shadow: inset 0 0 0 0.28rem var(--color-surface-raised);
+  box-shadow: inset 0 0 0 var(--border-marker) var(--color-surface-raised);
 }
 :where([type="radio"]:not([class]):disabled) {
   border-width: var(--border-hairline);
@@ -399,7 +398,7 @@
 }
 :where([type="radio"]:not([class]):disabled:checked) {
   background-color: var(--color-text-faint);
-  box-shadow: inset 0 0 0 0.28rem var(--color-bg-subtle);
+  box-shadow: inset 0 0 0 var(--border-marker) var(--color-bg-subtle);
 }
 :where([type="radio"]:not([class])[aria-invalid="true"], [type="radio"]:not([class]):user-invalid) {
   border-color: var(--color-status-err);
@@ -425,7 +424,7 @@
   block-size: var(--control-h);
   padding: 0;
   border: var(--border-bevel) solid;
-  border-color: var(--ds-bevel-pressed);
+  border-color: var(--ds-edge-field);
   border-radius: var(--radius);
   background-color: var(--color-surface-raised);
   cursor: pointer;
@@ -444,9 +443,10 @@
   font-size: var(--type-ui-size);
   max-width: 100%;
 }
-/* Buttons: the hybrid bevel. A plain button is a ghost key (bevel face, lit
-   top-left); a submit button is the form's one primary fill. Pressing inverts
-   the bevel and sinks the key 1px; a disabled button is flat. */
+/* Buttons: the hybrid bevel. Every button without a class is a ghost key (bevel
+   face, lit top-left), a submit button too: a page has one primary action, and
+   only its author knows which. Pressing inverts the bevel and sinks the key 1px;
+   a disabled button is flat. */
 :where(button:not([class]), [type="button"]:not([class]), [type="submit"]:not([class]), [type="reset"]:not([class])),
 :where([type="file"]:not([class]))::file-selector-button {
   font-family: var(--font-body);
@@ -473,6 +473,7 @@
 :where(
     button:not([class]):hover:enabled,
     [type="button"]:not([class]):hover:enabled,
+    [type="submit"]:not([class]):hover:enabled,
     [type="reset"]:not([class]):hover:enabled
   ),
 :where([type="file"]:not([class]):hover)::file-selector-button {
@@ -486,7 +487,7 @@
   ) {
   border-bottom-width: var(--border-bevel);
   border-color: var(--ds-bevel-pressed);
-  transform: translateY(1px);
+  transform: translateY(var(--part-press));
 }
 :where(
     button:not([class]):disabled,
@@ -499,16 +500,6 @@
   background-color: var(--color-bg-subtle);
   color: var(--color-text-faint);
   transform: none;
-}
-/* The submit button is the form's primary action. */
-:where([type="submit"]:not([class]):enabled) {
-  font-weight: 600;
-  color: var(--color-primary-foreground);
-  background-color: var(--color-primary);
-  border-color: var(--ds-bevel-primary);
-}
-:where([type="submit"]:not([class]):active:enabled) {
-  border-color: var(--ds-bevel-primary-pressed);
 }
 :where(fieldset) {
   border: var(--border-hairline) solid var(--color-border);
@@ -528,18 +519,12 @@
   font-variant-numeric: tabular-nums;
   color: var(--color-text-heading);
 }
-/* Phones zoom into any input:not([class]) under 16px: hold the text at 1rem there. */
-@media (pointer: coarse) {
-  :where(input:not([class]), textarea:not([class]), select:not([class])) {
-    font-size: max(1rem, var(--type-ui-size));
-  }
-}
 
 /* ── Progress and meter ─────────────────────────────────── */
 :where(progress, meter) {
   display: inline-block;
-  inline-size: min(100%, 16rem);
-  block-size: 0.75rem;
+  inline-size: min(100%, 2 * var(--part-label-column));
+  block-size: calc(var(--space-sm) + var(--space-xs));
   vertical-align: middle;
 }
 
@@ -560,15 +545,36 @@
   color: var(--color-text-heading);
   cursor: pointer;
 }
-/* The native marker, in the mono voice. A site that hides it (list-style:
-   none) or draws its own keeps doing so. */
-:where(summary:not([class]))::marker {
-  content: "+  ";
-  font-family: var(--font-mono);
-  color: var(--color-label);
+/* The mark of the Accordion: a raised key, held down while open. It stands in for the native
+   marker, so a site that draws its own mark sets `content: none` on the ::before. */
+:where(summary:not([class])) {
+  list-style: none;
 }
-:where(details[open] > summary:not([class]))::marker {
-  content: "−  ";
+:where(summary:not([class]))::-webkit-details-marker {
+  display: none;
+}
+:where(summary:not([class]))::before {
+  content: "+";
+  content: "+" / "";
+  display: inline-grid;
+  place-content: center;
+  box-sizing: border-box;
+  inline-size: calc(var(--space-lg) + var(--space-xs));
+  block-size: calc(var(--space-lg) + var(--space-xs));
+  margin-inline-end: var(--space-sm);
+  background: var(--color-bevel-face);
+  border: var(--border-bevel) solid;
+  border-color: var(--ds-bevel-raised);
+  border-bottom-width: var(--border-bevel-edge);
+  border-radius: var(--radius);
+  font: 500 var(--type-body-size) / 1 var(--font-mono);
+  color: var(--color-text);
+}
+:where(details[open] > summary:not([class]))::before {
+  content: "−";
+  content: "−" / "";
+  border-bottom-width: var(--border-bevel);
+  border-color: var(--ds-bevel-pressed);
 }
 :where(details:not([class])[open]) {
   padding-block-end: var(--space-md);
@@ -577,7 +583,9 @@
    docked Drawer must not take this radius, shadow or scroll box. */
 :where(dialog:not([class])) {
   box-sizing: border-box;
-  width: min(32rem, calc(100vw - 2 * var(--space-md)));
+  /* The last-child rule above drops the end margin, which would pull the dialog off centre. */
+  margin: auto;
+  width: min(var(--part-dialog), 100vw - 2 * var(--space-md));
   max-height: calc(100dvh - 2 * var(--space-md));
   overflow: auto;
   padding: var(--space-lg);

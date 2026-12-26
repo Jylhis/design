@@ -465,4 +465,9 @@ runCommand "jylhis-design-webfonts"
       > "$out/LICENSE-fira-sans.txt"
     cp "$TMPDIR/package/LICENSE" "$out/LICENSE-newsreader.txt"
     cp ${ibm-plex.mono.src}/LICENSE.txt "$out/LICENSE-ibm-plex.txt"
+
+    # scripts/validate-tokens.mjs checks the committed files against these sums, so a partly
+    # updated fonts/ fails without a Nix build.
+    (cd "$out" && LC_ALL=C sha256sum -- * > "$TMPDIR/SHA256SUMS")
+    cp "$TMPDIR/SHA256SUMS" "$out/SHA256SUMS"
   ''

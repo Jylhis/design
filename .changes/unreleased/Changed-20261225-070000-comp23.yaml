@@ -1,0 +1,4 @@
+kind: Changed
+body: |-
+  The columns of a `Navbar`, the rows of an `IndexPanel`, the labels of a `Rail` and `IndexButton` are no longer set in capitals. Write them in lowercase; a proper noun keeps its case.
+time: 2026-12-25T07:00:23.000000000Z
